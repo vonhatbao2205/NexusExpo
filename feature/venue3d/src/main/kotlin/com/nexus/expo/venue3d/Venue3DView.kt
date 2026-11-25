@@ -14,7 +14,9 @@ import com.nexus.expo.model.venue.Venue
 import com.nexus.expo.model.venue.VenueObject
 import dev.romainguy.kotlin.math.Float2
 import dev.romainguy.kotlin.math.Float3
+import io.github.sceneview.FrameRatePolicy
 import io.github.sceneview.SceneView
+import io.github.sceneview.SurfaceType
 import io.github.sceneview.loaders.MaterialLoader
 import io.github.sceneview.rememberCameraManipulator
 import io.github.sceneview.rememberCameraNode
@@ -48,8 +50,10 @@ fun Venue3DView(
     val l1 = venue.levels.first { it.id == 1 }
     val cx = l1.bounds.centerX
     val cy = l1.bounds.centerY
-    val home = Float3(-150f, 210f, 260f)
+    val home = Float3(-20f, 34f, 40f)
     val cameraNode = rememberCameraNode(engine) {
+        near = 0.1f
+        far = 400f
         position = home
         lookAt(Float3(0f, 0f, 0f))
     }
@@ -59,13 +63,19 @@ fun Venue3DView(
 
     SceneView(
         modifier = modifier,
+        autoFitContent = false,
+        autoCenterContent = false,
+        surfaceType = SurfaceType.TextureSurface,
+        frameRatePolicy = FrameRatePolicy.Continuous(null),
         engine = engine,
         materialLoader = materialLoader,
         environmentLoader = environmentLoader,
         cameraNode = cameraNode,
         cameraManipulator = manipulator,
-        isOpaque = true,
+        // transparent surface: the screen's own background (paper by day, ink by night) shows as the sky
+        isOpaque = false,
     ) {
+      Node(scale = Float3(WORLD_SCALE, WORLD_SCALE, WORLD_SCALE)) {
         // ground
         model.site?.let { ShapeNode(polygonPath = it, normal = Float3(0f, 0f, 1f), materialInstance = palette.of(if (night) Color(0xFF0D121D) else Color(0xFFE8E2D4)), rotation = FLAT, position = Float3(0f, -0.05f, 0f)) }
         for (g in model.ground) {
@@ -99,8 +109,12 @@ fun Venue3DView(
         for (t in model.trees) {
             SphereNode(radius = t.radius, materialInstance = palette.of(if (night) Color(0xFF1F4A33) else Color(0xFF6FA866)), position = Float3(t.x, t.height, t.z), stacks = 8, slices = 10)
         }
+      }
     }
 }
+
+/** 1 scene unit = 10 m keeps the whole venue well inside the camera's depth range. */
+private const val WORLD_SCALE = 0.1f
 
 private const val EXPLODE = 26f
 private val FLAT = Float3(-90f, 0f, 0f)
