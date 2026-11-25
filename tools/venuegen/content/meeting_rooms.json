@@ -1,0 +1,146 @@
+[
+  {
+    "name": "Reedwake Room",
+    "description": "A long shared table sits beneath a reed-patterned ceiling with a clear view of the skybridge entrance.",
+    "amenities": [
+      "Wall display",
+      "Whiteboard",
+      "USB-C power"
+    ]
+  },
+  {
+    "name": "Apricot Landing",
+    "description": "Low lounge chairs gather around a small table beside the east-facing window.",
+    "amenities": [
+      "Acoustic curtains",
+      "Side tables",
+      "Power sockets"
+    ]
+  },
+  {
+    "name": "Blue Purl Room",
+    "description": "A writable wall runs the full length of this narrow room for teams reviewing drawings together.",
+    "amenities": [
+      "Writable wall",
+      "Display cable",
+      "Pin rail"
+    ]
+  },
+  {
+    "name": "Stillwater Alcove",
+    "description": "A screened entrance opens onto a quiet round table for private conversations.",
+    "amenities": [
+      "Door seals",
+      "Round table",
+      "Video display"
+    ]
+  },
+  {
+    "name": "Tinleaf Gallery",
+    "description": "A shallow display shelf keeps material samples within reach of every seat.",
+    "amenities": [
+      "Sample shelf",
+      "Task lighting",
+      "Power strip"
+    ]
+  },
+  {
+    "name": "Cinder Stair Room",
+    "description": "A square room overlooking the stair court offers a level approach from the upper concourse.",
+    "amenities": [
+      "Step-free entry",
+      "Whiteboard",
+      "Conference camera"
+    ]
+  },
+  {
+    "name": "Raincomb Room",
+    "description": "Diffuse light from a high window falls across a bench suited to small working models.",
+    "amenities": [
+      "Work bench",
+      "Task lamps",
+      "Display screen"
+    ]
+  },
+  {
+    "name": "Moss Thread Salon",
+    "description": "A curved banquette leaves the centre of the room open for visitors using mobility aids.",
+    "amenities": [
+      "Wide doorway",
+      "Movable chairs",
+      "Low table"
+    ]
+  },
+  {
+    "name": "Plumglass Room",
+    "description": "Frosted glass admits light from the concourse while screening the central meeting table.",
+    "amenities": [
+      "Frosted glazing",
+      "Wall monitor",
+      "Charging points"
+    ]
+  },
+  {
+    "name": "Ember Reed Study",
+    "description": "Soft wall panels enclose a compact booth for remote conversations.",
+    "amenities": [
+      "Video camera",
+      "Desk microphone",
+      "Acoustic lining"
+    ]
+  },
+  {
+    "name": "Quillbank Room",
+    "description": "Two facing tables provide separate space for paper plans and a shared working display.",
+    "amenities": [
+      "Pinboard",
+      "Wide display",
+      "Table outlets"
+    ]
+  },
+  {
+    "name": "Safflower Bend",
+    "description": "A corner window lights a loose circle of seats arranged for small group discussions.",
+    "amenities": [
+      "Movable seating",
+      "Writing board",
+      "Window shades"
+    ]
+  },
+  {
+    "name": "Ochre Pocket",
+    "description": "A sliding door closes off a quiet booth just beyond the bridge landing.",
+    "amenities": [
+      "Sliding door",
+      "Video bar",
+      "Laptop shelf"
+    ]
+  },
+  {
+    "name": "Canopy Selvedge",
+    "description": "A suspended fabric canopy softens voices above a broad oval table.",
+    "amenities": [
+      "Oval table",
+      "Acoustic canopy",
+      "HDMI input"
+    ]
+  },
+  {
+    "name": "Dusk Ledger Room",
+    "description": "A pair of dimmable lamps lets presenters compare printed proofs beside a screen.",
+    "amenities": [
+      "Dimmable lamps",
+      "Proofing table",
+      "Wall screen"
+    ]
+  },
+  {
+    "name": "Copper Rill Room",
+    "description": "A continuous ledge around two walls offers room to lay out a sequence of prototypes.",
+    "amenities": [
+      "Display ledge",
+      "Washable surface",
+      "Desk power"
+    ]
+  }
+]

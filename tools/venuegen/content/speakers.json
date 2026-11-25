@@ -1,0 +1,662 @@
+[
+  {
+    "name": "Nguyễn Hoài Miên",
+    "title": "Habitat architect",
+    "company": "Kettle Meridian",
+    "bio": "She lays out sleeping berths and workstations for crews who share the same small cabin on opposite shifts."
+  },
+  {
+    "name": "Trần Khánh Nghi",
+    "title": "Contact mechanics lead",
+    "company": "Mossjaw Assembly",
+    "bio": "Her bench studies start with a soft fruit and a sheet of transfer paper to capture how a gripper first touches its load."
+  },
+  {
+    "name": "Lê Minh Viễn",
+    "title": "Cooperative game designer",
+    "company": "Button Ferry Guild",
+    "bio": "He builds tabletop economies in which people can see the effect of their move on the player sitting furthest away."
+  },
+  {
+    "name": "Phạm Ngọc Thoa",
+    "title": "Projection artist",
+    "company": "Warp Inlet Atelier",
+    "bio": "She works with stitched screens, changing the distance between layers until a flat drawing acquires depth."
+  },
+  {
+    "name": "Đặng Tường An",
+    "title": "Passenger research lead",
+    "company": "Inkstone Stop",
+    "bio": "He records interchanges at walking speed and measures the distance passengers actually travel between platforms."
+  },
+  {
+    "name": "Võ Thanh Khuê",
+    "title": "Water systems designer",
+    "company": "Sedge Reservoir",
+    "bio": "Her courtyard models keep the route of the first dirty runoff visible all the way from the roof to the receiving tank."
+  },
+  {
+    "name": "Bùi Nhật Tâm",
+    "title": "Orbital systems educator",
+    "company": "Tern Sidereal",
+    "bio": "He builds hand-driven globes that let a class follow a satellite pass without losing sight of the station on the ground."
+  },
+  {
+    "name": "Đỗ Quỳnh Lam",
+    "title": "Workshop automation lead",
+    "company": "Wagtail Index",
+    "bio": "She tests machines from both ends of a bench, including the place where a seated operator returns an empty tray."
+  },
+  {
+    "name": "Hồ Gia Khiêm",
+    "title": "Interactive sound author",
+    "company": "Lantern Marmot",
+    "bio": "His audio puzzles give every turn a recognisable sound and leave the player enough quiet to hear what comes next."
+  },
+  {
+    "name": "Ngô Bích Trâm",
+    "title": "Print installation artist",
+    "company": "Pale Madder Reel",
+    "bio": "She keeps the scraps from each edition and uses their scratches and faded colour in her next projected landscape."
+  },
+  {
+    "name": "Dương Hạ Vân",
+    "title": "River terminal designer",
+    "company": "Copper Estuary Transit",
+    "bio": "Her floating landings begin with a week's observations of luggage, tides and the ways people wait in the rain."
+  },
+  {
+    "name": "Mai Phúc Điền",
+    "title": "Timber repair specialist",
+    "company": "Lichen Ledgerworks",
+    "bio": "He reads old repairs before cutting into a board and records the useful length that will remain for its next owner."
+  },
+  {
+    "name": "Tạ Yến Chi",
+    "title": "Crew equipment maker",
+    "company": "Ecliptic Thimble",
+    "bio": "She fits pockets, fasteners and sample labels to gloved hands, then watches another collector try to use them in the dark."
+  },
+  {
+    "name": "Cao Đăng Khoa",
+    "title": "Mobile robot technician",
+    "company": "Copper Heron Works",
+    "bio": "He draws floor plans from the wheel tracks of loaded carts and uses the drawings to explain difficult corners to new operators."
+  },
+  {
+    "name": "Lý Thảo Nguyên",
+    "title": "Narrative editor",
+    "company": "Ibis Sidelight",
+    "bio": "She edits stories that unfold across several market days, with recurring customers whose orders tell part of the story."
+  },
+  {
+    "name": "Aila Korvinen",
+    "title": "Daylight sculptor",
+    "company": "Greenglass Frieze",
+    "bio": "Her moving panels borrow colour from the walls around them. She makes a separate lighting score for every room that hosts the work."
+  },
+  {
+    "name": "Matías Cobrellán",
+    "title": "Cycle freight planner",
+    "company": "Barrelhouse Freight",
+    "bio": "He follows market deliveries through the last doorway, where the width of a crate matters more than the speed of the vehicle."
+  },
+  {
+    "name": "Samira El Merdani",
+    "title": "Circular materials engineer",
+    "company": "Corkroot Block",
+    "bio": "She sorts building samples by how they come apart and tests the edges left on the pieces that a builder hopes to use again."
+  },
+  {
+    "name": "Iona Pellwick",
+    "title": "Rover test conductor",
+    "company": "Crater Spindle",
+    "bio": "Her sand beds have clear sidewalls so trainees can watch a wheel begin to dig before they can see the axle sinking."
+  },
+  {
+    "name": "Ebele Nwafiri",
+    "title": "Compliant tooling designer",
+    "company": "Tamarind Treadle",
+    "bio": "She develops support tools for potters who work on broad, thin vessels and tests them on practice rings of unfired clay."
+  },
+  {
+    "name": "Sora Minaseki",
+    "title": "Paper systems designer",
+    "company": "Lantern Marmot",
+    "bio": "He prototypes game levels with a knife and folding rule, treating each crease as a possible connection between streets."
+  },
+  {
+    "name": "Kavya Nelur",
+    "title": "Kinetic book artist",
+    "company": "Cork Altarpiece",
+    "bio": "She binds moving pictures into small editions and designs the sliding part of a page before she begins the illustration."
+  },
+  {
+    "name": "Dario Bellocavo",
+    "title": "Station wayfinding editor",
+    "company": "Pollen Waymark",
+    "bio": "He walks proposed sign routes backwards to find the landmarks that disappear when a traveller approaches from the other side."
+  },
+  {
+    "name": "Yara Ben Safel",
+    "title": "Urban shade researcher",
+    "company": "Pumice Courtyard",
+    "bio": "She maps school courtyards at dismissal time and compares the places children wait with the shade that remains on the paving."
+  },
+  {
+    "name": "Eirwen Talfryn",
+    "title": "Observatory instrument maker",
+    "company": "Afterglow Sieve",
+    "bio": "Her viewing hoods isolate faint marks from glare. Each design starts with a full-scale cardboard trial in the actual observing room."
+  },
+  {
+    "name": "Arun Velkodi",
+    "title": "Fleet operations researcher",
+    "company": "Ashlar Swarm",
+    "bio": "He studies the point where two small delays meet in a shared aisle and tests dispatch rules with crews around a physical model."
+  },
+  {
+    "name": "Neža Kralovec",
+    "title": "Playtest director",
+    "company": "Tremolo Turnstile",
+    "bio": "She records who touches each piece during a cooperative puzzle and uses the quiet turns to locate missing decisions."
+  },
+  {
+    "name": "Safiya Ombere",
+    "title": "Acoustic installation maker",
+    "company": "Tin Marigold",
+    "bio": "She builds hollow ceramic instruments and maps the different notes heard by a listener standing inside and outside each piece."
+  },
+  {
+    "name": "Tomás Valdobre",
+    "title": "Ferry scheduling lead",
+    "company": "Copper Estuary Transit",
+    "bio": "His timetables account for the time a boat spends alongside a moving pontoon as well as the time it spends crossing the river."
+  },
+  {
+    "name": "Inès Rochelin",
+    "title": "Envelope retrofit designer",
+    "company": "Sumac Loopworks",
+    "bio": "She measures the irregularities in old window frames before making removable inserts that leave the original timber accessible."
+  },
+  {
+    "name": "Nila Semburan",
+    "title": "Thermal test engineer",
+    "company": "Caldera Bellows",
+    "bio": "Her cabin models pair surface probes with sensors behind the lining to reveal heat paths through brackets and fasteners."
+  },
+  {
+    "name": "Petra Halvenik",
+    "title": "Textile machinery fitter",
+    "company": "Wicker Fulcrum",
+    "bio": "She follows the edge of a moving seam through rollers and guides to find the small mechanical shift behind a missed stitch."
+  },
+  {
+    "name": "Bako Razafeno",
+    "title": "Rhythm game composer",
+    "company": "Quince Hearth Games",
+    "bio": "He builds scores from everyday kitchen sounds and gives rests a playable role alongside the loudest parts of the arrangement."
+  },
+  {
+    "name": "Mina Darvishiyeh",
+    "title": "Optical printmaker",
+    "company": "Spindle Noon",
+    "bio": "She aligns layers of mesh by ear and eye, preserving the test proofs where a face first appears between the printed dots."
+  },
+  {
+    "name": "Linnea Orrvik",
+    "title": "Inclusive vehicle designer",
+    "company": "Spoke Millet",
+    "bio": "She makes full-size boarding mockups with adjustable lips and stairs so wheel and shoe clearances can be checked together."
+  },
+  {
+    "name": "Jelani Mavunde",
+    "title": "Drainage works supervisor",
+    "company": "Olive Sump",
+    "bio": "He keeps a field book of water marks above street drains and uses the records to plan when collection baskets need attention."
+  },
+  {
+    "name": "Olwen Merriton",
+    "title": "Sample archive curator",
+    "company": "Orbit Quire",
+    "bio": "She designs record leaves that stay with a specimen from its collection pocket to the tray where the next investigator will find it."
+  },
+  {
+    "name": "Malik Serradi",
+    "title": "Warehouse interface lead",
+    "company": "Larch Semaphore",
+    "bio": "He prototypes floor signals at the eye height of someone approaching a blind aisle with a loaded trolley."
+  },
+  {
+    "name": "Anika Rautel",
+    "title": "Interactive fiction writer",
+    "company": "Mothglass Arcade",
+    "bio": "Her short mysteries unfold through pencil marks and crossed-out dates in books that have passed through several readers' hands."
+  },
+  {
+    "name": "Luka Vezarin",
+    "title": "Shadow theatre director",
+    "company": "Violet Gantry",
+    "bio": "He stages large silhouettes with small objects and documents the lamp positions needed to bring each scene back on tour."
+  },
+  {
+    "name": "Nerea Aldetza",
+    "title": "Walking network cartographer",
+    "company": "Twill Concourse",
+    "bio": "She measures how far walkers climb between level resting places and includes that distance on neighbourhood route drawings."
+  },
+  {
+    "name": "Tenzin Lhadren",
+    "title": "Roof ventilation designer",
+    "company": "Bracken Coolroom",
+    "bio": "He uses ribbons under cutaway roofs to show builders the path of warm air after a ceiling hides the rafters from view."
+  },
+  {
+    "name": "Mirela Carvanu",
+    "title": "Crew shift planner",
+    "company": "Kettle Meridian",
+    "bio": "Her shift studies follow a whole handover, including the light and noise that reach a berth when the incoming crew starts work."
+  },
+  {
+    "name": "Femi Alatoye",
+    "title": "Inspection cart designer",
+    "company": "Birch Snout",
+    "bio": "He equips small carts to read existing analogue gauges and preserves enough of the original dial for an operator to check the reading."
+  },
+  {
+    "name": "Amalia Nocedal",
+    "title": "Board game illustrator",
+    "company": "Tansy Penny",
+    "bio": "She paints market stalls that can change neighbours while players still recognise their owner from across the table."
+  },
+  {
+    "name": "Signe Torlien",
+    "title": "Sound archivist",
+    "company": "Basswood Hush",
+    "bio": "She records quiet intervals as carefully as loud events and makes relief scores that let performers find a pause by touch."
+  },
+  {
+    "name": "Hadi Merzoun",
+    "title": "Public realm engineer",
+    "company": "Rillframe Cab",
+    "bio": "His street models recreate the change from a morning loading bay to an afternoon meeting place, one crate at a time."
+  },
+  {
+    "name": "Marisol Arandela",
+    "title": "Garden water technician",
+    "company": "Fennel Flume",
+    "bio": "She balances small irrigation branches with measuring cups, marking the settings that hold as the supply tank empties."
+  },
+  {
+    "name": "Imani Kivala",
+    "title": "Deployable structures lead",
+    "company": "Perihelion Loom",
+    "bio": "She inspects the creases after each packing trial and revises a deployment sequence around the wear that actually appears."
+  },
+  {
+    "name": "Emil Vranek",
+    "title": "Precision assembly tutor",
+    "company": "Mallow Pivot",
+    "bio": "He teaches apprentices to read the rise of a torque trace before revealing the insert hidden beneath the test screw."
+  },
+  {
+    "name": "Keiko Harunobe",
+    "title": "Accessible play researcher",
+    "company": "Indigo Footnote",
+    "bio": "She runs listening-only playtests and charts the corners players can navigate before a picture is added to the game."
+  },
+  {
+    "name": "Jasna Dolavec",
+    "title": "Moving image conservator",
+    "company": "Varnished Fern",
+    "bio": "She rebuilds gallery installations from lens notes and floor marks, checking the projected edge against the artist's original proofs."
+  },
+  {
+    "name": "Talia Neresh",
+    "title": "Transit acoustic designer",
+    "company": "Crossbank Carriage",
+    "bio": "She records announcements at aisle and window seats and compares the words that survive when a carriage fills with conversation."
+  },
+  {
+    "name": "Ruben Caldeiro",
+    "title": "Salvaged timber buyer",
+    "company": "Bramble Header",
+    "bio": "His purchasing notes list sound lengths and old fastener positions so repair shops can match a reclaimed board to the next job."
+  },
+  {
+    "name": "Devika Mallur",
+    "title": "Optical bench designer",
+    "company": "Afterglow Sieve",
+    "bio": "She makes adjustable baffles for instruments that must distinguish a faint feature from a much brighter neighbour."
+  },
+  {
+    "name": "Salim Djenari",
+    "title": "Underfloor survey lead",
+    "company": "Pearl Burrow",
+    "bio": "He documents the undersides of raised panels with tilted mirrors and ties each photograph to a visible floor support."
+  },
+  {
+    "name": "Luz Encinales",
+    "title": "Tabletop editor",
+    "company": "Teacup Archipelago",
+    "bio": "She tests the shortest version of a rule with new players before adding the explanation an experienced group thinks it needs."
+  },
+  {
+    "name": "Noor Halwaz",
+    "title": "Textile light artist",
+    "company": "Gutter Moire",
+    "bio": "Her embroidered curtains carry narrow bands of projected light that break into separate marks as the fabric moves in the air."
+  },
+  {
+    "name": "Arlo Fenwicke",
+    "title": "Cargo cycle mechanic",
+    "company": "Loomspan Passage",
+    "bio": "He fits load carriers to a rider's actual turning envelope, checking heels, pedals and the far corners of a parcel."
+  },
+  {
+    "name": "Deka Warsali",
+    "title": "Packaging trial lead",
+    "company": "Ramie Kilnhouse",
+    "bio": "She records the folds left in a fibre cradle after a drop test and uses the damage to choose the shape of the next mould."
+  },
+  {
+    "name": "Suriya Nallam",
+    "title": "Glove interface researcher",
+    "company": "Ecliptic Thimble",
+    "bio": "He watches gloved users work through concealed latches and measures how far a finger travels before it finds the moving edge."
+  },
+  {
+    "name": "Thandi Masibane",
+    "title": "Machine service instructor",
+    "company": "Pinecone Idler",
+    "bio": "She teaches fault finding with marked rollers and belts that trainees can read from the normal inspection position."
+  },
+  {
+    "name": "Esmé Tourellin",
+    "title": "Narrative level maker",
+    "company": "Kitefold Parlour",
+    "bio": "She folds paper streets into alternate routes and makes the returning player discover a new neighbour on a familiar corner."
+  },
+  {
+    "name": "Alba Foscariol",
+    "title": "Ceramic instrument designer",
+    "company": "Warp Inlet Atelier",
+    "bio": "Her turning bowls carry glazes that a reader translates into notes while the rim passes beneath a line of light."
+  },
+  {
+    "name": "Rachid Ouazeli",
+    "title": "Interchange operations lead",
+    "company": "Elmway Rest",
+    "bio": "He tests temporary detours with luggage and a stopwatch before the first passenger reaches a closed corridor."
+  },
+  {
+    "name": "Malu Pereiral",
+    "title": "Neighbourhood energy modeller",
+    "company": "Pith Packet",
+    "bio": "She follows one day's surplus from a sunny roof to the evening workshops that could use it after their suppliers close."
+  },
+  {
+    "name": "Oona Lehtarin",
+    "title": "Suit material examiner",
+    "company": "Cinder Apogee",
+    "bio": "She photographs stretch marks around joints and keeps samples of repairs that moved the stress into an unexpected seam."
+  },
+  {
+    "name": "Kenji Sazanobe",
+    "title": "Tool coupling engineer",
+    "company": "Gorse Lantern",
+    "bio": "He develops collars that expose their locking surfaces for inspection while a replacement tool is still in its dock."
+  },
+  {
+    "name": "Nadia Cherifiar",
+    "title": "Multiplayer systems writer",
+    "company": "Greyfin Attic",
+    "bio": "She writes shared problems that give each player different information and a practical reason to help a neighbour take the next turn."
+  },
+  {
+    "name": "Belen Mirafuste",
+    "title": "Paper theatre technician",
+    "company": "Citron Undertone",
+    "bio": "Her drawer stages move three strips of scenery at different speeds to suggest a street far deeper than its cabinet."
+  },
+  {
+    "name": "Yuto Kaneharae",
+    "title": "Ferry berth surveyor",
+    "company": "Reedbed Milepost",
+    "bio": "He traces contact marks left by hulls on floating docks and uses those drawings to revise the angle of guide rollers."
+  },
+  {
+    "name": "Leila Ben Tourel",
+    "title": "Workshop reuse coordinator",
+    "company": "Olive Sump",
+    "bio": "She runs a return library for fittings and keeps records of the small changes needed before a part can serve a second building."
+  },
+  {
+    "name": "Sahar Nivandi",
+    "title": "Orbit education designer",
+    "company": "Tern Sidereal",
+    "bio": "Her tabletop models turn a moving shadow into a paper timetable that a learner can check on the next pass."
+  },
+  {
+    "name": "Jiri Malevsky",
+    "title": "Cable handling specialist",
+    "company": "Beryl Crank",
+    "bio": "He slows winding mechanisms until technicians can follow a guide through a reversal without losing track of the last turn."
+  },
+  {
+    "name": "Rina Solavong",
+    "title": "Game audio producer",
+    "company": "Loose Gasket Playhouse",
+    "bio": "She composes cues for imaginary orchards and tests them on listeners who have never seen the illustrated map."
+  },
+  {
+    "name": "Zora Vitanek",
+    "title": "Velvet relief artist",
+    "company": "Velour Shoal",
+    "bio": "She draws moving water by turning the pile of cloth and keeps photographs of the marks after the brushes have stopped."
+  },
+  {
+    "name": "Anaís Corvalle",
+    "title": "Market logistics designer",
+    "company": "Barrelhouse Freight",
+    "bio": "She models loading routes from vehicle bay to vendor table and tracks the lifts required at every doorway along the way."
+  },
+  {
+    "name": "Kofi Agyemire",
+    "title": "Materials grading tutor",
+    "company": "Sumac Loopworks",
+    "bio": "He teaches builders to judge reclaimed aggregate with a sieve stack, a scale and a reference sample of the finished paving."
+  },
+  {
+    "name": "Ishani Belkar",
+    "title": "Cabin packaging lead",
+    "company": "Mica Portage",
+    "bio": "She measures instrument cases twice, once as protective enclosures and again as the work surfaces a crew can build from them."
+  },
+  {
+    "name": "Niko Sarnelis",
+    "title": "Mobile chassis designer",
+    "company": "Odd Sparrow Bench",
+    "bio": "He maps the pressure beneath walking models and uses the tracks to explain why a seemingly level body can carry an uneven load."
+  },
+  {
+    "name": "Mei-Ru Lanqiao",
+    "title": "Physical puzzle designer",
+    "company": "Almond Switchyard",
+    "bio": "Her miniature sidings and one-track yards turn the order of deliveries into a question players can answer with their hands."
+  },
+  {
+    "name": "Uma Deyal",
+    "title": "Participatory print curator",
+    "company": "Pearl Lantern Press",
+    "bio": "She collects the paper traces left by visitors crossing a gallery and reads the shared print as a record of pauses and meetings."
+  },
+  {
+    "name": "Dina Kastelic",
+    "title": "Platform access specialist",
+    "company": "Spindle Narrows",
+    "bio": "She builds mock concourses with movable rails and asks passengers to try a transfer before fixing the final location of a passing bay."
+  },
+  {
+    "name": "Ayo Kolawiri",
+    "title": "Heat recovery technician",
+    "company": "Bramble Header",
+    "bio": "He instruments both sides of compact exchangers so trainees can follow energy across the wall without confusing the two water streams."
+  },
+  {
+    "name": "Helmi Saarenne",
+    "title": "Rover navigation educator",
+    "company": "Lunar Bobbin",
+    "bio": "She uses model ridges and low lamps to teach the difference between a measured contour and a boundary inferred from shadow."
+  },
+  {
+    "name": "Sebas Arriolan",
+    "title": "Textile handling engineer",
+    "company": "Bramble Dial",
+    "bio": "He studies the corner that lifts first from a cloth pile and tests gentle ways of separating the second layer before pickup."
+  },
+  {
+    "name": "Laleh Sabzari",
+    "title": "Character systems editor",
+    "company": "Greyfin Attic",
+    "bio": "Her characters remember previous visits through changes in ordinary orders, small gifts and the placement of a familiar object."
+  },
+  {
+    "name": "Meryem Tazrouni",
+    "title": "Glass installation designer",
+    "company": "Stairwell Ultramarine",
+    "bio": "She aligns paintings on separate panes so that a staircase offers a different complete picture at each landing."
+  },
+  {
+    "name": "Sonia Valcera",
+    "title": "Cycle parking researcher",
+    "company": "Pollen Waymark",
+    "bio": "She measures the empty gaps between real parked cycles and records the ones an arriving rider can actually use."
+  },
+  {
+    "name": "Bina Kuradal",
+    "title": "Roof water modeller",
+    "company": "Apricot Refill",
+    "bio": "She tests first-flush collectors with a measured dust layer and marks the moment the water entering a storage jar starts to clear."
+  },
+  {
+    "name": "Amin El Qassari",
+    "title": "Instrument balance fitter",
+    "company": "Cairn Azimuth",
+    "bio": "He locates the combined centre of mass of equipment on rails and marks the position for crews who have to repack it later."
+  },
+  {
+    "name": "Jakub Trelak",
+    "title": "Mechanical drawing facilitator",
+    "company": "Odd Sparrow Bench",
+    "bio": "He builds two-person linkages for learners to explore how joint limits change the marks left by a pen."
+  },
+  {
+    "name": "Clara Torvella",
+    "title": "Playful cartographer",
+    "company": "Chalk Otter",
+    "bio": "Her hand-drawn maps give each player an incomplete view and leave room to record the misunderstandings that lead to discovery."
+  },
+  {
+    "name": "Mika Salorantae",
+    "title": "Live projection operator",
+    "company": "Fresco Undertow",
+    "bio": "He scores the movement of a lamp as precisely as the movement of a performer and archives both after each production."
+  },
+  {
+    "name": "Mariam Kassouri",
+    "title": "Walking route editor",
+    "company": "Elmway Rest",
+    "bio": "She tests landmark instructions from the direction a newcomer will approach and redraws the corners that depend on local knowledge."
+  },
+  {
+    "name": "Temi Ajanoro",
+    "title": "Urban soil designer",
+    "company": "Briar Measure",
+    "bio": "She maps the volume beneath paving that street trees can actually reach after structural supports take up their share."
+  },
+  {
+    "name": "Soraya Dalmiri",
+    "title": "Sample handling designer",
+    "company": "Cusp Orchard",
+    "bio": "Her drawers keep lids with their trays and let a collector trace the passage of a loose grain from the scoop to its record."
+  },
+  {
+    "name": "Boran Uzelik",
+    "title": "Field robotics fitter",
+    "company": "Birch Snout",
+    "bio": "He checks a patrol cart's readings against the instruments already on the wall before fitting an extra sensor to a working site."
+  },
+  {
+    "name": "Tess Alderwick",
+    "title": "Cooperative rules editor",
+    "company": "Braided Rook",
+    "bio": "She times the wait between meaningful decisions and revises games that accidentally give a quiet participant a spectator's role."
+  },
+  {
+    "name": "Pilar Mostella",
+    "title": "Book arts engineer",
+    "company": "Pale Madder Reel",
+    "bio": "Her bindings play a short interval at the turn of a page, using the page edge itself to hold the timing of the piece."
+  },
+  {
+    "name": "Noura El Ferani",
+    "title": "Inclusive street modeller",
+    "company": "Brass Raincheck",
+    "bio": "She moves benches and shelter edges through rain trials, then measures the usable waiting area left for a chair and a bag."
+  },
+  {
+    "name": "Eddy Rahardianu",
+    "title": "Market crate designer",
+    "company": "Figstone Loop",
+    "bio": "He follows empty crates back to growers and designs folds around the other goods travelling in the return vehicle."
+  },
+  {
+    "name": "Mirna Delovic",
+    "title": "Habitat lighting tutor",
+    "company": "Kettle Meridian",
+    "bio": "She builds small berths with separately adjustable light to teach how easily one person's work lamp can interrupt a neighbour's rest."
+  },
+  {
+    "name": "Asha Kilaru",
+    "title": "Robotic maintenance planner",
+    "company": "Hinge Meadow",
+    "bio": "She translates wear marks into inspection routines that make sense to the person who has to reach the joint on a running shift."
+  },
+  {
+    "name": "Omar Senouciard",
+    "title": "Sound game director",
+    "company": "Lantern Marmot",
+    "bio": "He invites new players to sketch a room from the echoes in a game before showing them the environment that produced the sounds."
+  },
+  {
+    "name": "Hoàng Phượng Linh",
+    "title": "Field recording artist",
+    "company": "Basswood Hush",
+    "bio": "Her work follows the same riverside path at different hours and preserves the quiet intervals between ferries."
+  },
+  {
+    "name": "Inga Drevane",
+    "title": "Cargo access engineer",
+    "company": "Rushlight Verge",
+    "bio": "She checks the approach, turn and final reach at a delivery entrance with loaded trolleys before drawing its clearances."
+  },
+  {
+    "name": "Zahra Amraniye",
+    "title": "Reclaimed fibre designer",
+    "company": "Pith Packet",
+    "bio": "She samples the edges of pressed packaging and compares their shape after drying with the fragile objects they are meant to hold."
+  },
+  {
+    "name": "Ravi Kethwal",
+    "title": "Surface survey designer",
+    "company": "Ember Alidade",
+    "bio": "He turns two bearings across a model valley into a field exercise that keeps the original sightlines on the finished map."
+  },
+  {
+    "name": "Maia Orellán",
+    "title": "Workshop interface maker",
+    "company": "Mallow Pivot",
+    "bio": "She develops visible indicators for tools that normally hide the force applied inside a handle or clamp."
+  }
+]

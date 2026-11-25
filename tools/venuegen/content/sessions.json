@@ -1,0 +1,2202 @@
+{
+  "CORE": {
+    "keynotes": [
+      {
+        "title": "A City Worth Coming Home To",
+        "kind": "KEYNOTE",
+        "description": "When the excitement of a new district fades, people still need a pleasant walk home, a working tap and a quiet night. Follow one resident through an imagined day in 2040 and examine the engineering choices behind those ordinary pleasures.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      },
+      {
+        "title": "The Beautiful Cost of Keeping Things Running",
+        "kind": "KEYNOTE",
+        "description": "The opening ceremony is a poor guide to the life of a machine. Through a tram, a studio press and a remote observatory, this keynote traces the decisions that make a repair possible twenty years after its designers have left the room.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      },
+      {
+        "title": "Khi thành phố học cách lắng nghe",
+        "kind": "KEYNOTE",
+        "description": "Một lối đi ngập nước có thể cho ta biết nhiều điều hơn một biểu đồ trung bình của cả quận. Theo chân người đi chợ qua ba mùa mưa để xem những ghi chép nhỏ của cư dân có thể thay đổi cách thành phố đặt cống và mở đường.",
+        "level": "All levels",
+        "language": "VI",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      },
+      {
+        "title": "The Next Observatory Has a Front Door",
+        "kind": "KEYNOTE",
+        "description": "What happens when a neighbourhood can walk inside the place where its weather, river and night sky are measured? A proposed public observatory puts the instruments at street level and asks who gets to choose the questions on its noticeboard.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      },
+      {
+        "title": "Designing for the Last Pair of Hands",
+        "kind": "KEYNOTE",
+        "description": "An object changes hands many times between the drawing office and its final repair. A journey backwards from a worn motor to the first specification reveals how much of its future was decided before anyone selected a material.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      },
+      {
+        "title": "A River Is a Public Clock",
+        "kind": "KEYNOTE",
+        "description": "A ferry master, a market porter and a garden keeper all read the same tide differently. Their intersecting working days offer a way to plan urban technology around the rhythms people already know how to read and share.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      },
+      {
+        "title": "The Fair After Closing Time",
+        "kind": "KEYNOTE",
+        "description": "After the last visitor leaves, a small crew has to turn an extraordinary building back into a workable place. An imagined night shift at a future world's fair explores what temporary cities can teach permanent ones about care and reuse.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      },
+      {
+        "title": "Một giờ rảnh đáng giá bao nhiêu",
+        "kind": "KEYNOTE",
+        "description": "Khi đường đi làm ngắn hơn mười phút, ai có quyền quyết định mười phút ấy sẽ đi đâu? Từ lịch mở cửa nhà trẻ đến giờ chuyến phà cuối, bài nói lần theo tác động của thời gian tiết kiệm được trong một khu phố ven sông.",
+        "level": "All levels",
+        "language": "VI",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      },
+      {
+        "title": "Where the Prototype Spends Its Winter",
+        "kind": "KEYNOTE",
+        "description": "A prototype that dazzles in a hall faces a different test in a draughty depot six months later. Three fictional handovers follow promising devices into daily service and ask what it takes for local teams to make them their own.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      },
+      {
+        "title": "Room to Change Your Mind",
+        "kind": "KEYNOTE",
+        "description": "A city built for one forecast will eventually have to live through another. Reversible foundations, spare routes and rooms with two entrances offer concrete starting points for a discussion about keeping tomorrow's options open.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      },
+      {
+        "title": "The Work Between Disciplines",
+        "kind": "KEYNOTE",
+        "description": "A repairer and a composer both listen for the point where a repeating pattern changes. This talk follows a sound from a workshop into a concert hall and back again to see what each profession can learn when its instruments travel.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      },
+      {
+        "title": "An Atlas Drawn at Walking Speed",
+        "kind": "KEYNOTE",
+        "description": "Most city maps are finished before the first pedestrian sets out. A closing address follows an atlas made from actual walks, pausing at the shaded bench and the unmarked step that disappear when a whole district is reduced to a single line.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "futures"
+        ],
+        "speakers": 1
+      }
+    ],
+    "shows": [
+      {
+        "title": "River of Returning Lights",
+        "kind": "SHOW",
+        "description": "Thousands of points of light travel across the hall in the paths of boats coming home at dusk. Projected wakes spread across the ceiling and meet above the audience as the last ferry bell gives way to a live score for glass and bowed strings.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "performance"
+        ],
+        "speakers": 0
+      },
+      {
+        "title": "Bầu trời gấp bằng giấy",
+        "kind": "SHOW",
+        "description": "Những cánh chim giấy hiện ra trên mái vòm rồi tách thành từng dải sáng trôi qua khán phòng. Mỗi lần một dải chạm đến mép sân khấu, tiếng trống lại đổi nhịp cho đến khi cả đàn chim cùng quay về phía dòng sông.",
+        "level": "All levels",
+        "language": "VI",
+        "tags": [
+          "expo",
+          "performance"
+        ],
+        "speakers": 0
+      },
+      {
+        "title": "The Night Orchard Opens",
+        "kind": "SHOW",
+        "description": "A dark orchard grows across the walls from root to crown while a formation of small lights traces its blossoms overhead. The evening ends with a slow shower of projected petals that crosses the audience and gathers at the foot of the stage.",
+        "level": "All levels",
+        "language": "EN",
+        "tags": [
+          "expo",
+          "performance"
+        ],
+        "speakers": 0
+      }
+    ]
+  },
+  "SPACE": [
+    {
+      "title": "When a Wheel Starts Digging",
+      "kind": "DEMO",
+      "description": "Two rover wheels travel the same distance on paper, but only one leaves the sand tray on time. Track individual grains through a transparent wall and read the first signs of slip before the axle settles into a rut.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "The Cabin Is a Clock",
+      "kind": "TALK",
+      "description": "Living to a schedule takes more than a bright lamp in the morning. A cabin designer walks through a night-shift handover with a sleeping neighbour and tests how much light reaches each part of a very small shared room.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Đọc địa hình từ một vệt bóng",
+      "kind": "DEMO",
+      "description": "Một sườn dốc thoạt nhìn bằng phẳng bỗng hiện rõ khi ngọn đèn hạ thấp xuống sát mặt bàn. Người xem đối chiếu hai lần chụp cùng một mô hình để tìm đường sống núi và đánh dấu vùng mà cả hai góc nhìn đều bỏ sót.",
+      "level": "All levels",
+      "language": "VI",
+      "tags": [
+        "spaceflight",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Who Owns the Last Cargo Drawer?",
+      "kind": "PANEL",
+      "description": "A sample collector, a repair lead and a cook all need the last accessible drawer in a cabin. Compare their proposed layouts and follow each one through a busy change of shift to find the cost of storing a frequently used item out of reach.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Three Passes Over the Same Crater",
+      "kind": "DEMO",
+      "description": "A moving relief model sits below a camera that can return on three different tracks. Align the images by hand to watch a weak surface feature become legible and see an apparent ridge disappear when the shadows change direction.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "First Light on a Folded Sea",
+      "kind": "SHOW",
+      "description": "An enormous reflective sheet opens above the stage as a narrow beam moves from its centre towards the edges. Close-up projection follows the final creases as they flatten and the whole sail catches a single band of light.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "The Glove Decides the Interface",
+      "kind": "TALK",
+      "description": "A latch that feels obvious on the bench can disappear beneath a thick glove. Designers pass a set of fasteners between workstations and compare the edges, movements and clearances that let a gloved hand finish a task by touch.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Một chiếc hộp đi qua ba ca trực",
+      "kind": "DEMO",
+      "description": "Mẫu đá rời khay thu thập rồi tới ngăn lưu trữ qua tay ba người ở ba ca khác nhau. Cùng lần theo nhãn giấy, dấu mở nắp và sổ bàn giao để xem ở bước nào người nhận còn có thể xác định chính xác vị trí ban đầu của mẫu.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "spaceflight",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "A Quiet Pump in a Noisy Cabin",
+      "kind": "DEMO",
+      "description": "A soft mounting foot can quiet one panel and set another one humming nearby. Read vibration traces from several places on a model wall while a technician adjusts the feet under a pump that keeps running at the same speed.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Waiting for the Next Ground Station",
+      "kind": "TALK",
+      "description": "A relay above the horizon has a message but nowhere to send it yet. Follow that message through a full orbit on the stage model and compare the arrival times for a direct handoff and a longer chain with one reliable intermediate stop.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "A Map for the Dark Side of the Hill",
+      "kind": "PANEL",
+      "description": "A rover crosses the edge of a lit crater and its familiar visual landmarks disappear. Raised routes, reflective posts and remembered wheel tracks give three different accounts of where it is, each with a different source of uncertainty.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Vệt bụi dừng lại ở cửa nào",
+      "kind": "TALK",
+      "description": "Một đôi ủng mang bụi qua tiền phòng của khoang ở có thể để lại dấu trên cả những bề mặt không ai chạm tới. Quan sát từng tấm hứng dưới ánh sáng xiên rồi so sánh hai cách bố trí chỗ thay ủng trước cửa trong.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "spaceflight",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "How Much Warmth Crosses a Wall?",
+      "kind": "DEMO",
+      "description": "Place two cabin models side by side and watch their temperatures change under the same artificial sun. A removable section of wall exposes the path through a metal fitting that a simple calculation for the insulation blanket overlooks.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Borrowing a View from Another Orbit",
+      "kind": "TALK",
+      "description": "Two observers see a nearby marker against different parts of the same distant background. A pair of sliding viewports turns that shift into a measurement and reveals why the separation between the observers belongs in the logbook.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "From Case Lid to Work Surface",
+      "kind": "PANEL",
+      "description": "A flight case earns its place twice if the crew can turn it into a stable repair bench. Test the idea with a wobbling tool, a crowded cabin aisle and the practical business of finding somewhere to put all the things that arrived inside it.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Đặt vườn rau cạnh giường ngủ",
+      "kind": "DEMO",
+      "description": "Trong khoang ở hẹp, chỗ sáng nhất cho một khay rau đôi khi lại nằm ngay cạnh giường của người trực đêm. Hai nhà thiết kế thử đổi hướng đèn và vị trí tấm chắn, rồi xem người chăm cây còn với tới được khay nào.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "spaceflight",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "The Eclipse Crosses the Floor",
+      "kind": "SHOW",
+      "description": "A dark disc travels across a constellation of floor lamps as the ceiling fills with the curved edge of a model world. An ensemble keeps time with the moving shadow until the last lamp reappears and the full pattern becomes visible.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "What Survives a Second Deployment?",
+      "kind": "TALK",
+      "description": "An unfolding structure looks convincing on its first outing with every crease pressed flat. Follow the inspection after a series of packing trials and look for the wear marks that change the order in which the next crew opens its fasteners.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "design"
+      ],
+      "speakers": 1
+    }
+  ],
+  "ROBOTICS": [
+    {
+      "title": "A Cart Arrives at a Blind Corner",
+      "kind": "DEMO",
+      "description": "A loaded cart and a pedestrian approach a model junction from opposite sides. Stand at each eye height as the stage crew tries different signals and record the first moment when the direction of the turn becomes clear to both.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "A Gripper Learns the Shape of a Peach",
+      "kind": "TALK",
+      "description": "A soft fingertip spreads its load across a fruit as the arm begins to lift. Magnified contact prints show how the shape of that patch changes between a firm sample, a ripe sample and a bruise that only appears later in the day.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Cánh tay máy bàn giao công việc",
+      "kind": "DEMO",
+      "description": "Hai cánh tay dùng chung một khay nhưng không hoàn thành công đoạn của mình cùng lúc. Nhìn từ bên hông mô hình, khán giả theo dõi từng lần khay dừng và thử dự đoán khi nào một chi tiết phải chờ thêm một lượt.",
+      "level": "All levels",
+      "language": "VI",
+      "tags": [
+        "robotics",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "The Shelf Has Right of Way",
+      "kind": "PANEL",
+      "description": "Several small carriers converge on an aisle just as a rush order reaches the stockroom. Three dispatchers defend different ways of clearing the crossing and play their choices back against the same sequence of incoming orders.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "A Towel Is a Difficult Workpiece",
+      "kind": "DEMO",
+      "description": "One corner of a towel is easy to locate until someone leaves the cloth in a loose pile. A slow-motion feed shows the fold that rises first under a comb and the doubled layer that can fool a camera into reporting a clean pickup.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Mechanical Birds at Shift Change",
+      "kind": "SHOW",
+      "description": "A flock of articulated birds trades places along the stage rafters to the sound of a workshop winding down. Light passes from joint to joint as the last birds settle and their shadows assemble into a much larger figure on the back wall.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "How to Read a Stationary Roller",
+      "kind": "TALK",
+      "description": "The drive motor turns steadily while a little further along the line an idle wheel begins to stick. Striped markers and a bank of live traces let the audience locate the fault before the belt carries its next batch of parts into the bend.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Đếm bước chân trên nền giấy",
+      "kind": "DEMO",
+      "description": "Sáu bàn chân của một mô hình đi bộ để lại sáu màu mực trên tờ giấy dài giữa sân khấu. So sánh hai đoạn đường có cùng độ dốc để xem bộ chân đổi thứ tự chống đỡ ra sao khi một viên gỗ bất ngờ nằm dưới gót.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "robotics",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Where a Seam Leaves the Camera",
+      "kind": "DEMO",
+      "description": "A patterned sleeve twists as it approaches the needle and its seam slips behind a fold. Change the position of a guide roller live and follow the short stretch of material where a simple mechanical correction gives the camera its view back.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Teaching a Joint to Give Way",
+      "kind": "TALK",
+      "description": "A rigid joint follows a drawing beautifully until the work surface moves a few millimetres. Compare the traces from three joints on the same uneven board and test how much freedom each can tolerate before the drawn line starts to wander.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "A Good Place to Put the Stop Button",
+      "kind": "PANEL",
+      "description": "The person loading a machine and the person clearing its output stand on different sides of the table. An operator, a fitter and a seated tester walk through a jam from both positions and describe the controls they can actually reach.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Gắp một trang giấy mỏng",
+      "kind": "TALK",
+      "description": "Lật một trang sách cũ cần cả động tác nhấc góc giấy lẫn lực giữ những trang nằm dưới. Máy quay đặt ngang mặt bàn giúp người xem nhận ra khoảnh khắc trang thứ hai bắt đầu nhấc lên và so sánh hai cách chỉnh con lăn.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "robotics",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "The Brush Knows the Curve",
+      "kind": "DEMO",
+      "description": "A pen follows a line over a domed surface while its shadow traces a very different path below. Measure the marks at the crown and near the edge to see why a carriage moving at constant speed leaves uneven spacing on the finished piece.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "A Drawer Within Reach",
+      "kind": "TALK",
+      "description": "Calling a parts drawer to a workstation solves only half the problem for a seated maker. The return path, the space below the bench and a visible place for the empty tray matter just as much during a complete assembly shift.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "What a Torque Trace Can Tell You",
+      "kind": "PANEL",
+      "description": "Two identical screws enter visually identical holes and leave different lines on the recorder. Read the early rise, the flat patch and the final turn to locate the hidden soft insert before the demonstrator opens the plate for inspection.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Bàn tay mềm trong xưởng gốm",
+      "kind": "DEMO",
+      "description": "Một bàn tay đỡ bằng vật liệu mềm tì vào thành bát trong khi người thợ xoay bàn và vuốt miệng gốm. Khán giả xem vết tì trên vòng đất thử để phân biệt phần lực do người thợ điều khiển và phần trọng lượng do máy đỡ.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "robotics",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Ballet for an Empty Workbench",
+      "kind": "SHOW",
+      "description": "Tool cradles, rollers and small carts move across a bare workbench in an intricate relay performed without a workpiece. Their moving shadows gradually reveal the outline of the object that the whole assembly appears to be building together.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "Repairing the Last Machine in the Row",
+      "kind": "TALK",
+      "description": "A replacement sensor arrives with a different mounting hole and a slightly shorter cable. Workshop leads compare the drawings, service notes and spare brackets that make such a small substitution possible without redesigning a working line.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "design"
+      ],
+      "speakers": 1
+    }
+  ],
+  "GAMING": [
+    {
+      "title": "A Harbour with Four Captains",
+      "kind": "DEMO",
+      "description": "Four players inherit the same ferry timetable and very different queues of waiting passengers. Watch the traffic build over a short round and follow the one missed connection that changes every captain's next move.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "games",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "What a Puzzle Sounds Like",
+      "kind": "TALK",
+      "description": "A player standing in darkness can still learn a room from the echoes off its corners. Listen to an early puzzle with and without its background score to hear which details carry information and which ones merely make the room feel larger.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "games",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Kể chuyện qua đồ vật trong túi",
+      "kind": "DEMO",
+      "description": "Một tấm vé nhàu và một chiếc cúc áo có thể kể tiếp câu chuyện sau khi đoạn hội thoại kết thúc. Người thiết kế mở từng ngăn túi của nhân vật để chỉ ra cách một vật nhỏ thay đổi ý nghĩa khi người chơi trở lại nơi đã nhận nó.",
+      "level": "All levels",
+      "language": "VI",
+      "tags": [
+        "games",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Who Gets the Last Move?",
+      "kind": "PANEL",
+      "description": "A shared puzzle can leave its quietest player watching somebody else solve the whole board. Designers replay the final minutes of a cooperative game with different rules for passing a turn and compare who gets to make the meaningful decisions.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "games",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "A Street Made from One Fold",
+      "kind": "DEMO",
+      "description": "A single sheet of paper contains a road network whose junctions change when the page folds. Work through a courier's first delivery on the projected board and discover the very short route concealed in what looked like a long straight street.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "games",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "A Kitchen Full of Percussion",
+      "kind": "SHOW",
+      "description": "Performers play a live round of a cooking game using pot lids, wooden spoons and a remarkably resonant colander. The audience picks the evening menu and the rhythm changes each time a new dish reaches the pass at the front of the stage.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "games",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "The Uses of a Slow Turn",
+      "kind": "TALK",
+      "description": "A market game gives its players a full minute between the arrival of two customers. Watch different groups fill that minute with planning, bargaining or silence and trace which of those choices returns to matter later in the afternoon.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "games",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Khi bản đồ chỉ hiện một nửa",
+      "kind": "DEMO",
+      "description": "Mỗi người ngồi quanh bàn nhìn thấy một nửa khác nhau của ngôi làng trên bản đồ giấy. Theo dõi cách nhóm mô tả ngã rẽ bằng lời và thử tìm nguyên nhân khiến cùng một cây cầu lại xuất hiện ở hai vị trí trên bản vẽ chung.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "games",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Drawing a Rival from Yesterday",
+      "kind": "DEMO",
+      "description": "An old lap becomes the next opponent on a projection track, complete with its hesitant first bend. The designer compares two ways to display that earlier run and asks how close a ghost can get before it obscures the road ahead.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "games",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Making Silence Playable",
+      "kind": "TALK",
+      "description": "In a game about a dawn chorus, a rest gives another bird the chance to be heard. A short performance follows the score around the table and shows how a simple rule can reward a player for choosing exactly when to leave a gap.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "games",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "When the Prop Is the Controller",
+      "kind": "PANEL",
+      "description": "A kettle handle, a curtain rope and a tram window each suggest a different way to play. Three makers discuss what happened when first-time visitors followed those physical clues more faithfully than the instructions on the screen.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "games",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Chuyến tàu cuối trong trò chơi",
+      "kind": "TALK",
+      "description": "Trong một trò chơi về sân ga, tiếng chuông báo chuyến cuối khiến người chơi đổi hẳn cách dùng những phút còn lại. Cùng xem lại hai lượt chơi và tìm chi tiết nào khiến một người vội lên tàu còn người kia ở lại đợi bạn.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "games",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Testing a Mystery Twice",
+      "kind": "DEMO",
+      "description": "A reader who knows the culprit will never return to the first page with completely fresh eyes. See how a small studio tests alternative clues in a book of suspect annotations while preserving the surprise for each new group at the table.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "games",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Rules Written on the Tablecloth",
+      "kind": "TALK",
+      "description": "In this story game the rules live on a picnic cloth partly hidden beneath plates and cups. A live round shows what changes when a player uncovers a forgotten promise just as another player commits to a risky exchange.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "games",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Keeping the Market Legible",
+      "kind": "PANEL",
+      "description": "A moving market gives players a reason to look up from their own cards, but too much movement erases the plan they were making. Track one customer's request through several layouts to find the amount of change that still feels fair.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "games",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Âm thanh dẫn lối trong vườn",
+      "kind": "DEMO",
+      "description": "Một người chơi nhắm mắt lần theo các cổng vườn chỉ nhờ tiếng bản lề và tiếng chốt gài. Khi mở lại hình ảnh, cả phòng đối chiếu con đường vừa nghe với sơ đồ và tìm ra hai lối rẽ có âm thanh dễ lẫn nhất.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "games",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "The Orchestra Takes the Wrong Train",
+      "kind": "SHOW",
+      "description": "An ensemble scores a station adventure as two players make unannounced connections on the big screen. Each missed departure sends a theme to a different instrument until the whole evening's route can be heard in the closing chord.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "games",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "Writing a Good Second Evening",
+      "kind": "TALK",
+      "description": "Returning to the same bakery should reveal something beyond a longer queue of customers. A narrative designer follows one recurring order through three evenings and shows where a slight change of wording gives a familiar scene a new purpose.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "games",
+        "design"
+      ],
+      "speakers": 1
+    }
+  ],
+  "DIGITAL_ARTS": [
+    {
+      "title": "Where the Projected Thread Ends",
+      "kind": "DEMO",
+      "description": "A projected line travels over three hanging cloths before it reaches a wall. From the front it looks continuous, while a camera at the side reveals the air and changing focus that give each stretch of the thread a different weight.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Listening to a Ceramic Column",
+      "kind": "TALK",
+      "description": "The same tap produces a dry click outside a column and a long low note inside it. Follow a microphone through the sculpture to locate the surfaces that sustain the sound and the opening that lets a listener hear it across the room.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Vẽ chân dung bằng khoảng trống",
+      "kind": "DEMO",
+      "description": "Những mảnh giấy rời trông như một chồng phế liệu cho đến khi ánh đèn rọi xuyên qua khe hở giữa chúng. Người xem đổi chỗ quanh bàn để tìm góc xuất hiện khuôn mặt và xem đường nét nào tan đi đầu tiên khi nguồn sáng di chuyển.",
+      "level": "All levels",
+      "language": "VI",
+      "tags": [
+        "media arts",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Who Finishes a Moving Artwork?",
+      "kind": "PANEL",
+      "description": "An installer, a conservator and a performer inherit the same unfinished kinetic piece. Each must decide how fast it should turn, which noises belong in the room and what evidence to leave behind for the next person who mounts the work.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "One Minute on a Printing Floor",
+      "kind": "DEMO",
+      "description": "Visitors crossing a pressure-sensitive floor leave small printed figures on a common paper roll. Read one minute of the procession backwards to distinguish the person who paused in the middle from two people who passed at the same spot.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Weather for a Paper City",
+      "kind": "SHOW",
+      "description": "A paper city unfolds across the stage while lights move through its streets like a passing storm. A percussionist follows water from the highest folded roof to the gutter, where the bright little city disappears into its own reflection.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "Making a Quiet Place for Colour",
+      "kind": "TALK",
+      "description": "A pale panel between two brightly coloured walls seems to change hue as the walls rotate. The artist builds the experiment from its bare parts and invites the audience to watch the reflected colour settle into the carved surface.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "In thử một cơn mưa",
+      "kind": "DEMO",
+      "description": "Một khay nước nông đặt trên bàn in biến các vòng sóng thành những vệt sáng chạy dọc theo tờ giấy. Hai bản in thực hiện cách nhau vài giây cho thấy vì sao người làm tranh phải tính cả thời điểm thả giọt nước vào bố cục.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "media arts",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "How Deep Is a Flat Stage?",
+      "kind": "DEMO",
+      "description": "Three strips of painted scenery move past a fixed figure at different speeds beneath a camera. Changing the order of the strips moves the apparent horizon by a surprising distance without adding a single piece of scenery to the stage.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "A Score You Can Read by Touch",
+      "kind": "TALK",
+      "description": "A musician reads a carved wooden score with one hand while listening to its corresponding field recording. The deepest grooves occur where the recording falls quiet, turning a long pause into a physical feature that the player can anticipate.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Who Keeps the Artist's Lightbulb?",
+      "kind": "PANEL",
+      "description": "Replacing an exhibition lamp can change colour, focus and timing all at once. An artist and two technicians compare their installation notes to decide which properties a replacement must preserve for the work to remain recognisable.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Giai điệu nằm trong trang sách",
+      "kind": "TALK",
+      "description": "Mỗi trang sách có một vết cắt nhỏ khiến lá kim loại trong gáy rung lên lúc người đọc lật qua. Nghe hai người đọc cùng một chương với tốc độ khác nhau để nhận ra phần nhạc nào nằm trong cuốn sách và phần nào do bàn tay tạo ra.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "media arts",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "An Image Built from Scratches",
+      "kind": "DEMO",
+      "description": "Scratched film and transparent dye scraps assemble into a moving horizon inside a narrow projector gate. The maker slows the loop to reveal the individual repairs that vanish into the texture of the sky at performance speed.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Drawing with the Nap of Velvet",
+      "kind": "TALK",
+      "description": "Run a brush along velvet and its colour appears to change although no pigment moves between the fibres. Under a raking stage light a small brush array draws a wave that survives the end of the performance until a hand resets the pile.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "How to Archive a Shadow",
+      "kind": "PANEL",
+      "description": "An archive receives the separate blocks of a sculpture whose most familiar image is its shadow. Measurements, a lamp position and a floor mark compete for space on the object record as the archivist reconstructs the original view.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Một dòng sông trong nét bút",
+      "kind": "DEMO",
+      "description": "Đầu bút buộc vào phao nhỏ dịch chuyển khi nước lách qua những viên đá trên máng. Cùng người vẽ đọc lại hai nét mực trước và sau khi dời một viên đá để thấy đoạn quanh co nào do bàn tay và đoạn nào do dòng chảy quyết định.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "media arts",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Nine Windows at Night",
+      "kind": "SHOW",
+      "description": "Nine translucent windows pass the light of one moving lantern across the stage to a score for bowed metal. The paintings on their separate panes align only once, just as the lantern reaches the unlit room at the centre of the set.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "The Seam in a Seamless Picture",
+      "kind": "TALK",
+      "description": "A portrait made from six printed meshes looks continuous from the back row of the hall. The artist brings the camera close to the weave and deliberately moves a layer to show how the apparent expression depends on the space between threads.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "design"
+      ],
+      "speakers": 1
+    }
+  ],
+  "MOBILITY": [
+    {
+      "title": "The Last Centimetre of a Journey",
+      "kind": "DEMO",
+      "description": "A perfectly level journey can still end at a difficult gap between vehicle and pavement. A passenger rolls through three boarding arrangements while a side camera records the exact point where a small front wheel meets the edge.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Ferry Time Is Water Time",
+      "kind": "TALK",
+      "description": "A departure board promises a regular interval even as the tide changes the approach to the landing. Follow a captain through one cycle and see which minutes belong to the crossing and which disappear while the gangway moves into place.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Một chuyến xe qua ba góc nhìn",
+      "kind": "DEMO",
+      "description": "Cùng một ngã rẽ nhưng người đi bộ, người đạp xe và hành khách trên xe buýt nhìn thấy tín hiệu ở ba thời điểm khác nhau. Cảnh quay từ từng vị trí giúp cả phòng xác định khoảnh khắc mỗi người có đủ thông tin để quyết định đi tiếp.",
+      "level": "All levels",
+      "language": "VI",
+      "tags": [
+        "transport",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "The Kerb at Four in the Afternoon",
+      "kind": "PANEL",
+      "description": "A delivery crew is still unloading when a street is due to become a place for neighbours to sit. Traders and transport planners try three versions of the handover on a scale street and account for every crate still on the pavement.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Turn the Trailer, Watch the Tail",
+      "kind": "DEMO",
+      "description": "A rider makes a comfortable turn while the back corner of a long load cuts well inside the painted line. A pencil at the rear of the model draws its actual path so the audience can compare the clearance at the wheel and at the end of the load.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Last Ferry in Blue",
+      "kind": "SHOW",
+      "description": "A luminous flotilla crosses a projected river to a live arrangement of docking sounds and footsteps on timber. As the river darkens, the moving lights separate into the distinct journeys of the passengers finding their way home from the pier.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "A Timetable from a Queue",
+      "kind": "TALK",
+      "description": "At a busy landing, a queue contains information that a simple passenger count leaves out. Follow the passengers with cycles, baskets and luggage through boarding and see how the mix changes the dwell time of an otherwise identical boat.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Chỗ nghỉ nằm ở đâu trên dốc",
+      "kind": "DEMO",
+      "description": "Một chiếc ghế đặt cách đỉnh dốc vài mét có thể làm thay đổi cả quãng đi bộ từ bến xe về nhà. Trên bản đồ nổi, người tham dự lần theo độ dốc từng đoạn và so sánh hai vị trí đặt ghế với sức người cần bỏ ra để đến nơi.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "transport",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "The Ticket Knows One Crossing",
+      "kind": "DEMO",
+      "description": "A mechanical token passes through two docks on a journey with a change of boat. Inspect its changing edge under the stage camera and follow the choices available to a passenger whose connection departs from a different landing.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "What Fits in a Bicycle Space?",
+      "kind": "TALK",
+      "description": "An empty gap between parked cycles can be too short, too narrow or blocked by a handlebar. Using life-size silhouettes, a rack designer measures the space that actually remains and asks what the arrival display ought to promise a new rider.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "A Stop Announcement at the Window",
+      "kind": "PANEL",
+      "description": "A clear message at the aisle seat can vanish in the noise beside an open window. Listeners compare several speaker positions against the same carriage recording and mark the words that still need a visual cue on the display.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Đi theo dấu hiệu nhìn thấy được",
+      "kind": "TALK",
+      "description": "Tấm biển ở ngã rẽ rất rõ trên bản vẽ nhưng lại khuất sau người xếp hàng khi nhà ga đông khách. Người dẫn đường đi thử cả hai chiều, ghi lại mốc cuối cùng còn nhìn thấy và chọn vị trí cho dấu chỉ dẫn tiếp theo.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "transport",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "How Far Is the Transfer, Really?",
+      "kind": "DEMO",
+      "description": "A station diagram puts two platforms a finger's width apart while the accessible path loops around a service core. Unfold a route through lifts and side corridors and compare its walking distance with the time shown on the interchange board.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Warm Brakes, Missing Energy",
+      "kind": "TALK",
+      "description": "A small carriage comes to a smooth stop beside two energy meters that disagree about how much the run recovered. Follow the reading from the wheel back to the store and locate the losses between mechanical motion and useful stored energy.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Sharing a Shelter with the Rain",
+      "kind": "PANEL",
+      "description": "A shelter roof covers the waiting area on a plan, but the first gust of a shower wets the end seat. A trial under an angled rain rig gives the panel a measured wet footprint to discuss alongside sightlines and boarding space.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Xếp thùng hàng trước giờ chợ mở",
+      "kind": "DEMO",
+      "description": "Một xe đẩy đầy hàng phải qua cửa hẹp rồi rẽ ngay vào lối đi giữa hai quầy. Người giao hàng thay vị trí ba chiếc thùng và thử lại một lượt để thấy cách xếp nào giảm số lần nhấc hàng xuống chỉ để lấy lối quay xe.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "transport",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Street Score for Moving Wheels",
+      "kind": "SHOW",
+      "description": "A miniature city plays itself as bicycles, trams and ferries cross a field of small acoustic instruments. The evening rush builds into a dense rhythm before the last vehicle completes its route and leaves a single crossing bell ringing.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "Who Draws the Detour?",
+      "kind": "TALK",
+      "description": "A lift goes out of service between two busy platforms and three people are asked to mark an alternative route. Comparing their maps reveals which doors are open to the public and how a temporary sign can change the length of a journey.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "design"
+      ],
+      "speakers": 1
+    }
+  ],
+  "GREEN": [
+    {
+      "title": "Where the First Rain Goes",
+      "kind": "DEMO",
+      "description": "A dusty roof receives the first shower after a long dry spell and the earliest runoff carries a visible load. Watch a diverter fill through its clear side and compare the first collection cup with water taken later in the same shower.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Buildings That Come Apart Gracefully",
+      "kind": "TALK",
+      "description": "A reclaimed block is valuable only if a builder can free it from the wall in usable condition. Follow one corner through assembly, weathering and repair and inspect the edges left behind by three different ways of making the same joint.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Bóng mát đi qua sân trường",
+      "kind": "DEMO",
+      "description": "Một khoảng sân dễ chịu lúc tám giờ có thể không còn chỗ nào để ngồi khi tan học. Trên mô hình có nguồn sáng di chuyển, khán giả đánh dấu đường đi của bóng cây rồi chọn vị trí băng ghế dựa trên giờ sử dụng thật của học sinh.",
+      "level": "All levels",
+      "language": "VI",
+      "tags": [
+        "resources",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Who Gets the Stored Afternoon?",
+      "kind": "PANEL",
+      "description": "A market has a sunny roof and closes early, while a neighbouring workshop runs into the evening. Two owners and a district planner work through one day of readings to decide how a shared store should record the energy that crosses their boundary.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Grain by Grain Through a Wetland",
+      "kind": "DEMO",
+      "description": "Cloudy water enters three transparent channels planted with reeds at different spacings. Coloured grains trace the quiet pockets where material settles and reveal the short path that can carry a surprising amount straight to the outlet.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "The Rain Garden Performs",
+      "kind": "SHOW",
+      "description": "Streams of light run down a model neighbourhood to the beat of rain on suspended bowls. Each time a channel fills, another instrument joins until the planted courtyard releases the final trickle in a long decrescendo at the centre of the stage.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "What a Moisture Probe Misses",
+      "kind": "TALK",
+      "description": "The surface of a roof can dry before the layers underneath have released their stored water. A row of probes and a removable section of thatch let the audience compare one convenient reading with the moisture still hidden below it.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "Một chiếc ghế qua hai lần sửa",
+      "kind": "DEMO",
+      "description": "Cùng tháo chiếc ghế gỗ đã được sửa hai lần để đọc dấu vết mà từng người thợ để lại. Từ đầu vít bị che tới thanh giằng thay sau, mỗi chi tiết cho thấy quyết định hôm nay có thể giúp hoặc làm khó người nhận sửa lần tiếp theo.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "resources",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Catching Heat on the Way Out",
+      "kind": "DEMO",
+      "description": "A sink sends warm water down a drain each time a tray of cups is rinsed. Four thermometers on a transparent bench show how much of that warmth reaches the incoming water and why the two flows need to stay physically separate.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "The Root System Under the Pavement",
+      "kind": "TALK",
+      "description": "A healthy-looking street tree can have very little usable soil beyond the ring around its trunk. Lift the paving from a model square and trace the routes that roots can take between structural supports without losing access to air and water.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "A Crate's Return Journey",
+      "kind": "PANEL",
+      "description": "A returnable crate spends half its working life somewhere other than the produce stall. A grower, a carrier and a market steward trace an empty crate back to its origin and work out where folding it actually frees space for another load.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Giữ nước cho luống rau cuối vườn",
+      "kind": "TALK",
+      "description": "Khi mực nước trong bồn hạ dần, luống gần bồn và luống cuối đường ống không nhận được lượng nước như nhau. Cùng đọc các cốc đong sau mỗi lần chỉnh van để tìm cách chia phần nước còn lại cho cả khu vườn nhỏ.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "resources",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "How Much Daylight Makes the Turn?",
+      "kind": "DEMO",
+      "description": "A roof opening admits plenty of light, but a desk around the corner still needs a lamp. Compare the input and output of a bent light channel and inspect the dark seam where a small change in lining makes the largest difference.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "Reading the Offcut Pile",
+      "kind": "TALK",
+      "description": "A cutting layout can look efficient until its narrow scraps reach the next maker's bench. Lay out the remnants from two jobs side by side and ask which shapes can serve a second pattern without putting a seam across the wrong grain.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "design"
+      ],
+      "speakers": 1
+    },
+    {
+      "title": "When the Basket Fills",
+      "kind": "PANEL",
+      "description": "A drain basket catches every piece of floating debris while the water quietly rises behind it. Operators and designers read the upstream marks from a staged shower to decide where a caretaker needs an inspection point on a real street.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "discussion"
+      ],
+      "speakers": 3
+    },
+    {
+      "title": "Nhiệt còn lại trong đống ủ",
+      "kind": "DEMO",
+      "description": "Sau khi đảo đống ủ, lớp ngoài nguội nhanh hơn phần lõi nằm sâu bên trong. Những đường đo ở ba độ sâu cho thấy lúc nào một số đo đơn lẻ có thể gây hiểu nhầm và vì sao người chăm vườn cần ghi cả vị trí đặt đầu dò.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "resources",
+        "demonstration"
+      ],
+      "speakers": 2
+    },
+    {
+      "title": "A Canopy in Three Seasons",
+      "kind": "SHOW",
+      "description": "A roof of translucent leaves opens above a changing garden as light moves from wet season to dry and back again. Live percussion follows the patter on each leaf until the canopy folds away and the last drop reaches the soil.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "performance"
+      ],
+      "speakers": 0
+    },
+    {
+      "title": "What Counts as a Reused Board?",
+      "kind": "TALK",
+      "description": "One timber board has served as a floor, a shelf and a patch on a door. Reconstruct its changing dimensions from cut marks and repair notes to understand which measurements will matter to the builder considering it for a fourth use.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "design"
+      ],
+      "speakers": 1
+    }
+  ],
+  "SUMMIT": [
+    {
+      "title": "A Field Notebook That Travels",
+      "kind": "PANEL",
+      "description": "A survey crew and a city maintenance team exchange the records they keep beside their instruments. Following an ambiguous pencil mark across both jobs reveals what an unfamiliar reader needs to reconstruct the conditions behind a measurement.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "SPACE"
+    },
+    {
+      "title": "Soft Hands Across Two Trades",
+      "kind": "TALK",
+      "description": "A fruit packer and a ceramic artist ask the same question about pressure at a fragile surface. Their test pieces come together on one bench to compare what a soft gripper can measure with what an experienced hand notices before a visible mark appears.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "design"
+      ],
+      "speakers": 1,
+      "zone": "ROBOTICS"
+    },
+    {
+      "title": "Quy tắc ai cũng có thể đọc",
+      "kind": "PANEL",
+      "description": "Một trò chơi cộng tác và một bến phà đông người đều cần cách báo hiệu rõ ràng khi đến lượt ai. Người làm trò chơi và người điều phối bến cùng diễn lại một lượt chờ để tìm chỗ một quy tắc tưởng dễ hiểu lại khiến người mới lúng túng.",
+      "level": "All levels",
+      "language": "VI",
+      "tags": [
+        "games",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "GAMING"
+    },
+    {
+      "title": "What a Gallery Can Lend a Station",
+      "kind": "PANEL",
+      "description": "Gallery installers control where a visitor first sees an image, while station designers need signs to survive a moving crowd. The panel reads two plans from the viewpoint of a child entering through a side door and follows the sightlines that remain.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "DIGITAL_ARTS"
+    },
+    {
+      "title": "The Public Life of a Spare Part",
+      "kind": "TALK",
+      "description": "A ferry and a public workshop each rely on a small component made far from the place it is used. Trace a replacement through purchasing, storage and fitting to discover when a shared local stock makes sense for both organisations.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "design"
+      ],
+      "speakers": 1,
+      "zone": "MOBILITY"
+    },
+    {
+      "title": "A Second Lease on a Temporary Roof",
+      "kind": "PANEL",
+      "description": "After an expo closes, a roof panel can become a useful shelter or an expensive item in storage. A builder and an event producer cost the whole journey from dismantling through transport to installation at a neighbourhood market.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "GREEN"
+    },
+    {
+      "title": "Learning from a Cabin with One Door",
+      "kind": "PANEL",
+      "description": "A cramped cabin and a compact repair kiosk share a daily struggle over the space near the entrance. Rearrange their equipment on the same floor plan and follow the first ten minutes of a shift to find the object that repeatedly blocks the way.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "SPACE"
+    },
+    {
+      "title": "When a Model Meets Its Operator",
+      "kind": "TALK",
+      "description": "A carefully calibrated model tends to arrive with fewer notes about the person who will use it. An operator and a robotics designer replay a difficult handover and identify the observations only the outgoing shift knew to make.",
+      "level": "Advanced",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "design"
+      ],
+      "speakers": 1,
+      "zone": "ROBOTICS"
+    },
+    {
+      "title": "The Queue as a Cooperative Game",
+      "kind": "PANEL",
+      "description": "A festival entrance and a game about shared ferries use different rules to move people through a narrow gate. Compare a timed run of each system and discuss what changes when participants can see the choices available to the person in front.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "games",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "GAMING"
+    },
+    {
+      "title": "Bảo quản một tác phẩm đang chuyển động",
+      "kind": "PANEL",
+      "description": "Khi một tác phẩm có động cơ cũ cần sửa, thay được linh kiện chưa chắc đã giữ đúng nhịp chuyển động ban đầu. Người làm máy và người trưng bày cùng xem hồ sơ lắp đặt để chọn những phép đo cần lưu cho lần dựng lại sau.",
+      "level": "All levels",
+      "language": "VI",
+      "tags": [
+        "media arts",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "DIGITAL_ARTS"
+    },
+    {
+      "title": "Before the Street Becomes a Drawing",
+      "kind": "TALK",
+      "description": "A delivery rider remembers the corner by its smell and a planner records it by its turning radius. Their accounts of the same morning route become a brief for a street drawing that must still make sense to the next person carrying a parcel.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "design"
+      ],
+      "speakers": 1,
+      "zone": "MOBILITY"
+    },
+    {
+      "title": "Who Pays for the Empty Return?",
+      "kind": "PANEL",
+      "description": "Returnable containers change the work of growers, carriers and shopkeepers in different ways. Lay out one week's deliveries on a common table and find the point where an empty crate saves material for one business while costing time for another.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "GREEN"
+    },
+    {
+      "title": "Teaching Scale Without a Screen",
+      "kind": "PANEL",
+      "description": "A planet model and a stage set both ask visitors to accept that nearby objects can represent distant places. The makers exchange their viewing tools and discuss when a deliberately distorted scale helps an audience see a relationship accurately.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "SPACE"
+    },
+    {
+      "title": "A Repair Manual for the Next Shift",
+      "kind": "TALK",
+      "description": "A service technician and a theatre crew chief inherit machines whose original designers are unavailable. Examine the notes left after a hurried repair and decide which details belong on the machine itself when the next shift takes over in the dark.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "design"
+      ],
+      "speakers": 1,
+      "zone": "ROBOTICS"
+    },
+    {
+      "title": "What a Second Player Notices",
+      "kind": "PANEL",
+      "description": "A game tester, a transit planner and an artist each observe two strangers using a shared control. Compare their notes on hesitation, turn-taking and mistakes to see how the observer's discipline changes what counts as a successful exchange.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "games",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "GAMING"
+    },
+    {
+      "title": "Một bảng chỉ đường sống được bao lâu",
+      "kind": "PANEL",
+      "description": "Tên quầy đổi, cửa phụ đóng và lối đi quen có thể biến mất chỉ sau một đêm. Nhóm thiết kế đồ họa cùng người vận hành nhà ga dựng lại một buổi sáng đổi tuyến để xem những phần nào của biển chỉ dẫn cần thay được tại chỗ.",
+      "level": "All levels",
+      "language": "VI",
+      "tags": [
+        "media arts",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "DIGITAL_ARTS"
+    },
+    {
+      "title": "Small Boats and Long Memory",
+      "kind": "TALK",
+      "description": "A boat builder and a digital archivist look at the same repaired hull and tell two different histories. Their discussion follows a single replaced plank to ask how much of a working object can change while its record still describes the thing in service.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "design"
+      ],
+      "speakers": 1,
+      "zone": "MOBILITY"
+    },
+    {
+      "title": "Writing a Brief for the Rainy Season",
+      "kind": "PANEL",
+      "description": "A street shelter, an outdoor artwork and a market garden all need a plan for the first heavy shower. Compare the three commissioning briefs and find the missing measurements that become obvious only once the first visitors arrive with wet shoes.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "discussion"
+      ],
+      "speakers": 3,
+      "zone": "GREEN"
+    }
+  ],
+  "WORKSHOPS": [
+    {
+      "title": "Fold a Roof That Opens Flat",
+      "kind": "WORKSHOP",
+      "description": "Score a paper roof, pin its corners to a small frame and open it from the position of a gloved crew member. Each pair leaves with a marked fold pattern showing the last edge to settle and the first place to check after packing it again.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "SPACE"
+    },
+    {
+      "title": "Build a Gripper for a Soft Shape",
+      "kind": "WORKSHOP",
+      "description": "Cut compliant fingers from sheet material and mount them around a practice fruit. Swap the fruit with a partner and read the contact marks to make one measured change to the grip before lifting the new shape off the table.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "ROBOTICS"
+    },
+    {
+      "title": "Make a Two-Player River Crossing",
+      "kind": "WORKSHOP",
+      "description": "Draw two banks and give each player a different view of the river between them. Playtest a crossing with another pair, then rewrite the one rule that made somebody wait without a decision to make on their side of the table.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "games",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GAMING"
+    },
+    {
+      "title": "In một bầu trời từ phim vụn",
+      "kind": "WORKSHOP",
+      "description": "Cắt vài mảnh phim màu rồi xếp chúng vào khung chiếu nhỏ để tạo đường chân trời riêng. Mỗi người thử hai cách chồng lớp, ghi lại thứ tự các mảnh và in một bản đối chiếu để có thể dựng lại đúng bầu trời ấy sau buổi học.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "media arts",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "DIGITAL_ARTS"
+    },
+    {
+      "title": "Trace a Trailer Around the Corner",
+      "kind": "WORKSHOP",
+      "description": "Fit two pencils to a model cargo cycle and draw the wheel and tail paths through a tight bend. Measure the space between the traces and use the result to redesign a loading entrance for a second run with a longer box.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "MOBILITY"
+    },
+    {
+      "title": "Balance Three Garden Beds",
+      "kind": "WORKSHOP",
+      "description": "Set up three garden beds below a common tank and collect the flow from each branch in a marked cup. Adjust one gate per trial and keep a short ledger showing which change still works as the water level in the tank falls.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GREEN"
+    },
+    {
+      "title": "Plot a Pass with a Paper Globe",
+      "kind": "WORKSHOP",
+      "description": "Wrap a paper track around a globe and mark the times a station can see a moving craft above its horizon. Trade the globe with a neighbour and check whether the marks give enough detail to reconstruct the next useful observing window.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "SPACE"
+    },
+    {
+      "title": "Chỉnh lực kẹp qua vết in",
+      "kind": "WORKSHOP",
+      "description": "Gắn hai miếng đệm mềm vào một kẹp bàn rồi dùng giấy in dấu để ghi vùng tiếp xúc trên mẫu thử. Từng cặp thay một chi tiết của miếng đệm, đo lại vết in và giải thích vì sao cùng một lực tay lại cho hai kết quả khác nhau.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "robotics",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "ROBOTICS"
+    },
+    {
+      "title": "Put a Fair Mystery in the Margins",
+      "kind": "WORKSHOP",
+      "description": "Write three notes in the margins of a short story and ask a neighbouring reader to identify the missing visitor. Compare the evidence they actually used with the clues you intended and revise one misleading annotation before a second reading.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "games",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GAMING"
+    },
+    {
+      "title": "Tune a Paper Reed by Ear",
+      "kind": "WORKSHOP",
+      "description": "Cut a series of paper tongues and listen to each over a low air supply before trimming it again. Arrange the finished reeds into a small chord and mark their lengths so another maker can reconstruct the instrument from your notes.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "DIGITAL_ARTS"
+    },
+    {
+      "title": "Design the View from a Wheelchair",
+      "kind": "WORKSHOP",
+      "description": "Set a camera at a seated passenger's eye height and guide it through a model interchange. Move one sign and one obstruction, then record a short before-and-after sequence that shows where the next turn becomes visible along the route.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "MOBILITY"
+    },
+    {
+      "title": "Make a Repairable Drawer Corner",
+      "kind": "WORKSHOP",
+      "description": "Assemble a small drawer corner with a removable timber insert and mark the faces a future repairer needs to reach. Exchange samples across the table and use the other maker's marks to replace the insert without disturbing the two original sides.",
+      "level": "Advanced",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GREEN"
+    },
+    {
+      "title": "Lập sổ cho một khay mẫu đá",
+      "kind": "WORKSHOP",
+      "description": "Đánh dấu từng ngăn của khay và viết phiếu cho một bộ mẫu đá giả trước khi bàn giao cho nhóm bên cạnh. Khi một mẫu chuyển sang hộp khác, cả hai nhóm thử lần ngược các phiếu để tìm đúng vị trí thu thập ban đầu.",
+      "level": "Beginner",
+      "language": "VI",
+      "tags": [
+        "spaceflight",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "SPACE"
+    },
+    {
+      "title": "Read a Belt with a Strobe Disc",
+      "kind": "WORKSHOP",
+      "description": "Mark a pair of rollers with striped discs and record their motion while a light load reaches the belt. Use the difference between the stripe patterns to locate a slipping section, then check your conclusion against the motion of the belt itself.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "ROBOTICS"
+    },
+    {
+      "title": "Draw a Level with One Crease",
+      "kind": "WORKSHOP",
+      "description": "Build a tiny paper street that changes its connections when a player folds one panel. Another group must deliver a parcel along both versions, giving the designer a record of the first corner where the new route becomes difficult to read.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "games",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GAMING"
+    },
+    {
+      "title": "Make a Portrait from Three Shadows",
+      "kind": "WORKSHOP",
+      "description": "Cut three unrelated shapes and place them at different depths between a lamp and a paper screen. Adjust their edges until the combined shadow forms a face, then record the lamp position so a partner can reconstruct it from the separate pieces.",
+      "level": "Advanced",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "DIGITAL_ARTS"
+    },
+    {
+      "title": "Đo bước chuyển từ đường lên xe",
+      "kind": "WORKSHOP",
+      "description": "Dùng thước gấp ghi lại cả độ cao lẫn khoảng ngang giữa lề đường mô hình và bậc xe. Đổi thước với nhóm bên cạnh để dựng lại đúng chỗ lên xe, rồi thử xem thay đổi nào giúp một bánh nhỏ vượt qua mép bậc dễ hơn.",
+      "level": "Beginner",
+      "language": "VI",
+      "tags": [
+        "transport",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "MOBILITY"
+    },
+    {
+      "title": "Follow the First Cup of Rain",
+      "kind": "WORKSHOP",
+      "description": "Build a roof section and a clear first-flush collector on a tabletop stand. Label the collection cups in order and compare the water from a clean roof with the first runoff after a measured layer of dust has been placed on the surface.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GREEN"
+    },
+    {
+      "title": "Map a Crater with Two Lamps",
+      "kind": "WORKSHOP",
+      "description": "Draw a contour from the shadow of a plaster ridge, then light it from the other side and compare the two outlines. Mark the surface that neither view resolves and choose the additional observation that would fill the most useful gap in your map.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "SPACE"
+    },
+    {
+      "title": "Sew a Sensor into a Fabric Edge",
+      "kind": "WORKSHOP",
+      "description": "Fit a soft edge sensor along a folded strip of fabric and record its response around a sample corner. Trade strips with a neighbour to test whether your stitching keeps the active area in reach when the cloth twists away from the guide.",
+      "level": "Advanced",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "ROBOTICS"
+    },
+    {
+      "title": "Dựng nhịp chơi từ tiếng gõ",
+      "kind": "WORKSHOP",
+      "description": "Chọn ba tiếng gõ khác nhau cho ba hành động trong một trò chơi ngắn và dạy luật cho người đối diện chỉ bằng âm thanh. Sau lượt đầu, đổi một nhịp dễ nhầm rồi ghi lại xem người chơi nhận ra tín hiệu mới ở thời điểm nào.",
+      "level": "Beginner",
+      "language": "VI",
+      "tags": [
+        "games",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GAMING"
+    },
+    {
+      "title": "Print a Landscape in Moving Layers",
+      "kind": "WORKSHOP",
+      "description": "Paint a foreground, a middle distance and a horizon on strips that slide past a viewing slit. Run the scene at two speeds and take a sequence of stills that shows when the foreground seems to move and the horizon appears to stand still.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "DIGITAL_ARTS"
+    },
+    {
+      "title": "Set Out a Passing Place",
+      "kind": "WORKSHOP",
+      "description": "Build a short ramp with a level bay and use two wheeled models to test a meeting midway up the slope. Change the bay length one increment at a time and draw the smallest arrangement that still leaves both approaches clear during a pass.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "MOBILITY"
+    },
+    {
+      "title": "Grade a Batch of Reclaimed Sand",
+      "kind": "WORKSHOP",
+      "description": "Sieve a mixed sample into marked trays, weigh the fractions and plot their distribution on a paper chart. Compare the result with the needs of a small paving sample and select an addition that fills the missing band without discarding the full batch.",
+      "level": "Advanced",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GREEN"
+    },
+    {
+      "title": "Make a Star Viewfinder for Two Eyes",
+      "kind": "WORKSHOP",
+      "description": "Set a near marker against a distant field of dots and cut two viewports in a sliding card. Plot the apparent shift at three separations and leave your partner a scale they can use to rank a new set of markers by distance.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "SPACE"
+    },
+    {
+      "title": "Balance a Brush on a Curved Wall",
+      "kind": "WORKSHOP",
+      "description": "Hang a brush from an adjustable carriage and draw a line over a curved panel with its weight supported. Move the hanging point along the handle and use the resulting line widths to select a setting for another maker's heavier brush.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "ROBOTICS"
+    },
+    {
+      "title": "Write a Cooperative Rule in Ten Words",
+      "kind": "WORKSHOP",
+      "description": "Give two players a shared task and exactly one short rule for exchanging control. Observe a full round in silence, note the moment each player reaches for the pieces and try a revision that gives the quieter partner a genuine choice.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "games",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GAMING"
+    },
+    {
+      "title": "Đặt đèn cho sân khấu bóng",
+      "kind": "WORKSHOP",
+      "description": "Cắt các hình rời, dựng màn giấy và chọn vị trí đèn để những bóng riêng lẻ ghép lại thành một chiếc ghế. Ghi khoảng cách lên sơ đồ rồi nhờ một nhóm khác dựng lại cảnh chỉ từ các mảnh hình và những con số đã ghi.",
+      "level": "Advanced",
+      "language": "VI",
+      "tags": [
+        "media arts",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "DIGITAL_ARTS"
+    },
+    {
+      "title": "Map the Dry Seats at a Stop",
+      "kind": "WORKSHOP",
+      "description": "Put a paper floor under a shelter model and run a short shower from two different directions. Outline the dry areas in separate colours, then move a single bench to find the position that remains usable in both versions of the weather.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "transport",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "MOBILITY"
+    },
+    {
+      "title": "Fit a Reusable Sleeve to a Jar",
+      "kind": "WORKSHOP",
+      "description": "Measure a sample jar and weave a carry sleeve that folds inside it for the return journey. Test the fit above a padded tray with two different loads and mark the neck position where an otherwise sound sleeve begins to slip.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GREEN"
+    },
+    {
+      "title": "Design a Sample Label for Thick Gloves",
+      "kind": "WORKSHOP",
+      "description": "Make a clip that keeps a specimen label flat while its writer wears an oversized glove. Exchange filled bags at the end of the bench and check which label can still be read, detached and returned to its original place without opening the bag.",
+      "level": "All levels",
+      "language": "EN",
+      "tags": [
+        "spaceflight",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "SPACE"
+    },
+    {
+      "title": "Record a Crawler's Path Through a Pipe",
+      "kind": "WORKSHOP",
+      "description": "Guide a model crawler through a pipe with two hidden bends and sketch the path from its inspection feed. Compare your sketch with the opened pipe and add the distance marks a second operator would need to find the same point again.",
+      "level": "Advanced",
+      "language": "EN",
+      "tags": [
+        "robotics",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "ROBOTICS"
+    },
+    {
+      "title": "Build a Sound Map of a Fictional Lane",
+      "kind": "WORKSHOP",
+      "description": "Record short sounds for three gates and arrange them in a branching street drawn on folded card. Ask another player to navigate by listening alone and revise the two cues that make neighbouring corners sound more alike than their routes really are.",
+      "level": "Beginner",
+      "language": "EN",
+      "tags": [
+        "games",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GAMING"
+    },
+    {
+      "title": "Bind an Audible Page Turn",
+      "kind": "WORKSHOP",
+      "description": "Cut notches into a set of practice pages and mount a flexible tongue inside the binding. Turn the pages at a reading pace and revise the notch positions until a listener can hear where one short chapter gives way to the next.",
+      "level": "Intermediate",
+      "language": "EN",
+      "tags": [
+        "media arts",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "DIGITAL_ARTS"
+    },
+    {
+      "title": "Vẽ sơ đồ đổi tuyến không bậc thang",
+      "kind": "WORKSHOP",
+      "description": "Dùng một sợi dây đo hết quãng đường từ sân ga này sang sân ga kia qua thang máy và hành lang phụ. Vẽ lại lộ trình bằng các mốc nhìn thấy trên đường rồi trao bản vẽ cho bạn cùng nhóm đi thử theo chiều ngược lại.",
+      "level": "All levels",
+      "language": "VI",
+      "tags": [
+        "transport",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "MOBILITY"
+    },
+    {
+      "title": "Read the Heat in a Model Roof",
+      "kind": "WORKSHOP",
+      "description": "Place probes at the outer surface and below the lining of two roof samples under the same lamp. Graph the readings as the light moves away and annotate the moment the surface temperature stops telling the full story about the space underneath.",
+      "level": "Advanced",
+      "language": "EN",
+      "tags": [
+        "resources",
+        "hands-on"
+      ],
+      "speakers": 1,
+      "zone": "GREEN"
+    }
+  ]
+}
