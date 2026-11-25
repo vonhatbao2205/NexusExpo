@@ -1,0 +1,28 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+**/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.hprof
+# IDE
+.idea/
+*.iml
+.vscode/
+.kotlin/
+# Rust
+rust/**/target/
+# Nix
+result
+result-*
+.direnv/
+# OS
+.DS_Store
+# Secrets (service keys must never be committed)
+secrets.properties
+*.keystore
+!debug.keystore
