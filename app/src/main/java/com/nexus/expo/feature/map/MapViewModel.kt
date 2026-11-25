@@ -149,7 +149,10 @@ class MapViewModel @Inject constructor(
         val venue = venueFlow.value ?: return
         val obj = venue.objectById[objectId] ?: return
         saved.update {
-            it.copy(selectedId = objectId, levelId = obj.levelId, sheetTab = if (openDetails) SheetTab.DETAILS else it.sheetTab)
+            val sameLevel = it.levelId == obj.levelId
+            it.copy(selectedId = objectId, levelId = obj.levelId, sheetTab = if (openDetails) SheetTab.DETAILS else it.sheetTab,
+                cameraCenterX = if (sameLevel) it.cameraCenterX else null, cameraCenterY = if (sameLevel) it.cameraCenterY else null,
+                cameraDpPerMetre = if (sameLevel) it.cameraDpPerMetre else null)
         }
         events.trySend(MapEvent.FlyTo(objectId))
     }
@@ -158,8 +161,12 @@ class MapViewModel @Inject constructor(
 
     fun setLevel(levelId: Int) = saved.update { s ->
         val keep = s.selectedId?.let { venueFlow.value?.objectById?.get(it)?.levelId == levelId } ?: false
+        // a different level starts from its own "fit whole level" view, so the saved camera is dropped
         s.copy(levelId = levelId, selectedId = if (keep) s.selectedId else null,
-            sheetTab = if (!keep && s.sheetTab == SheetTab.DETAILS) SheetTab.EXPLORE else s.sheetTab)
+            sheetTab = if (!keep && s.sheetTab == SheetTab.DETAILS) SheetTab.EXPLORE else s.sheetTab,
+            cameraCenterX = if (levelId == s.levelId) s.cameraCenterX else null,
+            cameraCenterY = if (levelId == s.levelId) s.cameraCenterY else null,
+            cameraDpPerMetre = if (levelId == s.levelId) s.cameraDpPerMetre else null)
     }
 
     fun setViewMode(mode: ViewMode) = saved.update { it.copy(viewMode = mode) }
