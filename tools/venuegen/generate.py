@@ -871,10 +871,10 @@ def zone_records() -> list[dict]:
             f = hall_frame(angle)
             outline = LAYOUTS[key]()[0]
             boundary = normalize(f.poly(outline))
-            anchor = f.to_world(0, 36)
+            anchor = f.to_world(0, 100 if key == "SPACE" else HALL_L + 10)
         elif key == "CORE":
             boundary = normalize(circle(CX, CY, 47, 36))
-            anchor = (CX, CY - 52)
+            anchor = (CX, CY + 60)
         elif key == "CONFERENCE":
             boundary = normalize(circle(CX, CY, 66, 36))
             anchor = (CX, CY - 46)

@@ -1,4 +1,160 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NEXUS Expo</string>
+
+    <!-- Map -->
+    <string name="map_cd">Venue map, %1$d objects on %2$s</string>
+    <string name="search_hint">Search booths, exhibitors, talks…</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_toggle_view">Switch between 2D plan and 2.5D model</string>
+    <string name="cd_open_3d">Open immersive 3D view</string>
+    <string name="cd_legend">Legend</string>
+    <string name="cd_reset_view">Reset view</string>
+    <string name="cd_deselect">Deselect</string>
+    <string name="cd_remove_from_plan">Remove from plan</string>
+    <string name="filters">Filters</string>
+    <string name="clear">Clear</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="results_count">%1$d results</string>
+    <string name="results_title">%1$d places match</string>
+    <string name="results_hint">Tap a result to fly to it. Places that do not match are dimmed.</string>
+    <string name="no_results_title">No places match</string>
+    <string name="no_results_body">Try another keyword or remove a filter.</string>
+    <string name="show_results">Show %1$d results</string>
+    <string name="done">Done</string>
+    <string name="filter_district">District</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_status">Status</string>
+    <string name="kind_booths">Booths</string>
+    <string name="kind_stages">Stages &amp; halls</string>
+    <string name="kind_rooms">Meeting rooms</string>
+    <string name="kind_services">Services</string>
+
+    <!-- Status -->
+    <string name="status_open">Open</string>
+    <string name="status_busy">Busy</string>
+    <string name="status_full">Full</string>
+    <string name="status_closed">Closed</string>
+    <string name="status_live">Live</string>
+    <string name="status_live_now">Live now</string>
+    <string name="status_available">Available</string>
+    <string name="status_filling_up">Filling up</string>
+    <string name="status_seats_available">Seats available</string>
+    <string name="status_occupied">Occupied</string>
+    <string name="status_free">Free</string>
+    <string name="status_ended">Ended</string>
+    <string name="status_seats_left">%1$d left</string>
+    <string name="status_full_waitlist">Full · waitlist</string>
+    <string name="hidden_by_filter">Not in filter</string>
+
+    <!-- Sheet -->
+    <string name="tab_explore">Explore</string>
+    <string name="tab_details">Details</string>
+    <string name="tab_plan">My plan · %1$d</string>
+    <string name="sheet_overline">%1$s · %2$s</string>
+    <string name="welcome_title">Welcome to NEXUS EXPO</string>
+    <string name="gesture_hint">Tap a place for details · long-press to add it to your plan</string>
+    <string name="plan_summary_title">Your plan · %1$d stops</string>
+    <string name="plan_summary_sub">About %1$d min walking · %2$d m</string>
+    <string name="add_to_plan">Add to plan</string>
+    <string name="in_plan">In plan</string>
+    <string name="favorite">Favourite</string>
+    <string name="favorites">Favourites</string>
+    <string name="locate">Locate</string>
+    <string name="share">Share</string>
+    <string name="share_text">Meet me at %1$s (%2$s) — %3$s 2026</string>
+    <string name="happening_now">Happening now</string>
+    <string name="nothing_live">Nothing on stage right now. Check what is up next.</string>
+    <string name="up_next">Up next</string>
+    <string name="districts">Districts</string>
+    <string name="inspired_by">Inspired by %1$s, %2$s</string>
+    <string name="exhibitors_count">%1$d exhibitors</string>
+    <string name="district_inspiration">Behind %1$s</string>
+    <string name="products">Products</string>
+    <string name="demos_today">Demos today</string>
+    <string name="demo_meta">%1$d min · %2$d/%3$d booked</string>
+    <string name="stat_status">Status</string>
+    <string name="stat_demos_today">Demos today</string>
+    <string name="stat_booth">Booth</string>
+    <string name="stat_capacity">Capacity</string>
+    <string name="stat_now">Now</string>
+    <string name="stat_next">Next</string>
+    <string name="stat_free_slots">Free slots</string>
+    <string name="sessions_today">Today\'s programme · %1$d</string>
+    <string name="registered">Registered</string>
+    <string name="waitlisted">Waitlisted</string>
+    <string name="register">Register</string>
+    <string name="join_waitlist">Waitlist</string>
+    <string name="cancel">Cancel</string>
+    <string name="time_conflict">Time clash</string>
+    <string name="people">%1$d people</string>
+    <string name="book_a_slot">Book a slot · %1$s</string>
+    <string name="book_range">Book %1$s–%2$s</string>
+    <string name="slot_free">Free</string>
+    <string name="slot_taken">Taken</string>
+    <string name="slot_mine">Mine</string>
+    <string name="my_bookings">My bookings</string>
+
+    <!-- Plan -->
+    <string name="plan_empty_title">Your plan is empty</string>
+    <string name="plan_empty_body">Long-press any booth on the map, or tap “Add to plan”, to build your visit.</string>
+    <string name="plan_stops">%1$d stops</string>
+    <string name="plan_walk">≈ %1$d min walking · %2$d m</string>
+    <string name="plan_walk_unknown">Route will appear once places are added</string>
+    <string name="show_route">Show route</string>
+    <string name="hide_route">Hide route</string>
+    <string name="optimize_route">Optimise order</string>
+    <string name="clear_plan">Clear all</string>
+    <string name="conflict_body">“%1$s” overlaps with “%2$s”.</string>
+    <string name="walk_min">%1$d min walk</string>
+    <string name="arrive_at">Arrive ≈ %1$s</string>
+    <string name="issue_late">Late by %1$s min</string>
+    <string name="issue_other_day">On day %1$s</string>
+    <string name="issue_unreachable">No route</string>
+
+    <!-- Legend -->
+    <string name="legend">Legend</string>
+    <string name="legend_states">States</string>
+    <string name="legend_open">Open / seats available</string>
+    <string name="legend_open_d">District colour, raised block</string>
+    <string name="legend_limited">Busy / filling up</string>
+    <string name="legend_limited_d">Amber outline and dot</string>
+    <string name="legend_full">Full / occupied</string>
+    <string name="legend_full_d">Greyed with diagonal hatching, red dot</string>
+    <string name="legend_closed">Closed</string>
+    <string name="legend_closed_d">Pale grey, lowered, dashed outline</string>
+    <string name="legend_selected">Selected</string>
+    <string name="legend_selected_d">Lifted, saturated, white + blue outline, pulse</string>
+    <string name="legend_dimmed">Outside current filter</string>
+    <string name="legend_dimmed_d">Faded and flattened, not tappable</string>
+    <string name="legend_markers">Markers</string>
+    <string name="legend_plan_pin">Plan stop</string>
+    <string name="legend_plan_pin_d">Order of the place in your visit plan</string>
+    <string name="legend_live_d">A session is on stage right now</string>
+    <string name="legend_route">Walking route</string>
+    <string name="legend_route_d">Animated path through your plan</string>
+    <string name="legend_dots">Status dots</string>
+    <string name="legend_dots_d">Amber busy · red full · pink favourite</string>
+    <string name="legend_districts">Districts</string>
+    <string name="legend_gestures">Gestures</string>
+    <string name="legend_gestures_body">Drag to pan · pinch to zoom around your fingers · double-tap to zoom in · tap to select or deselect · long-press to add or remove from your plan.</string>
+
+    <!-- Time -->
+    <string name="time_title">What\'s on at…</string>
+    <string name="time_preview_body">Preview mode: the expo runs 10–12 Dec 2026. Scrub the clock to see what is live; after 18:30 the venue switches to its evening programme.</string>
+    <string name="time_live_body">The expo is live — the map follows the venue clock.</string>
+    <string name="night_show_at">Night at NEXUS · 19:30</string>
+    <string name="time_now_live">Back to now</string>
+
+    <!-- Messages -->
+    <string name="msg_plan_added">%1$s added to your plan</string>
+    <string name="msg_plan_removed">%1$s removed from your plan</string>
+    <string name="msg_registered">You\'re registered — it\'s in your plan</string>
+    <string name="msg_waitlisted">Session full — you joined the waitlist</string>
+    <string name="msg_registration_cancelled">Registration cancelled</string>
+    <string name="msg_failed">Something went wrong. Please try again.</string>
+    <string name="msg_offline">You\'re offline. Try again when connected.</string>
+    <string name="msg_room_booked">Room booked</string>
+    <string name="msg_slot_taken">That slot was just taken</string>
+    <string name="msg_route_optimized">Plan reordered for the shortest walk</string>
 </resources>

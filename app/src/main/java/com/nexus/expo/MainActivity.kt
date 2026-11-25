@@ -4,8 +4,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.Text
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.nexus.expo.designsystem.theme.NexusTheme
+import com.nexus.expo.feature.map.MapScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -14,6 +16,10 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { Text("NEXUS") }
+        setContent {
+            NexusTheme(darkTheme = isSystemInDarkTheme()) {
+                MapScreen(onOpenImmersive = { _, _ -> }, onOpenSession = {})
+            }
+        }
     }
 }
