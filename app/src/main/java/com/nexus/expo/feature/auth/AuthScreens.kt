@@ -134,6 +134,7 @@ fun errorText(e: AuthError?): String? = e?.let {
         AuthError.WEAK_PASSWORD -> R.string.err_weak_password
         AuthError.INVALID_EMAIL -> R.string.err_invalid_email
         AuthError.RATE_LIMITED -> R.string.err_rate_limited
+        AuthError.SIGNUP_UNAVAILABLE -> R.string.err_signup_unavailable
         AuthError.NETWORK -> R.string.err_network
         AuthError.UNKNOWN -> R.string.err_unknown
     })

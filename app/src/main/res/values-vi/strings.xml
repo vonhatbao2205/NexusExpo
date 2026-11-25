@@ -215,6 +215,7 @@
     <string name="err_weak_password">Mật khẩu quá yếu.</string>
     <string name="err_invalid_email">Vui lòng nhập địa chỉ email hợp lệ.</string>
     <string name="err_rate_limited">Bạn đã thử quá nhiều lần. Vui lòng đợi một lát.</string>
+    <string name="err_signup_unavailable">Hiện chưa thể đăng ký bằng địa chỉ này. Hãy dùng tài khoản demo hoặc tiếp tục với tư cách khách.</string>
     <string name="err_network">Không kết nối được với máy chủ. Vui lòng kiểm tra mạng.</string>
     <string name="err_unknown">Đã xảy ra lỗi. Vui lòng thử lại.</string>
 

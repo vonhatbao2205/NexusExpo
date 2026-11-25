@@ -1,0 +1,1178 @@
+[
+  {
+    "sheet": "rob-1",
+    "cells": [
+      {
+        "id": "EX-ROB-01",
+        "color": "#3FB3A4",
+        "motif": "pivot needle crossing a scalloped seam"
+      },
+      {
+        "id": "EX-ROB-02",
+        "color": "#9F612D",
+        "motif": "rounded fingertip turning a notched pivot"
+      },
+      {
+        "id": "EX-ROB-03",
+        "color": "#3EA67A",
+        "motif": "deer antler fashioned from jointed links"
+      },
+      {
+        "id": "EX-ROB-04",
+        "color": "#2EA89F",
+        "motif": "two facing mechanical palms sharing one pellet"
+      },
+      {
+        "id": "EX-ROB-05",
+        "color": "#9C692B",
+        "motif": "heron profile with hinge for elbow"
+      },
+      {
+        "id": "EX-ROB-06",
+        "color": "#A63F66",
+        "motif": "forked pallet foot with one bold peg"
+      },
+      {
+        "id": "EX-ROB-07",
+        "color": "#40AC5B",
+        "motif": "moth wings hinged about a barrel sensor"
+      },
+      {
+        "id": "EX-ROB-08",
+        "color": "#2972A7",
+        "motif": "coiled pipe with inspection eye"
+      },
+      {
+        "id": "EX-ROB-09",
+        "color": "#9B4523",
+        "motif": "delicate gripper lifting a curled sheet"
+      },
+      {
+        "id": "EX-ROB-10",
+        "color": "#973B2F",
+        "motif": "two scalloped jaws cradling a fruit"
+      },
+      {
+        "id": "EX-ROB-11",
+        "color": "#38308B",
+        "motif": "floating tray on linked balancing hinges"
+      },
+      {
+        "id": "EX-ROB-12",
+        "color": "#AB3A3B",
+        "motif": "worn cam inside angular socket"
+      },
+      {
+        "id": "EX-ROB-13",
+        "color": "#27B6AC",
+        "motif": "mechanical newt foot with three pads"
+      },
+      {
+        "id": "EX-ROB-14",
+        "color": "#6ABE2F",
+        "motif": "slanted thread spool with stepped endcaps"
+      },
+      {
+        "id": "EX-ROB-15",
+        "color": "#B14DB7",
+        "motif": "pottery bowl supported by a jointed finger"
+      },
+      {
+        "id": "EX-ROB-16",
+        "color": "#A19D39",
+        "motif": "small drawer on a pivoting rail"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional ROB exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 16 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #3FB3A4 pivot needle crossing a scalloped seam | #9F612D rounded fingertip turning a notched pivot | #3EA67A deer antler fashioned from jointed links | #2EA89F two facing mechanical palms sharing one pellet\nRow 2: #9C692B heron profile with hinge for elbow | #A63F66 forked pallet foot with one bold peg | #40AC5B moth wings hinged about a barrel sensor | #2972A7 coiled pipe with inspection eye\nRow 3: #9B4523 delicate gripper lifting a curled sheet | #973B2F two scalloped jaws cradling a fruit | #38308B floating tray on linked balancing hinges | #AB3A3B worn cam inside angular socket\nRow 4: #27B6AC mechanical newt foot with three pads | #6ABE2F slanted thread spool with stepped endcaps | #B14DB7 pottery bowl supported by a jointed finger | #A19D39 small drawer on a pivoting rail"
+  },
+  {
+    "sheet": "rob-2",
+    "cells": [
+      {
+        "id": "EX-ROB-17",
+        "color": "#6F45A7",
+        "motif": "rivet head emerging from cutout ripple"
+      },
+      {
+        "id": "EX-ROB-18",
+        "color": "#3DBF96",
+        "motif": "weighted pendulum against notched cam"
+      },
+      {
+        "id": "EX-ROB-19",
+        "color": "#7FAC2D",
+        "motif": "lantern with stepped tread base"
+      },
+      {
+        "id": "EX-ROB-20",
+        "color": "#5FA33A",
+        "motif": "quick release collar and floating lug"
+      },
+      {
+        "id": "EX-ROB-21",
+        "color": "#7844AB",
+        "motif": "cantilever link suspending a pebble"
+      },
+      {
+        "id": "EX-ROB-22",
+        "color": "#873662",
+        "motif": "folded pleats pinched by two small pads"
+      },
+      {
+        "id": "EX-ROB-23",
+        "color": "#852367",
+        "motif": "slanted optical snout inset with round lens"
+      },
+      {
+        "id": "EX-ROB-24",
+        "color": "#B77A45",
+        "motif": "loom shuttle with a sliding pin"
+      },
+      {
+        "id": "EX-ROB-25",
+        "color": "#359420",
+        "motif": "six-legged walking platform in silhouette"
+      },
+      {
+        "id": "EX-ROB-26",
+        "color": "#358768",
+        "motif": "cable drum with a short offset crank"
+      },
+      {
+        "id": "EX-ROB-27",
+        "color": "#408D2C",
+        "motif": "two dovetail jaws clasping a diamond"
+      },
+      {
+        "id": "EX-ROB-28",
+        "color": "#38A484",
+        "motif": "roller foot tracking a fabric edge"
+      },
+      {
+        "id": "EX-ROB-29",
+        "color": "#3173A4",
+        "motif": "two unequal pulleys in one toothed belt"
+      },
+      {
+        "id": "EX-ROB-30",
+        "color": "#2E41BD",
+        "motif": "curled mechanical finger with round joint"
+      },
+      {
+        "id": "EX-ROB-31",
+        "color": "#B47A42",
+        "motif": "seed funnel with one mechanical shutter"
+      },
+      {
+        "id": "EX-ROB-32",
+        "color": "#AD9431",
+        "motif": "segmented burrowing probe and pearl tip"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional ROB exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 16 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #6F45A7 rivet head emerging from cutout ripple | #3DBF96 weighted pendulum against notched cam | #7FAC2D lantern with stepped tread base | #5FA33A quick release collar and floating lug\nRow 2: #7844AB cantilever link suspending a pebble | #873662 folded pleats pinched by two small pads | #852367 slanted optical snout inset with round lens | #B77A45 loom shuttle with a sliding pin\nRow 3: #359420 six-legged walking platform in silhouette | #358768 cable drum with a short offset crank | #408D2C two dovetail jaws clasping a diamond | #38A484 roller foot tracking a fabric edge\nRow 4: #3173A4 two unequal pulleys in one toothed belt | #2E41BD curled mechanical finger with round joint | #B47A42 seed funnel with one mechanical shutter | #AD9431 segmented burrowing probe and pearl tip"
+  },
+  {
+    "sheet": "rob-3",
+    "cells": [
+      {
+        "id": "EX-ROB-33",
+        "color": "#262D8C",
+        "motif": "brush balanced on a ball joint"
+      },
+      {
+        "id": "EX-ROB-34",
+        "color": "#67881F",
+        "motif": "hinged fan signal tilted outward"
+      },
+      {
+        "id": "EX-ROB-35",
+        "color": "#8C3729",
+        "motif": "elbow tendon strung between two pivots"
+      },
+      {
+        "id": "EX-ROB-36",
+        "color": "#9D9D25",
+        "motif": "three interlocking low crawler pods"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional ROB exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 4 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #262D8C brush balanced on a ball joint | #67881F hinged fan signal tilted outward | #8C3729 elbow tendon strung between two pivots | #9D9D25 three interlocking low crawler pods\nRow 2: empty white cell | empty white cell | empty white cell | empty white cell\nRow 3: empty white cell | empty white cell | empty white cell | empty white cell\nRow 4: empty white cell | empty white cell | empty white cell | empty white cell Only the FIRST ROW contains marks. Keep three lower rows completely blank. Place first-row marks exactly at y=12.5% of canvas."
+  },
+  {
+    "sheet": "art-1",
+    "cells": [
+      {
+        "id": "EX-ART-01",
+        "color": "#B63F62",
+        "motif": "curl of fresco peeling into a wave"
+      },
+      {
+        "id": "EX-ART-02",
+        "color": "#6D29AE",
+        "motif": "paper lantern built from folded print layers"
+      },
+      {
+        "id": "EX-ART-03",
+        "color": "#B2BB3B",
+        "motif": "two offset book leaves with a shadow slit"
+      },
+      {
+        "id": "EX-ART-04",
+        "color": "#BE3F6C",
+        "motif": "reed reflected in record grooves"
+      },
+      {
+        "id": "EX-ART-05",
+        "color": "#AAA23B",
+        "motif": "offset tesserae framing a lens of white space"
+      },
+      {
+        "id": "EX-ART-06",
+        "color": "#402C98",
+        "motif": "faceted spindle casting sun wedge"
+      },
+      {
+        "id": "EX-ART-07",
+        "color": "#293DB5",
+        "motif": "iris petal escaping a broken rectangular frame"
+      },
+      {
+        "id": "EX-ART-08",
+        "color": "#53AE28",
+        "motif": "fluted paper with one sharp cut"
+      },
+      {
+        "id": "EX-ART-09",
+        "color": "#B2AD38",
+        "motif": "mosaic lozenge with raindrop void"
+      },
+      {
+        "id": "EX-ART-10",
+        "color": "#9C682F",
+        "motif": "scalloped bank of fog stitched along one edge"
+      },
+      {
+        "id": "EX-ART-11",
+        "color": "#344093",
+        "motif": "pomegranate cross section with a winding peel"
+      },
+      {
+        "id": "EX-ART-12",
+        "color": "#632CA0",
+        "motif": "folded stairway framing a circular sun"
+      },
+      {
+        "id": "EX-ART-13",
+        "color": "#3050AA",
+        "motif": "three crisp petals cut from creased paper"
+      },
+      {
+        "id": "EX-ART-14",
+        "color": "#B44B8C",
+        "motif": "bowl with curved resonance slices"
+      },
+      {
+        "id": "EX-ART-15",
+        "color": "#883ABE",
+        "motif": "rain lens made of offset curved stripes"
+      },
+      {
+        "id": "EX-ART-16",
+        "color": "#B03F7F",
+        "motif": "drawer opening onto tiny theatre curtains"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional ART exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 16 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #B63F62 curl of fresco peeling into a wave | #6D29AE paper lantern built from folded print layers | #B2BB3B two offset book leaves with a shadow slit | #BE3F6C reed reflected in record grooves\nRow 2: #AAA23B offset tesserae framing a lens of white space | #402C98 faceted spindle casting sun wedge | #293DB5 iris petal escaping a broken rectangular frame | #53AE28 fluted paper with one sharp cut\nRow 3: #B2AD38 mosaic lozenge with raindrop void | #9C682F scalloped bank of fog stitched along one edge | #344093 pomegranate cross section with a winding peel | #632CA0 folded stairway framing a circular sun\nRow 4: #3050AA three crisp petals cut from creased paper | #B44B8C bowl with curved resonance slices | #883ABE rain lens made of offset curved stripes | #B03F7F drawer opening onto tiny theatre curtains"
+  },
+  {
+    "sheet": "art-2",
+    "cells": [
+      {
+        "id": "EX-ART-17",
+        "color": "#5C9E2F",
+        "motif": "cicada wing etched with echo arcs"
+      },
+      {
+        "id": "EX-ART-18",
+        "color": "#A1BD3C",
+        "motif": "faceted opal split into offset ink layers"
+      },
+      {
+        "id": "EX-ART-19",
+        "color": "#48B3BB",
+        "motif": "windowlight cut into billowing cloth"
+      },
+      {
+        "id": "EX-ART-20",
+        "color": "#30718F",
+        "motif": "two overlapping boat-shaped animation cels"
+      },
+      {
+        "id": "EX-ART-21",
+        "color": "#398878",
+        "motif": "upright stone chimes of unequal heights"
+      },
+      {
+        "id": "EX-ART-22",
+        "color": "#A9B940",
+        "motif": "sliced sunset disc staggered like film scraps"
+      },
+      {
+        "id": "EX-ART-23",
+        "color": "#4556BE",
+        "motif": "fern frond constructed of city blocks"
+      },
+      {
+        "id": "EX-ART-24",
+        "color": "#31AE4E",
+        "motif": "rounded carved soundwave with pause of white space"
+      },
+      {
+        "id": "EX-ART-25",
+        "color": "#279A5E",
+        "motif": "suspended angular landscape balanced at a point"
+      },
+      {
+        "id": "EX-ART-26",
+        "color": "#219652",
+        "motif": "folded fabric hem trailing into horizon"
+      },
+      {
+        "id": "EX-ART-27",
+        "color": "#AD3EBC",
+        "motif": "reed silhouettes enclosing a narrow almond void"
+      },
+      {
+        "id": "EX-ART-28",
+        "color": "#6D2BA6",
+        "motif": "tapered woven fan ending in halftone dots"
+      },
+      {
+        "id": "EX-ART-29",
+        "color": "#8E2E64",
+        "motif": "folded textile wave split into warp bands"
+      },
+      {
+        "id": "EX-ART-30",
+        "color": "#AD4D2A",
+        "motif": "hollow vessel filled by two acoustic ripples"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional ART exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 14 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #5C9E2F cicada wing etched with echo arcs | #A1BD3C faceted opal split into offset ink layers | #48B3BB windowlight cut into billowing cloth | #30718F two overlapping boat-shaped animation cels\nRow 2: #398878 upright stone chimes of unequal heights | #A9B940 sliced sunset disc staggered like film scraps | #4556BE fern frond constructed of city blocks | #31AE4E rounded carved soundwave with pause of white space\nRow 3: #279A5E suspended angular landscape balanced at a point | #219652 folded fabric hem trailing into horizon | #AD3EBC reed silhouettes enclosing a narrow almond void | #6D2BA6 tapered woven fan ending in halftone dots\nRow 4: #8E2E64 folded textile wave split into warp bands | #AD4D2A hollow vessel filled by two acoustic ripples | empty white cell | empty white cell"
+  },
+  {
+    "sheet": "grn-1",
+    "cells": [
+      {
+        "id": "EX-GRN-01",
+        "color": "#962977",
+        "motif": "sun divided over two small roofs"
+      },
+      {
+        "id": "EX-GRN-02",
+        "color": "#249B83",
+        "motif": "wetland reeds interrupting a water ripple"
+      },
+      {
+        "id": "EX-GRN-03",
+        "color": "#549C3E",
+        "motif": "apricot contour pouring into a bottle neck"
+      },
+      {
+        "id": "EX-GRN-04",
+        "color": "#3FA354",
+        "motif": "angular canopy shading a single seedling"
+      },
+      {
+        "id": "EX-GRN-05",
+        "color": "#B4393A",
+        "motif": "rain bead nested in roof trough"
+      },
+      {
+        "id": "EX-GRN-06",
+        "color": "#7830B3",
+        "motif": "two separable cork blocks with leaf joint"
+      },
+      {
+        "id": "EX-GRN-07",
+        "color": "#B42D7E",
+        "motif": "fern tip wrapped in a cooling sleeve"
+      },
+      {
+        "id": "EX-GRN-08",
+        "color": "#569424",
+        "motif": "wind blown husk separating from grain"
+      },
+      {
+        "id": "EX-GRN-09",
+        "color": "#2F3E87",
+        "motif": "olive seed cradled in a slotted basket"
+      },
+      {
+        "id": "EX-GRN-10",
+        "color": "#986A25",
+        "motif": "warm rising plume cut into soil mound"
+      },
+      {
+        "id": "EX-GRN-11",
+        "color": "#48B68C",
+        "motif": "branching water channels nourishing a bud"
+      },
+      {
+        "id": "EX-GRN-12",
+        "color": "#8D4237",
+        "motif": "small bird nesting in a tilted window frame"
+      },
+      {
+        "id": "EX-GRN-13",
+        "color": "#90372B",
+        "motif": "courtyard block with meandering shaded cut"
+      },
+      {
+        "id": "EX-GRN-14",
+        "color": "#BF8F4A",
+        "motif": "three curved timber offcuts nested as a seed"
+      },
+      {
+        "id": "EX-GRN-15",
+        "color": "#65BB38",
+        "motif": "warm water droplet passing through leaf coil"
+      },
+      {
+        "id": "EX-GRN-16",
+        "color": "#879C2E",
+        "motif": "protective seed husk embracing a small cup"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional GRN exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 16 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #962977 sun divided over two small roofs | #249B83 wetland reeds interrupting a water ripple | #549C3E apricot contour pouring into a bottle neck | #3FA354 angular canopy shading a single seedling\nRow 2: #B4393A rain bead nested in roof trough | #7830B3 two separable cork blocks with leaf joint | #B42D7E fern tip wrapped in a cooling sleeve | #569424 wind blown husk separating from grain\nRow 3: #2F3E87 olive seed cradled in a slotted basket | #986A25 warm rising plume cut into soil mound | #48B68C branching water channels nourishing a bud | #8D4237 small bird nesting in a tilted window frame\nRow 4: #90372B courtyard block with meandering shaded cut | #BF8F4A three curved timber offcuts nested as a seed | #65BB38 warm water droplet passing through leaf coil | #879C2E protective seed husk embracing a small cup"
+  },
+  {
+    "sheet": "grn-2",
+    "cells": [
+      {
+        "id": "EX-GRN-17",
+        "color": "#8A3F32",
+        "motif": "fan of louvers eclipsing a sun"
+      },
+      {
+        "id": "EX-GRN-18",
+        "color": "#4C8731",
+        "motif": "dew bead beneath crossed thatch"
+      },
+      {
+        "id": "EX-GRN-19",
+        "color": "#689332",
+        "motif": "fig half nestled inside open crate"
+      },
+      {
+        "id": "EX-GRN-20",
+        "color": "#9E2740",
+        "motif": "leaf tip releasing graduated droplets"
+      },
+      {
+        "id": "EX-GRN-21",
+        "color": "#6946AE",
+        "motif": "split grain roof with warm air rising"
+      },
+      {
+        "id": "EX-GRN-22",
+        "color": "#2960AE",
+        "motif": "cloudburst entering a stepped catchment"
+      },
+      {
+        "id": "EX-GRN-23",
+        "color": "#A3482F",
+        "motif": "plant fibre curving around a kiln brick"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional GRN exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 7 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #8A3F32 fan of louvers eclipsing a sun | #4C8731 dew bead beneath crossed thatch | #689332 fig half nestled inside open crate | #9E2740 leaf tip releasing graduated droplets\nRow 2: #6946AE split grain roof with warm air rising | #2960AE cloudburst entering a stepped catchment | #A3482F plant fibre curving around a kiln brick | empty white cell\nRow 3: empty white cell | empty white cell | empty white cell | empty white cell\nRow 4: empty white cell | empty white cell | empty white cell | empty white cell"
+  },
+  {
+    "sheet": "mob-1",
+    "cells": [
+      {
+        "id": "EX-MOB-01",
+        "color": "#273FB4",
+        "motif": "cargo block riding one broad wheel"
+      },
+      {
+        "id": "EX-MOB-02",
+        "color": "#B83EA7",
+        "motif": "low cargo cycle frame folded around a bend"
+      },
+      {
+        "id": "EX-MOB-03",
+        "color": "#4DB9A5",
+        "motif": "hinged gangway above tidal wave"
+      },
+      {
+        "id": "EX-MOB-04",
+        "color": "#2EB947",
+        "motif": "slotted axle socket with offset wheel"
+      },
+      {
+        "id": "EX-MOB-05",
+        "color": "#B429BF",
+        "motif": "rain-sliced transit beacon"
+      },
+      {
+        "id": "EX-MOB-06",
+        "color": "#A74458",
+        "motif": "two crossing ferry hulls sharing a fare disc"
+      },
+      {
+        "id": "EX-MOB-07",
+        "color": "#5A4BBA",
+        "motif": "winding footpath widening into a bench"
+      },
+      {
+        "id": "EX-MOB-08",
+        "color": "#B0259B",
+        "motif": "loaded wheel nestled in forked rack"
+      },
+      {
+        "id": "EX-MOB-09",
+        "color": "#49AE31",
+        "motif": "rail turnaround wrapped around terminal dot"
+      },
+      {
+        "id": "EX-MOB-10",
+        "color": "#2DA580",
+        "motif": "fender petal over a splash and wheel"
+      },
+      {
+        "id": "EX-MOB-11",
+        "color": "#A03B91",
+        "motif": "cycle bell flaring into directional sound arcs"
+      },
+      {
+        "id": "EX-MOB-12",
+        "color": "#A34429",
+        "motif": "paired footprints linked by a winding path"
+      },
+      {
+        "id": "EX-MOB-13",
+        "color": "#92BD4B",
+        "motif": "shaded departure tile with small rising sun"
+      },
+      {
+        "id": "EX-MOB-14",
+        "color": "#529821",
+        "motif": "two nested loading bays joined by curve"
+      },
+      {
+        "id": "EX-MOB-15",
+        "color": "#8A2E9C",
+        "motif": "trailer hitch bridging uneven stepped ground"
+      },
+      {
+        "id": "EX-MOB-16",
+        "color": "#A97D28",
+        "motif": "wheel settling into an open berth"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional MOB exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 16 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #273FB4 cargo block riding one broad wheel | #B83EA7 low cargo cycle frame folded around a bend | #4DB9A5 hinged gangway above tidal wave | #2EB947 slotted axle socket with offset wheel\nRow 2: #B429BF rain-sliced transit beacon | #A74458 two crossing ferry hulls sharing a fare disc | #5A4BBA winding footpath widening into a bench | #B0259B loaded wheel nestled in forked rack\nRow 3: #49AE31 rail turnaround wrapped around terminal dot | #2DA580 fender petal over a splash and wheel | #A03B91 cycle bell flaring into directional sound arcs | #A34429 paired footprints linked by a winding path\nRow 4: #92BD4B shaded departure tile with small rising sun | #529821 two nested loading bays joined by curve | #8A2E9C trailer hitch bridging uneven stepped ground | #A97D28 wheel settling into an open berth"
+  },
+  {
+    "sheet": "mob-2",
+    "cells": [
+      {
+        "id": "EX-MOB-17",
+        "color": "#3540BB",
+        "motif": "two passenger dots through a threshold"
+      },
+      {
+        "id": "EX-MOB-18",
+        "color": "#965625",
+        "motif": "chevron relief embossed in a curved trail"
+      },
+      {
+        "id": "EX-MOB-19",
+        "color": "#28AE8E",
+        "motif": "inertial wheel with off-axis weight"
+      },
+      {
+        "id": "EX-MOB-20",
+        "color": "#2D9392",
+        "motif": "level tram sill spanning two wheels"
+      },
+      {
+        "id": "EX-MOB-21",
+        "color": "#B13029",
+        "motif": "stylised ferry intersecting estuary bend"
+      },
+      {
+        "id": "EX-MOB-22",
+        "color": "#9A2272",
+        "motif": "rounded three-way junction around an island"
+      },
+      {
+        "id": "EX-MOB-23",
+        "color": "#447EB6",
+        "motif": "two bridge spans separated by a hinge"
+      },
+      {
+        "id": "EX-MOB-24",
+        "color": "#97A125",
+        "motif": "tall reed marker with two offset path pebbles"
+      },
+      {
+        "id": "EX-MOB-25",
+        "color": "#275497",
+        "motif": "moor cleat and rocking hull"
+      },
+      {
+        "id": "EX-MOB-26",
+        "color": "#A3A73C",
+        "motif": "street pedestal cupping a charging wheel"
+      },
+      {
+        "id": "EX-MOB-27",
+        "color": "#743A9D",
+        "motif": "low pilot cabin above two expanding ripples"
+      },
+      {
+        "id": "EX-MOB-28",
+        "color": "#A52957",
+        "motif": "seed head becoming a trail of waypoints"
+      },
+      {
+        "id": "EX-MOB-29",
+        "color": "#5632B8",
+        "motif": "twin load blocks balanced on small drawbar"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional MOB exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 13 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #3540BB two passenger dots through a threshold | #965625 chevron relief embossed in a curved trail | #28AE8E inertial wheel with off-axis weight | #2D9392 level tram sill spanning two wheels\nRow 2: #B13029 stylised ferry intersecting estuary bend | #9A2272 rounded three-way junction around an island | #447EB6 two bridge spans separated by a hinge | #97A125 tall reed marker with two offset path pebbles\nRow 3: #275497 moor cleat and rocking hull | #A3A73C street pedestal cupping a charging wheel | #743A9D low pilot cabin above two expanding ripples | #A52957 seed head becoming a trail of waypoints\nRow 4: #5632B8 twin load blocks balanced on small drawbar | empty white cell | empty white cell | empty white cell"
+  },
+  {
+    "sheet": "gam-1",
+    "cells": [
+      {
+        "id": "EX-GAM-01",
+        "color": "#3B4EAB",
+        "motif": "playful pixel moth with divided glass wings"
+      },
+      {
+        "id": "EX-GAM-02",
+        "color": "#772C9F",
+        "motif": "three token paddles turning on a station pivot"
+      },
+      {
+        "id": "EX-GAM-03",
+        "color": "#26A529",
+        "motif": "tiny teacup island with biscuit sail"
+      },
+      {
+        "id": "EX-GAM-04",
+        "color": "#779822",
+        "motif": "folded kite made of playing-card corners"
+      },
+      {
+        "id": "EX-GAM-05",
+        "color": "#348D87",
+        "motif": "two blocky roosting birds sharing a perch"
+      },
+      {
+        "id": "EX-GAM-06",
+        "color": "#AE4646",
+        "motif": "candle flame over a folded map"
+      },
+      {
+        "id": "EX-GAM-07",
+        "color": "#62B02E",
+        "motif": "round marmot peeking from a mountain notch"
+      },
+      {
+        "id": "EX-GAM-08",
+        "color": "#9FB740",
+        "motif": "interwoven river around rook tower"
+      },
+      {
+        "id": "EX-GAM-09",
+        "color": "#4C81BA",
+        "motif": "toy railway switch with almond token"
+      },
+      {
+        "id": "EX-GAM-10",
+        "color": "#2C8F3F",
+        "motif": "rounded otter tail drawing a wavy path"
+      },
+      {
+        "id": "EX-GAM-11",
+        "color": "#368A66",
+        "motif": "thimble cap with patchwork diamond"
+      },
+      {
+        "id": "EX-GAM-12",
+        "color": "#9E244E",
+        "motif": "squat kettle with two talking steam bubbles"
+      },
+      {
+        "id": "EX-GAM-13",
+        "color": "#2D3286",
+        "motif": "turnip character with theatre ruff"
+      },
+      {
+        "id": "EX-GAM-14",
+        "color": "#2F60BE",
+        "motif": "spool unrolling a square maze"
+      },
+      {
+        "id": "EX-GAM-15",
+        "color": "#3B4794",
+        "motif": "folded accordion terrace with little doorways"
+      },
+      {
+        "id": "EX-GAM-16",
+        "color": "#BB465A",
+        "motif": "crescent fishing float hooked around a spark"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional GAM exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 16 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #3B4EAB playful pixel moth with divided glass wings | #772C9F three token paddles turning on a station pivot | #26A529 tiny teacup island with biscuit sail | #779822 folded kite made of playing-card corners\nRow 2: #348D87 two blocky roosting birds sharing a perch | #AE4646 candle flame over a folded map | #62B02E round marmot peeking from a mountain notch | #9FB740 interwoven river around rook tower\nRow 3: #4C81BA toy railway switch with almond token | #2C8F3F rounded otter tail drawing a wavy path | #368A66 thimble cap with patchwork diamond | #9E244E squat kettle with two talking steam bubbles\nRow 4: #2D3286 turnip character with theatre ruff | #2F60BE spool unrolling a square maze | #3B4794 folded accordion terrace with little doorways | #BB465A crescent fishing float hooked around a spark"
+  },
+  {
+    "sheet": "gam-2",
+    "cells": [
+      {
+        "id": "EX-GAM-17",
+        "color": "#2A359F",
+        "motif": "fish fin tucked under a tiny attic roof"
+      },
+      {
+        "id": "EX-GAM-18",
+        "color": "#AF7329",
+        "motif": "mossy opera curtain parting around a bead"
+      },
+      {
+        "id": "EX-GAM-19",
+        "color": "#3CA840",
+        "motif": "berry game token rolling into a secret path"
+      },
+      {
+        "id": "EX-GAM-20",
+        "color": "#879B3D",
+        "motif": "limpet shell shaped like a toy drum"
+      },
+      {
+        "id": "EX-GAM-21",
+        "color": "#32498D",
+        "motif": "magnifying lens cut into a folded page corner"
+      },
+      {
+        "id": "EX-GAM-22",
+        "color": "#208989",
+        "motif": "meringue peak atop a little night window"
+      },
+      {
+        "id": "EX-GAM-23",
+        "color": "#493099",
+        "motif": "wren flying with square parcel"
+      },
+      {
+        "id": "EX-GAM-24",
+        "color": "#943030",
+        "motif": "sleepy parsnip curled around a clock dot"
+      },
+      {
+        "id": "EX-GAM-25",
+        "color": "#5D2FB1",
+        "motif": "folded paper creature with upturned snout"
+      },
+      {
+        "id": "EX-GAM-26",
+        "color": "#2B9D80",
+        "motif": "apricot pit tumbling past pixel rocks"
+      },
+      {
+        "id": "EX-GAM-27",
+        "color": "#35219A",
+        "motif": "bird head echoing a trail of three notes without music glyphs"
+      },
+      {
+        "id": "EX-GAM-28",
+        "color": "#2641A8",
+        "motif": "dandelion puff unfolding as newspaper"
+      },
+      {
+        "id": "EX-GAM-29",
+        "color": "#882C89",
+        "motif": "two button tokens atop a tiny ferry"
+      },
+      {
+        "id": "EX-GAM-30",
+        "color": "#872453",
+        "motif": "two racing teardrop pawns with staggered shadows rendered as solid cutout stripes"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional GAM exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 14 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #2A359F fish fin tucked under a tiny attic roof | #AF7329 mossy opera curtain parting around a bead | #3CA840 berry game token rolling into a secret path | #879B3D limpet shell shaped like a toy drum\nRow 2: #32498D magnifying lens cut into a folded page corner | #208989 meringue peak atop a little night window | #493099 wren flying with square parcel | #943030 sleepy parsnip curled around a clock dot\nRow 3: #5D2FB1 folded paper creature with upturned snout | #2B9D80 apricot pit tumbling past pixel rocks | #35219A bird head echoing a trail of three notes without music glyphs | #2641A8 dandelion puff unfolding as newspaper\nRow 4: #882C89 two button tokens atop a tiny ferry | #872453 two racing teardrop pawns with staggered shadows rendered as solid cutout stripes | empty white cell | empty white cell"
+  },
+  {
+    "sheet": "spc-1",
+    "cells": [
+      {
+        "id": "EX-SPC-01",
+        "color": "#BF9F41",
+        "motif": "half-risen sun inside a curved cabin sill"
+      },
+      {
+        "id": "EX-SPC-02",
+        "color": "#362993",
+        "motif": "space dust caught by a concave sieve"
+      },
+      {
+        "id": "EX-SPC-03",
+        "color": "#1D8967",
+        "motif": "folded orbital bridge panels"
+      },
+      {
+        "id": "EX-SPC-04",
+        "color": "#8B6F39",
+        "motif": "crater rim intersecting a ridged rover wheel"
+      },
+      {
+        "id": "EX-SPC-05",
+        "color": "#8CB93B",
+        "motif": "crumb caught inside a capsule hatch"
+      },
+      {
+        "id": "EX-SPC-06",
+        "color": "#46AB79",
+        "motif": "folded dispatch tile crossing an orbit"
+      },
+      {
+        "id": "EX-SPC-07",
+        "color": "#2A36AC",
+        "motif": "orbital thread wrapping a bobbin"
+      },
+      {
+        "id": "EX-SPC-08",
+        "color": "#8B3A91",
+        "motif": "offset navigation star in a bearing"
+      },
+      {
+        "id": "EX-SPC-09",
+        "color": "#289B39",
+        "motif": "pair of cabin bellows sharing one channel"
+      },
+      {
+        "id": "EX-SPC-10",
+        "color": "#769530",
+        "motif": "moon shadow across three calendar-like slats"
+      },
+      {
+        "id": "EX-SPC-11",
+        "color": "#973073",
+        "motif": "compact vacuum impeller with a fern-like spiral"
+      },
+      {
+        "id": "EX-SPC-12",
+        "color": "#955E31",
+        "motif": "peak crossing a pinhole sun"
+      },
+      {
+        "id": "EX-SPC-13",
+        "color": "#A99135",
+        "motif": "folded case opening into flat solar bench"
+      },
+      {
+        "id": "EX-SPC-14",
+        "color": "#B62728",
+        "motif": "landing foot pressing a crater"
+      },
+      {
+        "id": "EX-SPC-15",
+        "color": "#BA583E",
+        "motif": "two offset starlit portholes"
+      },
+      {
+        "id": "EX-SPC-16",
+        "color": "#719623",
+        "motif": "harvest scoop intersecting zenith arc"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional SPC exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 16 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #BF9F41 half-risen sun inside a curved cabin sill | #362993 space dust caught by a concave sieve | #1D8967 folded orbital bridge panels | #8B6F39 crater rim intersecting a ridged rover wheel\nRow 2: #8CB93B crumb caught inside a capsule hatch | #46AB79 folded dispatch tile crossing an orbit | #2A36AC orbital thread wrapping a bobbin | #8B3A91 offset navigation star in a bearing\nRow 3: #289B39 pair of cabin bellows sharing one channel | #769530 moon shadow across three calendar-like slats | #973073 compact vacuum impeller with a fern-like spiral | #955E31 peak crossing a pinhole sun\nRow 4: #A99135 folded case opening into flat solar bench | #B62728 landing foot pressing a crater | #BA583E two offset starlit portholes | #719623 harvest scoop intersecting zenith arc"
+  },
+  {
+    "sheet": "spc-2",
+    "cells": [
+      {
+        "id": "EX-SPC-17",
+        "color": "#49B83E",
+        "motif": "asymmetric gyroscope with one eccentric dot"
+      },
+      {
+        "id": "EX-SPC-18",
+        "color": "#B14182",
+        "motif": "three star beads crossing transit slats"
+      },
+      {
+        "id": "EX-SPC-19",
+        "color": "#4057B3",
+        "motif": "bulkhead with echo ripples through one seam"
+      },
+      {
+        "id": "EX-SPC-20",
+        "color": "#648E3B",
+        "motif": "braided orbital tether with end bead"
+      },
+      {
+        "id": "EX-SPC-21",
+        "color": "#901E77",
+        "motif": "sample basket cupping crescent pebbles"
+      },
+      {
+        "id": "EX-SPC-22",
+        "color": "#58913B",
+        "motif": "tilting solar panel over curved keel"
+      },
+      {
+        "id": "EX-SPC-23",
+        "color": "#972143",
+        "motif": "crater contour cut as broad tactile stencil"
+      },
+      {
+        "id": "EX-SPC-24",
+        "color": "#8C3686",
+        "motif": "orbiting lantern inside two framing corners"
+      },
+      {
+        "id": "EX-SPC-25",
+        "color": "#368731",
+        "motif": "curved pocket snapped to capsule wall"
+      },
+      {
+        "id": "EX-SPC-26",
+        "color": "#338C3F",
+        "motif": "stack of cairn pebbles crowned with small moon"
+      },
+      {
+        "id": "EX-SPC-27",
+        "color": "#36219A",
+        "motif": "slotted lens separating a bright beam from a star"
+      },
+      {
+        "id": "EX-SPC-28",
+        "color": "#863287",
+        "motif": "tern wing circling small sidereal bead"
+      },
+      {
+        "id": "EX-SPC-29",
+        "color": "#37BCAC",
+        "motif": "kiln dome with sparkling basalt tile"
+      },
+      {
+        "id": "EX-SPC-30",
+        "color": "#33A154",
+        "motif": "crescent berth cradling a smaller planet"
+      },
+      {
+        "id": "EX-SPC-31",
+        "color": "#259826",
+        "motif": "radial fan of folded shelter panels"
+      },
+      {
+        "id": "EX-SPC-32",
+        "color": "#9E8832",
+        "motif": "thick orbital window opening on a crescent"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional SPC exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 16 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #49B83E asymmetric gyroscope with one eccentric dot | #B14182 three star beads crossing transit slats | #4057B3 bulkhead with echo ripples through one seam | #648E3B braided orbital tether with end bead\nRow 2: #901E77 sample basket cupping crescent pebbles | #58913B tilting solar panel over curved keel | #972143 crater contour cut as broad tactile stencil | #8C3686 orbiting lantern inside two framing corners\nRow 3: #368731 curved pocket snapped to capsule wall | #338C3F stack of cairn pebbles crowned with small moon | #36219A slotted lens separating a bright beam from a star | #863287 tern wing circling small sidereal bead\nRow 4: #37BCAC kiln dome with sparkling basalt tile | #33A154 crescent berth cradling a smaller planet | #259826 radial fan of folded shelter panels | #9E8832 thick orbital window opening on a crescent"
+  },
+  {
+    "sheet": "lpd-1",
+    "cells": [
+      {
+        "id": "EX-LPD-01",
+        "color": "#A92F73",
+        "motif": "spark scanning three pepper-shaped sample pods"
+      },
+      {
+        "id": "EX-LPD-02",
+        "color": "#BC36A4",
+        "motif": "leaf-tip ratchet clamping a small spark"
+      },
+      {
+        "id": "EX-LPD-03",
+        "color": "#67A73D",
+        "motif": "folded map sprouting a little story seed"
+      },
+      {
+        "id": "EX-LPD-04",
+        "color": "#A62B9E",
+        "motif": "burr shaped print dab split by a crescent shadow"
+      },
+      {
+        "id": "EX-LPD-05",
+        "color": "#2C4AAB",
+        "motif": "sprouting wheel with trailer bead"
+      },
+      {
+        "id": "EX-LPD-06",
+        "color": "#66BE43",
+        "motif": "cupped leaf catching a first raindrop"
+      },
+      {
+        "id": "EX-LPD-07",
+        "color": "#5E42A2",
+        "motif": "orbital dust packet folded around a sparkle"
+      },
+      {
+        "id": "EX-LPD-08",
+        "color": "#5CB84D",
+        "motif": "soft mechanical fingertip curled about a tendril"
+      },
+      {
+        "id": "EX-LPD-09",
+        "color": "#56229C",
+        "motif": "umbrella canopy sheltering a tiny citrus token"
+      },
+      {
+        "id": "EX-LPD-10",
+        "color": "#B98B32",
+        "motif": "matchbox opening into a sunlit stage"
+      },
+      {
+        "id": "EX-LPD-11",
+        "color": "#882C80",
+        "motif": "small tyre following a folded switchback"
+      },
+      {
+        "id": "EX-LPD-12",
+        "color": "#35778B",
+        "motif": "high water bead emerging from pipe mouth"
+      },
+      {
+        "id": "EX-LPD-13",
+        "color": "#AFAD35",
+        "motif": "crystalline nib grazing a moon pebble"
+      },
+      {
+        "id": "EX-LPD-14",
+        "color": "#3C9C40",
+        "motif": "thornbill beak catching a loose cam"
+      },
+      {
+        "id": "EX-LPD-15",
+        "color": "#4DBCB0",
+        "motif": "small scalloped fair tent with a penny sun"
+      },
+      {
+        "id": "EX-LPD-16",
+        "color": "#288AAD",
+        "motif": "two flowing petal silhouettes tracing a dance"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional LPD exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 16 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #A92F73 spark scanning three pepper-shaped sample pods | #BC36A4 leaf-tip ratchet clamping a small spark | #67A73D folded map sprouting a little story seed | #A62B9E burr shaped print dab split by a crescent shadow\nRow 2: #2C4AAB sprouting wheel with trailer bead | #66BE43 cupped leaf catching a first raindrop | #5E42A2 orbital dust packet folded around a sparkle | #5CB84D soft mechanical fingertip curled about a tendril\nRow 3: #56229C umbrella canopy sheltering a tiny citrus token | #B98B32 matchbox opening into a sunlit stage | #882C80 small tyre following a folded switchback | #35778B high water bead emerging from pipe mouth\nRow 4: #AFAD35 crystalline nib grazing a moon pebble | #3C9C40 thornbill beak catching a loose cam | #4DBCB0 small scalloped fair tent with a penny sun | #288AAD two flowing petal silhouettes tracing a dance"
+  },
+  {
+    "sheet": "lpd-2",
+    "cells": [
+      {
+        "id": "EX-LPD-17",
+        "color": "#8B691E",
+        "motif": "inclined wall cradling wheel and seed"
+      },
+      {
+        "id": "EX-LPD-18",
+        "color": "#328E34",
+        "motif": "grain husk folded as an angular tray"
+      },
+      {
+        "id": "EX-LPD-19",
+        "color": "#4F9E37",
+        "motif": "starlit latch opened by a tapered needle"
+      },
+      {
+        "id": "EX-LPD-20",
+        "color": "#957824",
+        "motif": "single grass blade winding a toothed cam"
+      },
+      {
+        "id": "EX-LPD-21",
+        "color": "#254C86",
+        "motif": "two plum tokens on folded picnic cloth"
+      },
+      {
+        "id": "EX-LPD-22",
+        "color": "#3FAC81",
+        "motif": "broad foil curl narrowing to sound ripple"
+      },
+      {
+        "id": "EX-LPD-23",
+        "color": "#BA387E",
+        "motif": "offset step and a rising taro shoot"
+      },
+      {
+        "id": "EX-LPD-24",
+        "color": "#269843",
+        "motif": "two cut vine stems joined by a sleeve"
+      },
+      {
+        "id": "EX-LPD-25",
+        "color": "#366B9A",
+        "motif": "lens cap seated in a crescent cradle"
+      },
+      {
+        "id": "EX-LPD-26",
+        "color": "#724BB8",
+        "motif": "jointed clamp lifting pinched fabric corner"
+      },
+      {
+        "id": "EX-LPD-27",
+        "color": "#A2783E",
+        "motif": "four seasonal slices cradling a peach pit"
+      },
+      {
+        "id": "EX-LPD-28",
+        "color": "#4CBA7E",
+        "motif": "small torch whose flame unfolds into paper"
+      },
+      {
+        "id": "EX-LPD-29",
+        "color": "#349E24",
+        "motif": "little ferry shelter roof above ripples"
+      },
+      {
+        "id": "EX-LPD-30",
+        "color": "#274D9F",
+        "motif": "layered floor planks cushioning a flax seed"
+      },
+      {
+        "id": "EX-LPD-31",
+        "color": "#862264",
+        "motif": "rising sun sliding along a cabin rail"
+      },
+      {
+        "id": "EX-LPD-32",
+        "color": "#7C2AA8",
+        "motif": "three articulated toe pads around a quill"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional LPD exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 16 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #8B691E inclined wall cradling wheel and seed | #328E34 grain husk folded as an angular tray | #4F9E37 starlit latch opened by a tapered needle | #957824 single grass blade winding a toothed cam\nRow 2: #254C86 two plum tokens on folded picnic cloth | #3FAC81 broad foil curl narrowing to sound ripple | #BA387E offset step and a rising taro shoot | #269843 two cut vine stems joined by a sleeve\nRow 3: #366B9A lens cap seated in a crescent cradle | #724BB8 jointed clamp lifting pinched fabric corner | #A2783E four seasonal slices cradling a peach pit | #4CBA7E small torch whose flame unfolds into paper\nRow 4: #349E24 little ferry shelter roof above ripples | #274D9F layered floor planks cushioning a flax seed | #862264 rising sun sliding along a cabin rail | #7C2AA8 three articulated toe pads around a quill"
+  },
+  {
+    "sheet": "lpd-3",
+    "cells": [
+      {
+        "id": "EX-LPD-33",
+        "color": "#BDA338",
+        "motif": "seed sailing along a pixel rain gutter"
+      },
+      {
+        "id": "EX-LPD-34",
+        "color": "#2B2B96",
+        "motif": "fan of light beams emerging from pin dots"
+      },
+      {
+        "id": "EX-LPD-35",
+        "color": "#9A3E47",
+        "motif": "tilted wharf and a suspended plumb bob"
+      },
+      {
+        "id": "EX-LPD-36",
+        "color": "#893DA7",
+        "motif": "woven loop cradling a round jar"
+      }
+    ],
+    "prompt": "Use case: logo-brand. Square production sprite sheet for fictional LPD exhibitors. EXACT invisible 4 by 4 grid of equal squares over pure white, centers at 12.5%, 37.5%, 62.5%, 87.5% on BOTH axes. Read each row left to right. 4 original visual identities. For each occupied cell design a single distinctive, professionally reduced graphic symbol, bold flat silhouette with intentional negative space, a few large simple shapes. Crisp editorial pictograms, clever figure-ground. Each occupies 58% of its cell in largest dimension, centered optically, very clear generous white gutters. No grid lines. One solid ink per cell per hex below. Never print hex codes or instructions; no text, no letters, digits, captions, monograms, glyphs, gradients, outlines around cells, shadows or known brand marks. No text, no letters. Rows and cell concepts:\nRow 1: #BDA338 seed sailing along a pixel rain gutter | #2B2B96 fan of light beams emerging from pin dots | #9A3E47 tilted wharf and a suspended plumb bob | #893DA7 woven loop cradling a round jar\nRow 2: empty white cell | empty white cell | empty white cell | empty white cell\nRow 3: empty white cell | empty white cell | empty white cell | empty white cell\nRow 4: empty white cell | empty white cell | empty white cell | empty white cell Only the FIRST ROW contains marks. Keep three lower rows completely blank. Place first-row marks exactly at y=12.5% of canvas."
+  }
+]

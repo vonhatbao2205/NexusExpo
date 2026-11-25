@@ -215,6 +215,7 @@
     <string name="err_weak_password">Password is too weak.</string>
     <string name="err_invalid_email">Enter a valid email address.</string>
     <string name="err_rate_limited">Too many attempts. Please wait a moment.</string>
+    <string name="err_signup_unavailable">New sign-ups are paused for this address. Use the demo account or continue as a guest.</string>
     <string name="err_network">No connection to the server. Check your internet.</string>
     <string name="err_unknown">Something went wrong. Please try again.</string>
 
