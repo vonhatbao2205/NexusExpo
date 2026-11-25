@@ -90,8 +90,9 @@ data class SceneRect(val left: Float, val top: Float, val right: Float, val bott
  * Pan/zoom limits.
  *
  * * Zoom: from 70 % of the "fit whole level" scale up to a fixed physical maximum (pixels per metre).
- * * Pan: the content can be dragged until any of its edges reaches the centre of the visible area,
- *   so at least half of the visible area always shows the map — it can never be thrown off-screen.
+ * * Pan: the content can be dragged until one of its edges reaches the centre of the visible area.
+ *   Invariant: the centre of the visible area is always over the map, so the map can never be
+ *   thrown off-screen (worst case, zoomed in at a corner, a quarter of the visible area shows it).
  */
 object CameraBounds {
     const val MAX_PX_PER_METRE_DP = 34f

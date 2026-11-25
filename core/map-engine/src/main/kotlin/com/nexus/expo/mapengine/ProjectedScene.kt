@@ -36,8 +36,8 @@ class ProjectedScene(
     val projection: Projection,
     /** Extra height (metres) applied to individual objects, e.g. the selected booth "lifts". */
     private val liftOf: (Int) -> Float = { 0f },
-    /** Objects that are filtered out are flattened to the floor. */
-    private val flattenOf: (Int) -> Boolean = { false },
+    /** Height multiplier per object: filtered-out objects flatten, closed booths sink. */
+    private val heightScaleOf: (Int) -> Float = { 1f },
 ) {
     val ground: List<Pair<PreparedDecor, FloatArray>>
     val ghost: List<Pair<PreparedDecor, FloatArray>>
@@ -58,7 +58,7 @@ class ProjectedScene(
         val byObject = arrayOfNulls<ProjectedItem>(model.objects.size)
         for (i in model.objects.indices) {
             val o = model.objects[i]
-            val h = if (flattenOf(i)) 0.15f else o.height + liftOf(i)
+            val h = (o.height * heightScaleOf(i)).coerceAtLeast(0.15f) + liftOf(i)
             val item = extrude(i, null, model.footprints[i], 0f, h, o.shape)
             list += item
             byObject[i] = item
