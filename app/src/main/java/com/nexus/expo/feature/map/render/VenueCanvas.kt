@@ -91,6 +91,7 @@ fun VenueCanvas(
     controller: MapCameraController,
     night: Float,
     contentDescription: String,
+    logos: Map<Int, androidx.compose.ui.graphics.ImageBitmap>,
     onTap: (Int?) -> Unit,
     onLongPress: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -183,7 +184,7 @@ fun VenueCanvas(
                 }
             }
             .drawBehind {
-                drawMap(currentScene, paths, currentRender, labels, controller, palette, night, density, icons, whiteTint, pulseT, dash)
+                drawMap(currentScene, paths, currentRender, labels, controller, palette, night, density, icons, whiteTint, pulseT, dash, logos)
             },
     )
 }
@@ -216,6 +217,7 @@ private fun DrawScope.drawMap(
     whiteTint: ColorFilter,
     pulseT: Float,
     dash: Float,
+    logos: Map<Int, androidx.compose.ui.graphics.ImageBitmap>,
 ) {
     val cam = controller.camera
     val inv = 1f / cam.scale
@@ -344,7 +346,7 @@ private fun DrawScope.drawMap(
     }
 
     // ── 4. screen-space overlay ───────────────────────────────────
-    drawOverlay(scene, r, labels, controller, p, night, density, icons, whiteTint, pulseT)
+    drawOverlay(scene, r, labels, controller, p, night, density, icons, whiteTint, pulseT, logos)
 }
 
 private val ROUTE = Color(0xFF3B4BFF)
@@ -365,6 +367,7 @@ private fun DrawScope.drawOverlay(
     icons: ServiceIcons,
     whiteTint: ColorFilter,
     pulseT: Float,
+    logos: Map<Int, androidx.compose.ui.graphics.ImageBitmap>,
 ) {
     val cam = controller.camera
     val lod = Lod.of(cam.scale, density)
@@ -495,6 +498,24 @@ private fun DrawScope.drawOverlay(
                 val code = labels.code[k]
                 val showName = lod == Lod.DETAIL && screenW > 44f * density
                 if (screenW < 15f * density && k != sel) continue
+                val logo = if (showName) logos[k] else null
+                if (logo != null) {
+                    // exhibitor logo "sign" standing on the booth
+                    val s = 26f * density
+                    val lx = ax - s / 2f; val ly = cursorY - s - 10f * density
+                    if (free(lx, ly, lx + s, ly + s)) {
+                        drawRoundRect(Color.Black.copy(alpha = 0.18f), Offset(lx, ly + 1.5f * density), Size(s, s), CornerRadius(7f * density))
+                        drawRoundRect(Color.White, Offset(lx, ly), Size(s, s), CornerRadius(7f * density))
+                        val pad = (3f * density).toInt()
+                        drawImage(
+                            logo,
+                            dstOffset = androidx.compose.ui.unit.IntOffset(lx.toInt() + pad, ly.toInt() + pad),
+                            dstSize = androidx.compose.ui.unit.IntSize(s.toInt() - pad * 2, s.toInt() - pad * 2),
+                        )
+                        claim(lx, ly, lx + s, ly + s)
+                        cursorY += 6f * density
+                    }
+                }
                 if (showName) {
                     val t = labels.name[k]
                     val total = t.size.height + code.size.height

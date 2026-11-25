@@ -62,7 +62,7 @@
     <string name="favorites">Favourites</string>
     <string name="locate">Locate</string>
     <string name="share">Share</string>
-    <string name="share_text">Meet me at %1$s (%2$s) — %3$s 2026</string>
+    <string name="share_text">Meet me at %1$s (%2$s), %3$s 2026</string>
     <string name="happening_now">Happening now</string>
     <string name="nothing_live">Nothing on stage right now. Check what is up next.</string>
     <string name="up_next">Up next</string>
@@ -142,15 +142,15 @@
     <!-- Time -->
     <string name="time_title">What\'s on at…</string>
     <string name="time_preview_body">Preview mode: the expo runs 10–12 Dec 2026. Scrub the clock to see what is live; after 18:30 the venue switches to its evening programme.</string>
-    <string name="time_live_body">The expo is live — the map follows the venue clock.</string>
+    <string name="time_live_body">The expo is live, so the map follows the venue clock.</string>
     <string name="night_show_at">Night at NEXUS · 19:30</string>
     <string name="time_now_live">Back to now</string>
 
     <!-- Messages -->
     <string name="msg_plan_added">%1$s added to your plan</string>
     <string name="msg_plan_removed">%1$s removed from your plan</string>
-    <string name="msg_registered">You\'re registered — it\'s in your plan</string>
-    <string name="msg_waitlisted">Session full — you joined the waitlist</string>
+    <string name="msg_registered">You\'re registered. It\'s in your plan.</string>
+    <string name="msg_waitlisted">Session full. You\'re on the waitlist.</string>
     <string name="msg_registration_cancelled">Registration cancelled</string>
     <string name="msg_failed">Something went wrong. Please try again.</string>
     <string name="msg_offline">You\'re offline. Try again when connected.</string>
@@ -175,7 +175,7 @@
     <string name="onb_1_title">Six worlds, one Ring.</string>
     <string name="onb_1_body">NEXUS EXPO brings districts inspired by the world\'s great fairs around a single timber ring. Pan, pinch and tap the venue like an architectural model.</string>
     <string name="onb_2_title">Build your visit.</string>
-    <string name="onb_2_body">Long-press booths to add them to your plan, register for talks, book a meeting room — the app orders your stops and draws the shortest walk.</string>
+    <string name="onb_2_body">Long-press booths to add them to your plan, register for talks and book meeting rooms. The app orders your stops and draws the shortest walk.</string>
     <string name="onb_3_title">Live, day and night.</string>
     <string name="onb_3_body">See what is on stage right now, get reminders before your sessions, and watch the venue light up for Night at NEXUS.</string>
 
@@ -201,7 +201,7 @@
     <string name="cd_toggle_password">Show or hide password</string>
     <string name="verify_title">Check your inbox</string>
     <string name="verify_body">We sent a confirmation link to %1$s. Open it on this phone, then sign in.</string>
-    <string name="verify_done">I\'ve confirmed — sign in</string>
+    <string name="verify_done">I\'ve confirmed, sign me in</string>
     <string name="verify_resent">A new link is on its way.</string>
     <string name="resend_email">Resend email</string>
     <string name="resend_in">Resend in %1$ds</string>

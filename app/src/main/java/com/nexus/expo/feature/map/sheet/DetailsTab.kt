@@ -141,7 +141,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.exhibitorDetails(ui: 
     item {
         val c = NexusTheme.colors
         Row(Modifier.padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Monogram(ex.monogram, hexColor(ex.brandColor), size = 52.dp)
+            com.nexus.expo.ui.ExhibitorLogo(ex, size = 56.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(ex.tagline, style = NexusTheme.type.bodyStrong, color = c.ink, maxLines = 2)

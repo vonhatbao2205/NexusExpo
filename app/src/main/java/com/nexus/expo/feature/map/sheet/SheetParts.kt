@@ -69,7 +69,7 @@ fun ObjectRow(ui: MapUiState, o: VenueObject, onClick: () -> Unit, trailing: (@C
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (ex != null) Monogram(ex.monogram, hexColor(ex.brandColor), size = 42.dp)
+        if (ex != null) com.nexus.expo.ui.ExhibitorLogo(ex, size = 42.dp)
         else Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(zc.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
             Text(o.code.take(3), style = NexusTheme.type.code, color = zc)
         }

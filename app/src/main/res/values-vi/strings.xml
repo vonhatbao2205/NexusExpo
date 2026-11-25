@@ -62,7 +62,7 @@
     <string name="favorites">Yêu thích</string>
     <string name="locate">Định vị</string>
     <string name="share">Gửi</string>
-    <string name="share_text">Gặp nhau tại %1$s (%2$s) — %3$s 2026 nhé!</string>
+    <string name="share_text">Gặp nhau tại %1$s (%2$s), %3$s 2026 nhé!</string>
     <string name="happening_now">Đang diễn ra</string>
     <string name="nothing_live">Sân khấu đang nghỉ. Mời bạn xem chương trình sắp tới.</string>
     <string name="up_next">Sắp tới</string>

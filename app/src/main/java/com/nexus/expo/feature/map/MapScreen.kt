@@ -181,6 +181,15 @@ fun MapScreen(
     }
     val paths = remember(scene, routeScene) { ScenePaths(scene, pool, routeScene) }
     val textMeasurer = rememberTextMeasurer(cacheSize = 64)
+    // exhibitor logos for this level, decoded in the background at 96 px and drawn at the detail zoom level
+    val logoStore = com.nexus.expo.ui.rememberLogoStore()
+    val logos = remember(model) { androidx.compose.runtime.mutableStateMapOf<Int, androidx.compose.ui.graphics.ImageBitmap>() }
+    LaunchedEffect(model) {
+        model.objects.forEachIndexed { i, o ->
+            val ex = o.exhibitorId ?: return@forEachIndexed
+            logoStore.load(ex, maxPx = 96)?.let { logos[i] = it }
+        }
+    }
     val labels = remember(model, textMeasurer) { MapLabels(model, textMeasurer, density) }
 
     // keep the point at the centre of the screen still while the view tilts / rotates
@@ -197,6 +206,16 @@ fun MapScreen(
             controller.snapTo(Camera(c.scale, vp.visibleCenterX - sx * c.scale, vp.visibleCenterY - sy * c.scale))
         }
         lastProjection.value = now
+    }
+
+    // light status-bar icons over the night map, restored when leaving the screen or at daybreak
+    val view = androidx.compose.ui.platform.LocalView.current
+    val lightTheme = !NexusTheme.colors.isDark
+    androidx.compose.runtime.DisposableEffect(night > 0.5f, lightTheme) {
+        val window = (view.context as? android.app.Activity)?.window
+        val controller = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
+        controller?.isAppearanceLightStatusBars = lightTheme && night <= 0.5f
+        onDispose { controller?.isAppearanceLightStatusBars = lightTheme }
     }
 
     val sheetState = rememberStandardBottomSheetState(initialValue = SheetValue.PartiallyExpanded, skipHiddenState = true)
@@ -295,6 +314,7 @@ fun MapScreen(
             VenueCanvas(
                 scene = scene, paths = paths, render = render, labels = labels, controller = controller, night = night,
                 contentDescription = stringResource(R.string.map_cd, model.objects.size, model.level.name),
+                logos = logos,
                 onTap = { idx -> viewModel.onCanvasTap(idx?.let { model.objects[it].id }) },
                 onLongPress = { idx -> viewModel.onCanvasLongPress(model.objects[idx].id) },
             )

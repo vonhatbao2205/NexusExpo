@@ -147,7 +147,7 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
                             .clickable { onShowOnMap(e.boothId) }.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Monogram(e.monogram, hexColor(e.brandColor), size = 46.dp)
+                        com.nexus.expo.ui.ExhibitorLogo(e, size = 48.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(e.name, style = NexusTheme.type.bodyStrong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
