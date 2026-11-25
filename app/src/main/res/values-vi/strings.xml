@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NEXUS Expo</string>
+
+    <!-- Map -->
+    <string name="map_cd">Bản đồ, %1$d địa điểm ở %2$s</string>
+    <string name="search_hint">Tìm gian hàng, nhà triển lãm, sự kiện…</string>
+    <string name="cd_clear_search">Xóa tìm kiếm</string>
+    <string name="cd_toggle_view">Đổi giữa sơ đồ 2D và mô hình 2.5D</string>
+    <string name="cd_open_3d">Mở chế độ tham quan 3D</string>
+    <string name="cd_legend">Chú giải</string>
+    <string name="cd_reset_view">Đặt lại góc nhìn</string>
+    <string name="cd_deselect">Bỏ chọn</string>
+    <string name="cd_remove_from_plan">Bỏ khỏi lịch trình</string>
+    <string name="filters">Bộ lọc</string>
+    <string name="clear">Xóa</string>
+    <string name="clear_filters">Xóa bộ lọc</string>
+    <string name="results_count">%1$d kết quả</string>
+    <string name="results_title">%1$d địa điểm phù hợp</string>
+    <string name="results_hint">Chạm để xem địa điểm trên bản đồ. Các điểm ngoài bộ lọc sẽ mờ đi.</string>
+    <string name="no_results_title">Không có kết quả</string>
+    <string name="no_results_body">Thử từ khóa khác hoặc bỏ bớt bộ lọc.</string>
+    <string name="show_results">Xem %1$d kết quả</string>
+    <string name="done">Xong</string>
+    <string name="filter_district">Khu vực</string>
+    <string name="filter_type">Loại</string>
+    <string name="filter_status">Trạng thái</string>
+    <string name="kind_booths">Gian</string>
+    <string name="kind_stages">Sân khấu và sảnh</string>
+    <string name="kind_rooms">Phòng họp</string>
+    <string name="kind_services">Dịch vụ</string>
+
+    <!-- Status -->
+    <string name="status_open">Mở</string>
+    <string name="status_busy">Đông</string>
+    <string name="status_full">Đầy</string>
+    <string name="status_closed">Đóng</string>
+    <string name="status_live">LIVE</string>
+    <string name="status_live_now">Trực tiếp</string>
+    <string name="status_available">Còn chỗ</string>
+    <string name="status_filling_up">Sắp đầy</string>
+    <string name="status_seats_available">Còn chỗ ngồi</string>
+    <string name="status_occupied">Đang dùng</string>
+    <string name="status_free">Trống</string>
+    <string name="status_ended">Đã qua</string>
+    <string name="status_seats_left">Còn %1$d</string>
+    <string name="status_full_waitlist">Đầy · Danh sách chờ</string>
+    <string name="hidden_by_filter">Ngoài bộ lọc</string>
+
+    <!-- Sheet -->
+    <string name="tab_explore">Khám phá</string>
+    <string name="tab_details">Chi tiết</string>
+    <string name="tab_plan">Lịch trình · %1$d</string>
+    <string name="sheet_overline">%1$s · %2$s</string>
+    <string name="welcome_title">Chào mừng đến NEXUS EXPO</string>
+    <string name="gesture_hint">Chạm để xem chi tiết · nhấn giữ để thêm vào lịch trình</string>
+    <string name="plan_summary_title">Lịch trình · %1$d điểm dừng</string>
+    <string name="plan_summary_sub">Đi bộ khoảng %1$d phút · %2$d m</string>
+    <string name="add_to_plan">Thêm vào lịch</string>
+    <string name="in_plan">Đã thêm</string>
+    <string name="favorite">Yêu thích</string>
+    <string name="favorites">Yêu thích</string>
+    <string name="locate">Định vị</string>
+    <string name="share">Gửi</string>
+    <string name="share_text">Gặp nhau tại %1$s (%2$s) — %3$s 2026 nhé!</string>
+    <string name="happening_now">Đang diễn ra</string>
+    <string name="nothing_live">Sân khấu đang nghỉ. Mời bạn xem chương trình sắp tới.</string>
+    <string name="up_next">Sắp tới</string>
+    <string name="districts">Các khu vực</string>
+    <string name="inspired_by">Lấy cảm hứng từ %1$s, %2$s</string>
+    <string name="exhibitors_count">%1$d nhà triển lãm</string>
+    <string name="district_inspiration">Cảm hứng của %1$s</string>
+    <string name="products">Sản phẩm</string>
+    <string name="demos_today">Demo hôm nay</string>
+    <string name="demo_meta">%1$d phút · đã đặt %2$d/%3$d chỗ</string>
+    <string name="stat_status">Trạng thái</string>
+    <string name="stat_demos_today">Demo hôm nay</string>
+    <string name="stat_booth">Gian</string>
+    <string name="stat_capacity">Sức chứa</string>
+    <string name="stat_now">Hiện tại</string>
+    <string name="stat_next">Tiếp</string>
+    <string name="stat_free_slots">Giờ trống</string>
+    <string name="sessions_today">Lịch hôm nay · %1$d</string>
+    <string name="registered">Đã đăng ký</string>
+    <string name="waitlisted">Đang chờ</string>
+    <string name="register">Đăng ký</string>
+    <string name="join_waitlist">Chờ chỗ</string>
+    <string name="cancel">Hủy</string>
+    <string name="time_conflict">Trùng giờ</string>
+    <string name="people">%1$d người</string>
+    <string name="book_a_slot">Đặt phòng · %1$s</string>
+    <string name="book_range">Đặt %1$s–%2$s</string>
+    <string name="slot_free">Trống</string>
+    <string name="slot_taken">Đã đặt</string>
+    <string name="slot_mine">Của tôi</string>
+    <string name="my_bookings">Lịch đặt phòng</string>
+
+    <!-- Plan -->
+    <string name="plan_empty_title">Lịch trình còn trống</string>
+    <string name="plan_empty_body">Nhấn giữ gian hàng trên bản đồ hoặc chạm “Thêm vào lịch” để lên lịch tham quan.</string>
+    <string name="plan_stops">%1$d điểm đến</string>
+    <string name="plan_walk">≈ %1$d phút đi bộ · %2$d m</string>
+    <string name="plan_walk_unknown">Thêm địa điểm để xem lộ trình</string>
+    <string name="show_route">Hiện lộ trình</string>
+    <string name="hide_route">Ẩn lộ trình</string>
+    <string name="optimize_route">Tối ưu thứ tự</string>
+    <string name="clear_plan">Xóa hết</string>
+    <string name="conflict_body">“%1$s” trùng giờ với “%2$s”.</string>
+    <string name="walk_min">Đi bộ %1$d phút</string>
+    <string name="arrive_at">Đến lúc ≈ %1$s</string>
+    <string name="issue_late">Trễ %1$s phút</string>
+    <string name="issue_other_day">Vào ngày %1$s</string>
+    <string name="issue_unreachable">Đứt tuyến</string>
+
+    <!-- Legend -->
+    <string name="legend">Chú giải</string>
+    <string name="legend_states">Trạng thái</string>
+    <string name="legend_open">Mở cửa / còn chỗ</string>
+    <string name="legend_open_d">Khối nổi mang màu của khu vực</string>
+    <string name="legend_limited">Đông / sắp đầy</string>
+    <string name="legend_limited_d">Viền và chấm màu hổ phách</string>
+    <string name="legend_full">Hết chỗ / đang dùng</string>
+    <string name="legend_full_d">Khối xám có sọc chéo và chấm đỏ</string>
+    <string name="legend_closed">Tạm đóng</string>
+    <string name="legend_closed_d">Khối thấp màu xám nhạt, viền nét đứt</string>
+    <string name="legend_selected">Đã chọn</string>
+    <string name="legend_selected_d">Khối nổi đậm màu, viền trắng và xanh nhấp nháy</string>
+    <string name="legend_dimmed">Ngoài bộ lọc hiện tại</string>
+    <string name="legend_dimmed_d">Khối mờ, dẹt, không thể chạm chọn</string>
+    <string name="legend_markers">Ký hiệu</string>
+    <string name="legend_plan_pin">Điểm dừng</string>
+    <string name="legend_plan_pin_d">Thứ tự điểm dừng trong lịch trình</string>
+    <string name="legend_live_d">Sân khấu đang có chương trình</string>
+    <string name="legend_route">Đường đi bộ</string>
+    <string name="legend_route_d">Đường đi động nối các điểm dừng</string>
+    <string name="legend_dots">Chấm trạng thái</string>
+    <string name="legend_dots_d">Hổ phách: đông · Đỏ: đầy · Hồng: yêu thích</string>
+    <string name="legend_districts">Các khu vực</string>
+    <string name="legend_gestures">Cử chỉ</string>
+    <string name="legend_gestures_body">Kéo để di chuyển · chụm hoặc tách hai ngón để thu phóng tại chỗ · chạm hai lần để phóng to · chạm để chọn hoặc bỏ chọn · nhấn giữ để thêm vào hoặc bỏ khỏi lịch trình.</string>
+
+    <!-- Time -->
+    <string name="time_title">Chương trình lúc…</string>
+    <string name="time_preview_body">Bạn đang xem trước triển lãm ngày 10–12/12/2026. Kéo thanh giờ để xem sự kiện đang diễn ra. Sau 18:30, triển lãm chuyển sang chương trình buổi tối.</string>
+    <string name="time_live_body">Triển lãm đang diễn ra. Bản đồ cập nhật theo giờ tại sự kiện.</string>
+    <string name="night_show_at">Night at NEXUS · 19:30</string>
+    <string name="time_now_live">Về hiện tại</string>
+
+    <!-- Messages -->
+    <string name="msg_plan_added">Đã thêm %1$s vào lịch trình</string>
+    <string name="msg_plan_removed">Đã bỏ %1$s khỏi lịch trình</string>
+    <string name="msg_registered">Đã đăng ký và thêm vào lịch trình</string>
+    <string name="msg_waitlisted">Đã hết chỗ. Bạn đã vào danh sách chờ.</string>
+    <string name="msg_registration_cancelled">Đã hủy đăng ký</string>
+    <string name="msg_failed">Đã xảy ra lỗi. Vui lòng thử lại.</string>
+    <string name="msg_offline">Bạn đang ngoại tuyến. Hãy thử lại khi có mạng.</string>
+    <string name="msg_room_booked">Đã đặt phòng</string>
+    <string name="msg_slot_taken">Khung giờ này vừa có người đặt</string>
+    <string name="msg_route_optimized">Đã sắp lại các điểm dừng để đi bộ ít nhất</string>
+    <!-- Navigation -->
+    <string name="nav_explore">Khám phá</string>
+    <string name="nav_agenda">Lịch</string>
+    <string name="nav_exhibitors">Nhà triển lãm</string>
+    <string name="nav_you">Bạn</string>
+    <string name="back">Quay lại</string>
+    <string name="next">Tiếp</string>
+    <string name="skip">Đóng</string>
+    <string name="save">Lưu</string>
+    <string name="delete">Xóa</string>
+    <string name="or">hoặc</string>
+    <string name="get_started">Bắt đầu</string>
+    <string name="show_on_map">Xem bản đồ</string>
+
+    <!-- Onboarding -->
+    <string name="onb_1_title">Sáu thế giới ở Nexus Ring</string>
+    <string name="onb_1_body">Quanh vòng gỗ Nexus Ring là những khu trưng bày lấy cảm hứng từ các hội chợ lớn trên thế giới. Kéo, thu phóng và chạm để khám phá NEXUS EXPO như một mô hình kiến trúc.</string>
+    <string name="onb_2_title">Lên lịch tham quan</string>
+    <string name="onb_2_body">Nhấn giữ gian hàng để thêm vào lịch, đăng ký nghe diễn thuyết hoặc đặt phòng họp. Ứng dụng sẽ sắp thứ tự các điểm dừng và vẽ đường đi bộ ngắn nhất.</string>
+    <string name="onb_3_title">Từ sáng đến đêm</string>
+    <string name="onb_3_body">Xem sân khấu đang có gì, nhận nhắc nhở trước giờ đã đăng ký và ngắm triển lãm lên đèn đón Night at NEXUS.</string>
+
+    <!-- Auth -->
+    <string name="signin_title">Chào mừng đến NEXUS</string>
+    <string name="signin_body">Đăng nhập để đồng bộ lịch trình, các lượt đăng ký và thẻ vào cửa trên mọi thiết bị.</string>
+    <string name="signup_title">Tạo tài khoản</string>
+    <string name="signup_body">Dùng một tài khoản cho thẻ vào cửa, lịch tham quan và các lượt đặt phòng.</string>
+    <string name="field_email">Email</string>
+    <string name="field_password">Mật khẩu</string>
+    <string name="field_name">Họ và tên</string>
+    <string name="field_company">Công ty</string>
+    <string name="field_job_title">Chức danh</string>
+    <string name="sign_in">Đăng nhập</string>
+    <string name="sign_out">Đăng xuất</string>
+    <string name="sign_in_or_create">Đăng nhập hoặc tạo tài khoản</string>
+    <string name="create_account">Tạo tài khoản</string>
+    <string name="forgot_password">Quên mật khẩu?</string>
+    <string name="continue_as_guest">Dùng chế độ khách</string>
+    <string name="guest_note">Ở chế độ khách, dữ liệu được lưu trên thiết bị này. Các lượt đăng ký và đặt phòng đều là mô phỏng.</string>
+    <string name="password_rule">Dùng ít nhất 8 ký tự. Kết hợp chữ, số và ký hiệu để mật khẩu mạnh hơn.</string>
+    <string name="terms_note">Khi tạo tài khoản, bạn đồng ý với điều khoản tham quan và thông báo về quyền riêng tư của NEXUS EXPO.</string>
+    <string name="cd_toggle_password">Hiện hoặc ẩn mật khẩu</string>
+    <string name="verify_title">Kiểm tra hộp thư</string>
+    <string name="verify_body">Liên kết xác nhận đã được gửi đến %1$s. Hãy mở liên kết trên điện thoại này rồi đăng nhập.</string>
+    <string name="verify_done">Đã xác nhận · Đăng nhập</string>
+    <string name="verify_resent">Đã gửi liên kết mới.</string>
+    <string name="resend_email">Gửi lại email</string>
+    <string name="resend_in">Gửi lại (%1$d giây)</string>
+    <string name="forgot_title">Đặt lại mật khẩu</string>
+    <string name="forgot_body">Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu.</string>
+    <string name="forgot_sent">Nếu email này đã được đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu.</string>
+    <string name="send_reset">Gửi liên kết</string>
+    <string name="err_invalid_credentials">Email hoặc mật khẩu chưa đúng.</string>
+    <string name="err_not_confirmed">Vui lòng xác nhận email trước.</string>
+    <string name="err_email_taken">Email này đã được dùng để tạo tài khoản.</string>
+    <string name="err_weak_password">Mật khẩu quá yếu.</string>
+    <string name="err_invalid_email">Vui lòng nhập địa chỉ email hợp lệ.</string>
+    <string name="err_rate_limited">Bạn đã thử quá nhiều lần. Vui lòng đợi một lát.</string>
+    <string name="err_network">Không kết nối được với máy chủ. Vui lòng kiểm tra mạng.</string>
+    <string name="err_unknown">Đã xảy ra lỗi. Vui lòng thử lại.</string>
+
+    <!-- Agenda -->
+    <string name="agenda_overline">NEXUS EXPO · 10–12/12</string>
+    <string name="agenda_title">Lịch sự kiện</string>
+    <string name="agenda_search_hint">Tìm sự kiện, diễn giả, phòng</string>
+    <string name="agenda_empty_title">Không tìm thấy sự kiện</string>
+    <string name="agenda_empty_body">Hãy đổi ngày hoặc xóa bộ lọc.</string>
+    <string name="my_agenda">Lịch riêng</string>
+    <string name="kind_keynote">Toàn thể</string>
+    <string name="kind_talk">Talk</string>
+    <string name="kind_panel">Panel</string>
+    <string name="kind_workshop">Thực hành</string>
+    <string name="kind_demo">Demo</string>
+    <string name="kind_show">Show</string>
+
+    <!-- Session -->
+    <string name="stat_when">Lúc</string>
+    <string name="stat_where">Nơi</string>
+    <string name="seats_meter">Đã đặt %1$d/%2$d chỗ</string>
+    <string name="clash_with">Trùng giờ với “%1$s” trong lịch trình</string>
+    <string name="speakers">Diễn giả</string>
+    <string name="also_in_room">Cũng tại %1$s hôm nay</string>
+    <string name="register_free">Đăng ký miễn phí</string>
+    <string name="cancel_registration">Hủy đăng ký</string>
+    <string name="leave_waitlist">Rời danh sách chờ</string>
+
+    <!-- Exhibitors -->
+    <string name="exhibitors_overline">%1$d nhà triển lãm · 7 khu vực</string>
+    <string name="exhibitors_title">Nhà triển lãm</string>
+    <string name="exhibitors_search_hint">Tên, sản phẩm, mã gian hàng…</string>
+
+    <!-- Profile -->
+    <string name="guest_name">Khách tham quan</string>
+    <string name="guest_sub">Đang dùng chế độ khách</string>
+    <string name="guest_banner_title">Lưu giữ lịch trình</string>
+    <string name="guest_banner_body">Tạo tài khoản để đồng bộ trên mọi thiết bị và giữ chỗ tại sự kiện.</string>
+    <string name="badge_title">Thẻ vào cửa của bạn</string>
+    <string name="badge_sub">Xuất trình mã QR này tại cổng vào</string>
+    <string name="badge_days">10–12/12/2026</string>
+    <string name="badge_hint">Màn hình sẽ sáng hơn khi bạn mở thẻ vào cửa.</string>
+    <string name="stat_plan">Lịch</string>
+    <string name="stat_registered">Sự kiện</string>
+    <string name="stat_bookings">Phòng</string>
+    <string name="my_sessions">Sự kiện của tôi</string>
+    <string name="no_registrations">Bạn chưa đăng ký sự kiện nào.</string>
+    <string name="account">Tài khoản</string>
+    <string name="edit_profile">Sửa hồ sơ</string>
+    <string name="interests">Sở thích</string>
+    <string name="settings">Cài đặt</string>
+    <string name="appearance">Giao diện</string>
+    <string name="theme_system">Tự động</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>
+    <string name="reduce_motion">Giảm chuyển động</string>
+    <string name="reduce_motion_d">Di chuyển góc nhìn nhanh hơn và bớt hiệu ứng động</string>
+    <string name="language">Ngôn ngữ</string>
+    <string name="language_d">Tiếng Anh hoặc tiếng Việt (chọn trong cài đặt hệ thống)</string>
+    <string name="notifications">Thông báo</string>
+    <string name="session_reminders">Nhắc lịch sự kiện</string>
+    <string name="session_reminders_d">Nhận thông báo trước khi sự kiện bạn đã đăng ký bắt đầu</string>
+    <string name="minutes_before">Trước %1$d phút</string>
+    <string name="navigation_settings">Chỉ đường</string>
+    <string name="step_free">Lối đi không bậc</string>
+    <string name="step_free_d">Tránh cầu thang bộ và thang cuốn khi tìm đường đi bộ</string>
+    <string name="about">Giới thiệu</string>
+    <string name="about_body">NEXUS EXPO 2026 là sự kiện giả tưởng. Nhà triển lãm, nhân vật và sự kiện đều là dữ liệu mô phỏng. Các khu trưng bày lấy cảm hứng từ những triển lãm có thật sau đây:</string>
+    <string name="danger_zone">Xóa dữ liệu</string>
+    <string name="delete_account">Xóa tài khoản</string>
+    <string name="delete_account_q">Xóa tài khoản của bạn?</string>
+    <string name="delete_account_body">Hồ sơ, lịch trình, mục yêu thích, lượt đăng ký và đặt phòng sẽ bị xóa vĩnh viễn. Những chỗ bạn đã giữ sẽ được trả lại.</string>
+
+    <!-- Immersive -->
+    <string name="immersive_title">Mô hình 3D</string>
+    <string name="immersive_hint">Kéo để xoay · chụm để thu phóng · kéo hai ngón để di chuyển</string>
+    <string name="cd_explode_levels">Tách hai tầng</string>
+    <string name="cd_night_mode">Ánh sáng ban đêm</string>
+</resources>

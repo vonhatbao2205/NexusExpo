@@ -59,11 +59,12 @@ fun MapSheetContent(
     expanded: Boolean,
     onExpand: () -> Unit,
     onOpenSession: (String) -> Unit,
+    compact: Boolean = false,
 ) {
-    Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
-        Box(Modifier.padding(horizontal = 20.dp).height(118.dp)) {
+    Column(Modifier.fillMaxWidth()) {
+        Box(Modifier.padding(horizontal = 20.dp).height(if (compact) 72.dp else 118.dp)) {
             val sel = ui.selected
-            if (sel != null) SelectedHeader(ui, viewModel, onExpand) else SummaryHeader(ui, onExpand)
+            if (sel != null) SelectedHeader(ui, viewModel, onExpand, compact) else SummaryHeader(ui, onExpand, compact)
         }
         SegmentedTabs(
             options = listOf(
@@ -95,13 +96,31 @@ fun MapSheetContent(
 }
 
 @Composable
-private fun SelectedHeader(ui: MapUiState, vm: MapViewModel, onExpand: () -> Unit) {
+private fun SelectedHeader(ui: MapUiState, vm: MapViewModel, onExpand: () -> Unit, compact: Boolean) {
     val c = NexusTheme.colors
     val o = ui.selected ?: return
     val zone = ui.venue.zoneById[o.zoneId]
     val facts = ui.facts[o.id]
     val ex = o.exhibitorId?.let { ui.venue.exhibitorById[it] }
     val zc = zone?.let { hexColor(it.color) } ?: c.ink
+    if (compact) {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onExpand).padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            CodeTag(o.code, zc)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(ex?.name ?: o.name, style = NexusTheme.type.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (facts != null) StatusChip(o.kind, facts)
+            }
+            val inPlan = ui.plan.any { it.item.itemId == o.id }
+            if (o.kind != ObjectKind.SERVICE) {
+                NexusButton(stringResource(if (inPlan) R.string.in_plan else R.string.add_to_plan), { vm.togglePlan(o.id) },
+                    tone = if (inPlan) ButtonTone.Secondary else ButtonTone.Primary, compact = true)
+            }
+            Spacer(Modifier.width(8.dp))
+            IconCircle(Icons.Rounded.Close, stringResource(R.string.cd_deselect), onClick = vm::clearSelection, size = 32.dp)
+        }
+        return
+    }
     Column(Modifier.fillMaxWidth().clickable(onClick = onExpand)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CodeTag(o.code, zc)
@@ -134,11 +153,13 @@ private fun SelectedHeader(ui: MapUiState, vm: MapViewModel, onExpand: () -> Uni
 }
 
 @Composable
-private fun SummaryHeader(ui: MapUiState, onExpand: () -> Unit) {
+private fun SummaryHeader(ui: MapUiState, onExpand: () -> Unit, compact: Boolean) {
     val c = NexusTheme.colors
     Column(Modifier.fillMaxWidth().clickable(onClick = onExpand)) {
-        Text(stringResource(R.string.sheet_overline, ui.dayLabel, ui.clockLabel).uppercase(), style = NexusTheme.type.overline, color = c.inkFaint)
-        Spacer(Modifier.height(6.dp))
+        if (!compact) {
+            Text(stringResource(R.string.sheet_overline, ui.dayLabel, ui.clockLabel).uppercase(), style = NexusTheme.type.overline, color = c.inkFaint)
+            Spacer(Modifier.height(6.dp))
+        }
         val title = when {
             ui.saved.filter.isActive -> stringResource(R.string.results_title, ui.resultIds.size)
             ui.plan.isNotEmpty() -> stringResource(R.string.plan_summary_title, ui.plan.size)

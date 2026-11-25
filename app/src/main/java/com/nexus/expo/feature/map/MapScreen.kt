@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -118,6 +119,7 @@ fun MapScreen(
     onOpenImmersive: (levelId: Int, objectId: String?) -> Unit,
     onOpenSession: (String) -> Unit,
     modifier: Modifier = Modifier,
+    insideShell: Boolean = false,
     viewModel: MapViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -203,8 +205,10 @@ fun MapScreen(
     var showLegend by rememberSaveable { mutableStateOf(false) }
     var showTime by rememberSaveable { mutableStateOf(false) }
     var topOverlayPx by remember { mutableStateOf(0f) }
-    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val peek = 190.dp + navBarBottom
+    val navBarBottom = if (insideShell) 0.dp else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val landscapeCfg = LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
+    // In landscape the peek shows only the header; the tabs appear once the sheet is pulled up.
+    val peek = (if (landscapeCfg) 104.dp else 190.dp) + navBarBottom
     val isLandscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
 
     // camera persistence (rotation / process death)
@@ -236,8 +240,11 @@ fun MapScreen(
         if (!controller.initialized) return@LaunchedEffect
         val item = scene.objectItems[idx] ?: return@LaunchedEffect
         pendingFly.value = null
-        if (sheetState.currentValue == SheetValue.Expanded) sheetState.partialExpand()
-        controller.flyTo(item.anchorX, item.anchorY)
+        // run in the screen's scope: clearing the request re-keys this effect, which must not cancel the flight
+        scope.launch {
+            if (sheetState.currentValue == SheetValue.Expanded) sheetState.partialExpand()
+            controller.flyTo(item.anchorX, item.anchorY)
+        }
     }
 
     BottomSheetScaffold(
@@ -259,6 +266,7 @@ fun MapScreen(
                     MapSheetContent(
                         ui = ui,
                         viewModel = viewModel,
+                        compact = isLandscape,
                         expanded = sheetState.targetValue == SheetValue.Expanded,
                         onExpand = { scope.launch { sheetState.expand() } },
                         onOpenSession = onOpenSession,
@@ -274,7 +282,8 @@ fun MapScreen(
             val sheetTop = runCatching { sheetState.requireOffset() }.getOrDefault(h - peekPx)
             // While collapsed the map is framed above the peek; when expanded, above the sheet.
             val bottomInset = if (sheetState.currentValue == SheetValue.Expanded) (h - sheetTop).coerceIn(peekPx, h * 0.75f) else peekPx
-            val viewport = Viewport(w, h, insetTop = topOverlayPx, insetBottom = bottomInset,
+            // landscape: the map also fills the area behind the floating search bar
+            val viewport = Viewport(w, h, insetTop = if (isLandscape) with(density) { 24.dp.toPx() } else topOverlayPx, insetBottom = bottomInset,
                 insetRight = with(density) { 56.dp.toPx() }, insetLeft = with(density) { 8.dp.toPx() })
             SideEffect {
                 controller.configure(scene.bounds, viewport) { content, vp ->
@@ -293,7 +302,7 @@ fun MapScreen(
             // ── top: search + filters ──
             Column(
                 Modifier
-                    .fillMaxWidth()
+                    .then(if (isLandscape) Modifier.widthIn(max = 560.dp) else Modifier.fillMaxWidth())
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .padding(top = 8.dp)
                     .onSizeChanged { topOverlayPx = it.height.toFloat() + with(density) { 12.dp.toPx() } },
@@ -312,9 +321,10 @@ fun MapScreen(
             Column(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = with(density) { topOverlayPx.toDp() }, end = 12.dp),
+                    .then(if (isLandscape) Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = 8.dp, end = 12.dp)
+                        else Modifier.padding(top = with(density) { topOverlayPx.toDp() }, end = 12.dp)),
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(if (isLandscape) 8.dp else 10.dp),
             ) {
                 LevelSwitcher(venue.levels.map { it.id to it.shortName }, levelId, viewModel::setLevel)
                 MapControlButton(

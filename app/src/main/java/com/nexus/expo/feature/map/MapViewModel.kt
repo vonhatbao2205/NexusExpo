@@ -65,6 +65,8 @@ class MapViewModel @Inject constructor(
     private val roomBookingRepository: RoomBookingRepository,
     private val routeEngine: RouteEngine,
     private val clock: ExpoClock,
+    private val focusBus: com.nexus.expo.core.MapFocusBus,
+    private val settingsRepository: com.nexus.expo.model.repository.SettingsRepository,
 ) : ViewModel() {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -86,6 +88,16 @@ class MapViewModel @Inject constructor(
         viewModelScope.launch {
             saved.collect { savedStateHandle[KEY] = json.encodeToString(MapSavedState.serializer(), it) }
         }
+        viewModelScope.launch {
+            combine(focusBus.request, venueFlow) { id, v -> if (v != null) id else null }.collect { id ->
+                if (id != null) {
+                    // a request may name an object or a session (then its room is shown)
+                    val objectId = venueFlow.value?.sessionById?.get(id)?.objectId ?: id
+                    focus(objectId)
+                    focusBus.consume()
+                }
+            }
+        }
     }
 
     private data class UserInputs(
@@ -106,7 +118,9 @@ class MapViewModel @Inject constructor(
 
     /** Tour plan recomputed (off the main thread) only when the plan, the day or the venue changes. */
     private val tourFlow: Flow<TourPlan?> = combine(venueFlow.filterNotNull(), planRepository.items,
-        clock.time.map { it.day }.distinctUntilChanged()) { v, plan, day -> Triple(v, plan, day) }
+        clock.time.map { it.day }.distinctUntilChanged(),
+        settingsRepository.settings.map { it.stepFreeRoutes to it.walkingSpeedMPerMin }.distinctUntilChanged(),
+    ) { v, plan, day, _ -> Triple(v, plan, day) }
         .flatMapLatest { (v, plan, day) -> flow { emit(planTour(v, plan, day)) }.flowOn(Dispatchers.Default) }
 
     val state: StateFlow<MapUiState?> = combine(venueFlow.filterNotNull(), saved, userInputs, clock.time, tourFlow) { venue, s, user, time, tour ->
@@ -181,8 +195,13 @@ class MapViewModel @Inject constructor(
 
     /** Applies the optimiser's order (walking-optimal, time windows respected) to the saved plan. */
     fun optimizePlan() = viewModelScope.launch {
-        val tour = state.value?.tour ?: return@launch
-        val current = planRepository.items.value.map { it.itemId }
+        val venue = venueFlow.value ?: return@launch
+        val items = planRepository.items.value
+        // Ask the routing core to reorder the stops (sessions stay anchored to their time slots).
+        val tour = kotlinx.coroutines.withContext(Dispatchers.Default) {
+            planTour(venue, items, clock.time.value.day, optimize = true)
+        } ?: return@launch
+        val current = items.map { it.itemId }
         val ordered = tour.orderedStopIds + current.filterNot { it in tour.orderedStopIds }
         planRepository.reorder(ordered)
         events.trySend(MapEvent.Message("route_optimized"))
@@ -364,7 +383,7 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    private fun planTour(venue: Venue, plan: List<PlanItem>, day: Int): TourPlan? {
+    private fun planTour(venue: Venue, plan: List<PlanItem>, day: Int, optimize: Boolean = false): TourPlan? {
         if (plan.isEmpty()) return null
         val gate = venue.objects.firstOrNull { it.serviceType == ServiceType.ENTRANCE && it.name == "Main Gate" } ?: return null
         val stops = plan.mapNotNull { item ->
@@ -381,7 +400,13 @@ class MapViewModel @Inject constructor(
         if (stops.isEmpty()) return null
         val start = venue.days.firstOrNull { it.index == day }?.opensMin ?: 540
         return runCatching {
-            routeEngine.planTour(TourRequest(gate.navNodeId, stops, start, optimizeOrder = false))
+            val prefs = settingsRepository.settings.value
+            routeEngine.planTour(
+                TourRequest(
+                    gate.navNodeId, stops, start, walkSpeedMPerMin = prefs.walkingSpeedMPerMin, optimizeOrder = optimize,
+                    options = com.nexus.expo.model.routing.RouteOptions(stepFree = prefs.stepFreeRoutes),
+                ),
+            )
         }.getOrNull()
     }
 
