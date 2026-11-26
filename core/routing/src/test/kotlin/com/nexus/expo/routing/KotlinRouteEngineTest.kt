@@ -149,5 +149,9 @@ class KotlinRouteEngineTest {
         val selected = RouteEngineFactory.create()
         selected.load(NavGraphData(listOf(node(7, 0)), emptyList()))
         assertEquals(7, selected.nearestNode(2f, -1f, 0))
+        assertThrows(IllegalArgumentException::class.java) {
+            selected.load(NavGraphData(emptyList(), listOf(NavEdge(0, 1))))
+        }
+        assertEquals(7, selected.nearestNode(2f, -1f, 0))
     }
 }

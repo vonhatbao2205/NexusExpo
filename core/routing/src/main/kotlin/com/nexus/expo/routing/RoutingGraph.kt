@@ -5,8 +5,8 @@ import com.nexus.expo.model.routing.RoutePoint
 import com.nexus.expo.model.venue.NavGraphData
 import com.nexus.expo.model.venue.NavNode
 import com.nexus.expo.model.venue.NavNodeKind
-import java.util.PriorityQueue
 import java.util.TreeMap
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.floor
 import kotlin.math.hypot
 
@@ -18,10 +18,11 @@ internal class RoutingGraph(data: NavGraphData) {
     private val indices = HashMap<Int, Int>()
     private val floors = HashMap<Int, TreeMap<Int, GridRow>>()
     private val edges = Array(nodes.size) { mutableListOf<Link>() }
+    // At most one idle heap per graph. Concurrent searches borrow independent heaps.
+    private val idleQueue = AtomicReference<NodeQueue?>()
     private var heuristicScale = 1.0
 
     private data class Link(val to: Int, val cost: Double, val stepFree: Boolean)
-    private data class Entry(val node: Int, val distance: Double, val estimate: Double)
 
     init {
         nodes.forEachIndexed { index, node ->
@@ -109,24 +110,81 @@ internal class RoutingGraph(data: NavGraphData) {
         val parents = IntArray(nodes.size) { -1 }
         val tree = SearchTree(distances, parents)
         val start = indices[from] ?: return tree
-        val queue = PriorityQueue(compareBy(Entry::estimate, Entry::node))
+        val queue = idleQueue.getAndSet(null) ?: NodeQueue(nodes.size)
         distances[start] = 0.0
-        queue.add(Entry(start, 0.0, 0.0))
-        while (queue.isNotEmpty()) {
-            val entry = queue.remove()
-            if (entry.distance > distances[entry.node]) continue
-            if (entry.node == targetIndex) break
-            for (edge in edges[entry.node]) {
+        queue.offer(start, 0.0)
+        while (queue.size > 0) {
+            val node = queue.removeFirst()
+            if (node == targetIndex) break
+            val links = edges[node]
+            for (index in links.indices) {
+                val edge = links[index]
                 if (stepFree && !edge.stepFree) continue
-                val distance = entry.distance + edge.cost
+                val distance = distances[node] + edge.cost
                 if (distance < distances[edge.to]) {
                     distances[edge.to] = distance
-                    parents[edge.to] = entry.node
+                    parents[edge.to] = node
                     val heuristic = targetIndex?.let { horizontal(nodes[edge.to], nodes[it]) * heuristicScale } ?: 0.0
-                    queue.add(Entry(edge.to, distance, distance + heuristic))
+                    queue.offer(edge.to, distance + heuristic)
                 }
             }
         }
+        queue.clear()
+        idleQueue.compareAndSet(null, queue)
         return tree
+    }
+}
+
+// Indexed min-heap. A shorter path decreases the existing key in place. Break ties by
+// the original graph index, matching the order of the old (estimate, index) comparator.
+private class NodeQueue(capacity: Int) {
+    private val nodes = IntArray(capacity)
+    private val positions = IntArray(capacity) { -1 }
+    private val estimates = DoubleArray(capacity)
+    var size = 0
+        private set
+
+    private fun before(a: Int, b: Int): Boolean =
+        estimates[a] < estimates[b] || (estimates[a] == estimates[b] && a < b)
+
+    private fun place(position: Int, node: Int) {
+        nodes[position] = node
+        positions[node] = position
+    }
+
+    fun offer(node: Int, estimate: Double) {
+        var pos = positions[node]
+        if (pos < 0) pos = size++
+        estimates[node] = estimate
+        while (pos > 0) {
+            val parent = (pos - 1) / 2
+            if (!before(node, nodes[parent])) break
+            place(pos, nodes[parent])
+            pos = parent
+        }
+        place(pos, node)
+    }
+
+    fun clear() {
+        // A* may finish with unvisited nodes still queued.
+        for (index in 0 until size) positions[nodes[index]] = -1
+        size = 0
+    }
+
+    fun removeFirst(): Int {
+        val first = nodes[0]
+        positions[first] = -1
+        val last = nodes[--size]
+        if (size == 0) return first
+        var pos = 0
+        while (2 * pos + 1 < size) {
+            var child = 2 * pos + 1
+            if (child + 1 < size && before(nodes[child + 1], nodes[child])) child++
+            if (!before(nodes[child], last)) break
+            place(pos, nodes[child])
+            pos = child
+        }
+        place(pos, last)
+        return first
     }
 }

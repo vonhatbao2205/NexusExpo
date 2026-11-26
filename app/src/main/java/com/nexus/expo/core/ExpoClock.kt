@@ -1,6 +1,7 @@
 package com.nexus.expo.core
 
 import com.nexus.expo.model.venue.ExpoDay
+import kotlinx.coroutines.Job
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -34,42 +35,52 @@ data class ExpoTime(val day: Int, val minute: Int, val simulated: Boolean) {
 @Singleton
 class ExpoClock @Inject constructor() {
     private val zone = ZoneId.of("Asia/Ho_Chi_Minh")
-    private var days: List<ExpoDay> = emptyList()
+    @Volatile private var days: List<ExpoDay> = emptyList()
     private val _time = MutableStateFlow(ExpoTime(day = 1, minute = 10 * 60 + 40, simulated = true))
     val time: StateFlow<ExpoTime> = _time.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private var ticking = false
+    private var ticker: Job? = null
 
+    @Synchronized
     fun attach(expoDays: List<ExpoDay>) {
-        if (days.isNotEmpty()) return
+        if (days.isNotEmpty() || expoDays.isEmpty()) return
         days = expoDays
-        realTime()?.let { _time.value = it }
-        if (!ticking) {
-            ticking = true
-            scope.launch {
-                while (true) {
-                    delay(30_000)
-                    val live = _time.value
-                    if (!live.simulated) realTime()?.let { _time.value = it }
-                }
-            }
-        }
+        resumeLive()
     }
 
     /** Wall-clock expo time, or null when today is not an expo day. */
-    private fun realTime(): ExpoTime? {
-        val now = ZonedDateTime.now(zone)
+    private fun realTime(now: ZonedDateTime = ZonedDateTime.now(zone)): ExpoTime? {
         val day = days.firstOrNull { LocalDate.parse(it.dateIso) == now.toLocalDate() } ?: return null
         return ExpoTime(day.index, now.hour * 60 + now.minute, simulated = false)
     }
 
     val isEventLive: Boolean get() = realTime() != null
 
+    @Synchronized
     fun setSimulated(day: Int, minute: Int) {
+        ticker?.cancel()
+        ticker = null
         _time.value = ExpoTime(day.coerceIn(1, days.size.coerceAtLeast(1)), minute.coerceIn(0, 24 * 60 - 1), simulated = true)
     }
 
+    @Synchronized
     fun resumeLive() {
-        realTime()?.let { _time.value = it }
+        _time.value = realTime() ?: return
+        if (ticker?.isActive == true) return
+        ticker = scope.launch {
+            while (true) {
+                val now = ZonedDateTime.now(zone)
+                delay((60_000L - now.second * 1000L - now.nano / 1_000_000))
+                synchronized(this@ExpoClock) {
+                    if (_time.value.simulated || ticker !== coroutineContext[Job]) return@launch
+                    val live = realTime()
+                    if (live == null) {
+                        _time.value = _time.value.copy(simulated = true)
+                        return@launch
+                    }
+                    _time.value = live
+                }
+            }
+        }
     }
 }
