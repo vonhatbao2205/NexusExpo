@@ -1,28 +1,49 @@
 package com.nexus.expo.feature.main
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.window.core.layout.WindowSizeClass
+import com.nexus.expo.designsystem.theme.Elevation
+import com.nexus.expo.designsystem.theme.FloatingTabBarHeight
+import com.nexus.expo.designsystem.theme.LocalBottomChromeInset
+import com.nexus.expo.designsystem.theme.LocalHazeState
+import com.nexus.expo.designsystem.theme.nexusGlass
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Person
@@ -43,25 +64,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nexus.expo.R
-import com.nexus.expo.designsystem.component.Hairline
+import com.nexus.expo.designsystem.theme.NexusMotion
 import com.nexus.expo.designsystem.theme.NexusShapes
 import com.nexus.expo.designsystem.theme.NexusTheme
+import com.nexus.expo.designsystem.theme.nexusClickable
 import com.nexus.expo.feature.agenda.AgendaScreen
 import com.nexus.expo.feature.exhibitors.ExhibitorsScreen
 import com.nexus.expo.feature.map.MapScreen
 import com.nexus.expo.feature.profile.ProfileScreen
 
-private data class Tab(val label: Int, val icon: ImageVector)
+private data class Tab(val label: Int, val icon: ImageVector, val iconSelected: ImageVector)
 
 private val tabs = listOf(
-    Tab(R.string.nav_explore, Icons.Rounded.Explore),
-    Tab(R.string.nav_agenda, Icons.Rounded.CalendarMonth),
-    Tab(R.string.nav_exhibitors, Icons.Rounded.Storefront),
-    Tab(R.string.nav_you, Icons.Rounded.Person),
+    Tab(R.string.nav_explore, Icons.Outlined.Explore, Icons.Rounded.Explore),
+    Tab(R.string.nav_agenda, Icons.Outlined.CalendarMonth, Icons.Rounded.CalendarMonth),
+    Tab(R.string.nav_exhibitors, Icons.Outlined.Storefront, Icons.Rounded.Storefront),
+    Tab(R.string.nav_you, Icons.Outlined.Person, Icons.Rounded.Person),
 )
 
 /** Bottom-navigation shell. The map keeps its state while other tabs are shown. */
@@ -87,12 +110,21 @@ fun MainShell(
     val revision by vm.revision.collectAsStateWithLifecycle()
     var handled by rememberSaveable { androidx.compose.runtime.mutableLongStateOf(revision) }
     LaunchedEffect(revision) { if (revision != handled) { tab = 0; handled = revision } }
-    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
+    // Material 3 Adaptive: a navigation rail from the medium width class up (tablets, foldables, landscape phones),
+    // otherwise the floating glass tab bar.
+    val useRail = currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val haze = rememberHazeState()
+    val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val chromeInset = if (useRail) 0.dp else FloatingTabBarHeight + navInset + 20.dp
     val content: @Composable (Modifier) -> Unit = { mod ->
-        Box(mod) {
+        Box(mod.hazeSource(haze)) {
             // The map stays composed (keeps camera + sheet) and is simply covered by other tabs.
-            MapScreen(onOpenImmersive = onOpenImmersive, onOpenSession = onOpenSession, insideShell = true)
-            AnimatedContent(targetState = tab, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "tab") { t ->
+            MapScreen(onOpenImmersive = onOpenImmersive, onOpenSession = onOpenSession, insideShell = true, visible = tab == 0)
+            AnimatedContent(
+                targetState = tab,
+                transitionSpec = { NexusMotion.fadeThroughIn togetherWith NexusMotion.fadeThroughOut },
+                label = "tab",
+            ) { t ->
                 when (t) {
                     1 -> AgendaScreen(onOpenSession = onOpenSession)
                     2 -> ExhibitorsScreen(onShowOnMap = vm::showOnMap)
@@ -103,15 +135,20 @@ fun MainShell(
             }
         }
     }
-    if (landscape) {
-        Row(Modifier.fillMaxSize().background(NexusTheme.colors.background)) {
-            NavRail(tab) { tab = it }
-            content(Modifier.weight(1f))
-        }
-    } else {
-        Column(Modifier.fillMaxSize().background(NexusTheme.colors.background)) {
-            content(Modifier.weight(1f))
-            BottomBar(tab) { tab = it }
+    CompositionLocalProvider(LocalHazeState provides haze, LocalBottomChromeInset provides chromeInset) {
+        if (useRail) {
+            Row(Modifier.fillMaxSize().background(NexusTheme.colors.background)) {
+                NavRail(tab) { tab = it }
+                content(Modifier.weight(1f))
+            }
+        } else {
+            Box(Modifier.fillMaxSize().background(NexusTheme.colors.background)) {
+                content(Modifier.fillMaxSize())
+                FloatingTabBar(
+                    tab, { tab = it },
+                    Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 10.dp),
+                )
+            }
         }
     }
 }
@@ -120,57 +157,74 @@ fun MainShell(
 @Composable
 private fun NavRail(selected: Int, onSelect: (Int) -> Unit) {
     val c = NexusTheme.colors
-    Column(
-        Modifier.fillMaxHeight().width(84.dp).background(c.surfaceRaised)
-            .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars.only(
-                androidx.compose.foundation.layout.WindowInsetsSides.Vertical + androidx.compose.foundation.layout.WindowInsetsSides.Start))
-            .padding(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Row(Modifier.fillMaxHeight()) {
+        Column(
+            Modifier.fillMaxHeight().width(84.dp).background(c.surface)
+                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))
+                .padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            tabs.forEachIndexed { i, t -> TabItem(t, i == selected, showIndicator = true) { onSelect(i) } }
+        }
+        Box(Modifier.fillMaxHeight().width(1.dp).background(c.line))
+    }
+}
+
+/**
+ * Floating glass tab bar (Haze 2.1 Glass over whatever scrolls behind it). One indicator pill slides between tabs on
+ * a spring, icons switch from outlined to filled, and the active label gains weight.
+ */
+@Composable
+private fun FloatingTabBar(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val c = NexusTheme.colors
+    BoxWithConstraints(
+        modifier
+            .widthIn(max = 520.dp)
+            .fillMaxWidth()
+            .height(FloatingTabBarHeight)
+            .nexusGlass(LocalHazeState.current, NexusShapes.pill, Elevation.High)
+            .padding(horizontal = 6.dp),
     ) {
-        tabs.forEachIndexed { i, t ->
-            val on = i == selected
-            Column(
-                Modifier.clip(NexusShapes.card).semantics { this.selected = on }.clickable(role = Role.Tab) { onSelect(i) }.padding(6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(Modifier.clip(NexusShapes.pill).background(if (on) c.ink else c.surfaceRaised).padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    Icon(t.icon, null, tint = if (on) c.background else c.inkSoft, modifier = Modifier.size(20.dp))
-                }
-                Spacer(Modifier.height(3.dp))
-                Text(stringResource(t.label), style = NexusTheme.type.caption, color = if (on) c.ink else c.inkSoft)
+        val slot = maxWidth / tabs.size
+        val indicatorW = slot - 8.dp
+        val x by animateDpAsState(slot * selected + 4.dp, NexusMotion.layoutSpring(), label = "navIndicator")
+        Box(
+            Modifier.offset(x = x).align(Alignment.CenterStart).size(indicatorW, FloatingTabBarHeight - 14.dp)
+                .clip(NexusShapes.pill).background(c.signal.copy(alpha = if (c.isDark) 0.22f else 0.12f)),
+        )
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            tabs.forEachIndexed { i, t ->
+                TabItem(t, i == selected, showIndicator = false, compact = true, modifier = Modifier.weight(1f)) { onSelect(i) }
             }
         }
     }
 }
 
 @Composable
-private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
+private fun TabItem(tab: Tab, on: Boolean, showIndicator: Boolean, modifier: Modifier = Modifier, compact: Boolean = false, onClick: () -> Unit) {
     val c = NexusTheme.colors
-    Column(Modifier.fillMaxWidth().background(c.surfaceRaised).navigationBarsPadding()) {
-        Hairline()
-        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically) {
-            tabs.forEachIndexed { i, t ->
-                val on = i == selected
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .clip(NexusShapes.card)
-                        .semantics { this.selected = on }
-                        .clickable(role = Role.Tab) { onSelect(i) }
-                        .padding(vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(
-                        Modifier.clip(NexusShapes.pill).background(if (on) c.ink else c.surfaceRaised).padding(horizontal = 16.dp, vertical = 4.dp),
-                    ) {
-                        Icon(t.icon, null, tint = if (on) c.background else c.inkSoft, modifier = Modifier.size(20.dp))
-                    }
-                    Spacer(Modifier.height(3.dp))
-                    Text(stringResource(t.label), style = NexusTheme.type.caption, color = if (on) c.ink else c.inkSoft)
-                }
+    val fg by animateColorAsState(if (on) c.signal else c.inkSoft, tween(NexusMotion.MEDIUM), label = "tabFg")
+    val label by animateColorAsState(if (on) c.ink else c.inkSoft, tween(NexusMotion.MEDIUM), label = "tabLabel")
+    val pill by animateColorAsState(if (on && showIndicator) c.signalSoft else c.surface.copy(alpha = 0f), tween(NexusMotion.MEDIUM), label = "tabPill")
+    Column(
+        modifier
+            .semantics { this.selected = on }
+            .clip(NexusShapes.cardSmall)
+            .nexusClickable(role = Role.Tab, pressedScale = 0.9f, haptic = !on, onClick = onClick)
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(if (compact) 44.dp else 60.dp, if (compact) 26.dp else 32.dp).clip(NexusShapes.pill).background(pill), contentAlignment = Alignment.Center) {
+            AnimatedContent(on, transitionSpec = { NexusMotion.fadeThroughIn togetherWith NexusMotion.fadeThroughOut }, label = "tabIcon") { sel ->
+                Icon(if (sel) tab.iconSelected else tab.icon, null, tint = fg, modifier = Modifier.size(22.dp))
             }
         }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            stringResource(tab.label),
+            style = if (on) NexusTheme.type.caption.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) else NexusTheme.type.caption,
+            color = label, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
     }
 }

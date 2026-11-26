@@ -196,7 +196,6 @@
     <string name="forgot_password">Quên mật khẩu?</string>
     <string name="continue_as_guest">Dùng chế độ khách</string>
     <string name="guest_note">Ở chế độ khách, dữ liệu được lưu trên thiết bị này. Các lượt đăng ký và đặt phòng đều là mô phỏng.</string>
-    <string name="password_rule">Dùng ít nhất 8 ký tự. Kết hợp chữ, số và ký hiệu để mật khẩu mạnh hơn.</string>
     <string name="terms_note">Khi tạo tài khoản, bạn đồng ý với điều khoản tham quan và thông báo về quyền riêng tư của NEXUS EXPO.</string>
     <string name="cd_toggle_password">Hiện hoặc ẩn mật khẩu</string>
     <string name="verify_title">Kiểm tra hộp thư</string>
@@ -212,7 +211,7 @@
     <string name="err_invalid_credentials">Email hoặc mật khẩu chưa đúng.</string>
     <string name="err_not_confirmed">Vui lòng xác nhận email trước.</string>
     <string name="err_email_taken">Email này đã được dùng để tạo tài khoản.</string>
-    <string name="err_weak_password">Mật khẩu quá yếu.</string>
+    <string name="err_weak_password">Mật khẩu cần từ 8 ký tự, gồm chữ thường, chữ hoa, chữ số và ký hiệu.</string>
     <string name="err_invalid_email">Vui lòng nhập địa chỉ email hợp lệ.</string>
     <string name="err_rate_limited">Bạn đã thử quá nhiều lần. Vui lòng đợi một lát.</string>
     <string name="err_signup_unavailable">Hiện chưa thể đăng ký bằng địa chỉ này. Hãy dùng tài khoản demo hoặc tiếp tục với tư cách khách.</string>
@@ -294,4 +293,52 @@
     <string name="immersive_hint">Kéo để xoay · chụm để thu phóng · kéo hai ngón để di chuyển</string>
     <string name="cd_explode_levels">Tách hai tầng</string>
     <string name="cd_night_mode">Ánh sáng ban đêm</string>
+    <!-- agenda v2 -->
+    <string name="agenda_all">Tất cả phiên</string>
+    <string name="agenda_mine_count">Lịch của tôi · %1$d</string>
+    <string name="agenda_sessions_count">%1$d phiên</string>
+    <string name="agenda_today">Hôm nay</string>
+    <string name="agenda_now">Đang diễn ra</string>
+    <string name="agenda_jump_now">Về hiện tại</string>
+    <string name="agenda_in_min">sau %1$d phút</string>
+    <string name="agenda_min_left">còn %1$d phút</string>
+    <string name="agenda_duration">%1$d phút</string>
+    <string name="agenda_filter_title">Lọc phiên</string>
+    <string name="agenda_format">Hình thức</string>
+    <string name="agenda_track">Chủ đề</string>
+    <string name="agenda_show_results">Xem %1$d phiên</string>
+    <string name="agenda_mine_empty_title">Chưa lưu phiên nào trong ngày này</string>
+    <string name="agenda_mine_empty_body">Chạm biểu tượng dấu trang trên một phiên để thêm vào lịch của bạn.</string>
+    <string name="agenda_browse_all">Xem tất cả phiên</string>
+    <string name="cd_agenda_search">Tìm phiên</string>
+    <string name="cd_agenda_filter">Lọc phiên</string>
+    <string name="lang_en">Tiếng Anh</string>
+    <string name="lang_vi">Tiếng Việt</string>
+    <string name="seats_capacity">%1$d chỗ</string>
+    <string name="exhibitors_all">Tất cả</string>
+    <string name="agenda_next_in">Phiên kế tiếp sau %1$d phút</string>
+    <!-- startup -->
+    <string name="startup_error_title">Không thể mở dữ liệu khách tham quan</string>
+    <string name="startup_error_body">Hãy thử lại để tải dữ liệu chuyến tham quan đã lưu trên thiết bị này.</string>
+    <string name="startup_retry">Thử lại</string>
+    <!-- password policy -->
+    <string name="pw_rule_length">Từ 8 ký tự</string>
+    <string name="pw_rule_lower">Chữ thường</string>
+    <string name="pw_rule_upper">Chữ hoa</string>
+    <string name="pw_rule_digit">Chữ số</string>
+    <string name="pw_rule_symbol">Ký hiệu</string>
+    <!-- map v2 -->
+    <string name="legend_services">Dịch vụ</string>
+    <string name="legend_route_dir">Đi theo thứ tự lịch trình, mũi tên chỉ hướng đi</string>
+    <string name="legend_selected_pin">Khối nổi đủ màu, viền xanh và ghim kèm tên địa điểm</string>
+    <string name="legend_night">Sau 18:30 bản đồ chuyển sang chế độ đêm và lộ trình phát sáng</string>
+    <string name="svc_food">Ăn uống</string>
+    <string name="svc_restroom">Nhà vệ sinh</string>
+    <string name="svc_first_aid">Sơ cứu</string>
+    <string name="svc_info">Thông tin &amp; đăng ký</string>
+    <string name="svc_lounge">Phòng chờ</string>
+    <string name="svc_charging">Sạc pin</string>
+    <string name="svc_entrance">Cổng vào</string>
+    <string name="svc_vertical">Thang máy &amp; thang cuốn</string>
+    <string name="svc_cloakroom">Gửi đồ</string>
 </resources>

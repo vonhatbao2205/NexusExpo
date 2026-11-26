@@ -5,9 +5,30 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.material.icons.rounded.Accessible
+import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.nexus.expo.designsystem.component.GroupedList
+import com.nexus.expo.designsystem.component.ListRow
+import com.nexus.expo.designsystem.theme.Elevation
+import com.nexus.expo.designsystem.theme.NexusMotion
+import com.nexus.expo.designsystem.theme.NexusShapes
+import com.nexus.expo.designsystem.theme.auroraBackground
+import com.nexus.expo.designsystem.theme.hologram
+import com.nexus.expo.designsystem.theme.nexusShadow
+import com.nexus.expo.ui.sharedContainer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,7 +97,10 @@ import com.nexus.expo.feature.auth.NexusTextField
 import com.nexus.expo.model.user.AuthState
 import com.nexus.expo.model.user.ThemeMode
 
-/** Full-screen entry badge with a QR code; screen brightness is maxed while it is shown. */
+/**
+ * Full-screen entry pass. The card rises in on open, a soft light sweep crosses it once, and the screen brightness is
+ * maxed while it is shown so gate scanners read the QR code reliably.
+ */
 @Composable
 fun BadgeScreen(onBack: () -> Unit, vm: ProfileViewModel = hiltViewModel()) {
     val st by vm.state.collectAsStateWithLifecycle()
@@ -87,45 +111,106 @@ fun BadgeScreen(onBack: () -> Unit, vm: ProfileViewModel = hiltViewModel()) {
         w?.attributes = w?.attributes?.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL }
         onDispose { w?.attributes = w?.attributes?.apply { screenBrightness = old ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE } }
     }
+    val c = NexusTheme.colors
+    com.nexus.expo.ui.StatusBarOverDarkContent(true)
     val ui = st
     val profile = (ui?.auth as? AuthState.SignedIn)?.profile
-    val name = profile?.displayName ?: stringResource(R.string.guest_name)
+    val name = profile?.displayName?.ifBlank { null } ?: stringResource(R.string.guest_name)
     val payload = "NEXUS26|${profile?.id ?: "GUEST"}|${profile?.badgeTier ?: "visitor"}"
     val matrix = remember(payload) {
         QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M, EncodeHintType.MARGIN to 1))
     }
-    Box(Modifier.fillMaxSize().background(Color(0xFF070A12)).systemBarsPadding()) {
+    val holo = com.nexus.expo.ui.rememberHoloPhase()
+    val appear = remember { Animatable(0f) }
+    val sweep = remember { Animatable(-0.4f) }
+    val viaShared = com.nexus.expo.ui.LocalSharedTransitionScope.current != null
+    LaunchedEffect(Unit) {
+        if (viaShared) appear.snapTo(1f)
+        else appear.animateTo(1f, tween(NexusMotion.LONG + 120, easing = NexusMotion.EmphasizedDecelerate))
+        sweep.animateTo(1.4f, tween(1100, easing = NexusMotion.Emphasized))
+    }
+    Box(
+        Modifier.fillMaxSize()
+            .auroraBackground(Color(0xFF06080F), c.auroraStart.copy(alpha = 0.55f), c.auroraEnd.copy(alpha = 0.32f), c.accent.copy(alpha = 0.35f), c.auroraStart)
+            .systemBarsPadding(),
+    ) {
         Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth()) { IconCircle(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onClick = onBack, background = Color.White.copy(alpha = 0.12f), tint = Color.White) }
-            Spacer(Modifier.height(18.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconCircle(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onClick = onBack,
+                    background = Color.White.copy(alpha = 0.12f), tint = Color.White, size = 40.dp)
+                Spacer(Modifier.weight(1f))
+                Text(stringResource(R.string.badge_title), style = NexusTheme.type.titleSmall, color = Color.White)
+                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.size(40.dp))
+            }
+            Spacer(Modifier.weight(0.6f))
             Column(
-                Modifier.widthIn(max = 380.dp).fillMaxWidth().clip(RoundedCornerShape(32.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF1A2140), Color(0xFF3B4BFF), Color(0xFFC08A3E))))
+                Modifier
+                    .graphicsLayer {
+                        alpha = appear.value
+                        translationY = (1f - appear.value) * 80.dp.toPx()
+                        rotationX = (1f - appear.value) * 18f
+                        cameraDistance = 16f * density
+                    }
+                    .widthIn(max = 380.dp).fillMaxWidth()
+                    .sharedContainer("pass", RoundedCornerShape(30.dp))
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFF151B3A), c.auroraStart, c.auroraMid, c.auroraEnd)))
+                    .hologram(holo, strength = 0.9f, overContent = false)
+                    .drawWithContent {
+                        drawContent()
+                        // one-off light sweep
+                        val x = size.width * sweep.value
+                        drawRect(Brush.linearGradient(
+                            listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent),
+                            start = Offset(x - size.width * 0.25f, 0f), end = Offset(x + size.width * 0.25f, size.height),
+                        ))
+                    }
+                    .drawBehind {
+                        val center = Offset(size.width * 0.9f, size.height * 0.05f)
+                        for (i in 1..6) drawCircle(Color.White.copy(alpha = 0.07f), radius = size.width * 0.14f * i, center = center, style = Stroke(1.dp.toPx()))
+                        // ticket notches + perforation between the header and the QR
+                        val y = 118.dp.toPx()
+                        drawCircle(Color(0xFF06080F), 12.dp.toPx(), Offset(0f, y))
+                        drawCircle(Color(0xFF06080F), 12.dp.toPx(), Offset(size.width, y))
+                        drawLine(Color.White.copy(alpha = 0.35f), Offset(20.dp.toPx(), y), Offset(size.width - 20.dp.toPx(), y), 1.5.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())))
+                    }
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Canvas(Modifier.size(64.dp)) {
-                    drawCircle(Color.White, size.minDimension * 0.32f, style = Stroke(5f))
-                    drawOval(Color(0xFFB7C0FF), Offset(size.width * 0.04f, size.height * 0.36f), Size(size.width * 0.92f, size.height * 0.28f), style = Stroke(3f))
-                    drawCircle(Color.White, size.minDimension * 0.08f)
+                Row(Modifier.fillMaxWidth().height(70.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Canvas(Modifier.size(44.dp)) {
+                        drawCircle(Color.White, size.minDimension * 0.32f, style = Stroke(4f))
+                        drawOval(Color(0xFFB7C0FF), Offset(size.width * 0.04f, size.height * 0.36f), Size(size.width * 0.92f, size.height * 0.28f), style = Stroke(2.5f))
+                        drawCircle(Color.White, size.minDimension * 0.08f)
+                    }
+                    Spacer(Modifier.size(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("NEXUS EXPO 2026", style = NexusTheme.type.overline, color = Color.White.copy(alpha = 0.85f))
+                        Text(stringResource(R.string.badge_days), style = NexusTheme.type.label, color = Color.White)
+                    }
+                    Text(
+                        (profile?.badgeTier ?: "visitor").uppercase(), style = NexusTheme.type.overline, color = Color(0xFF0D1220),
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 10.dp, vertical = 5.dp),
+                    )
                 }
-                Text("NEXUS EXPO 2026", style = NexusTheme.type.overline, color = Color.White.copy(alpha = 0.85f))
-                Spacer(Modifier.height(18.dp))
-                Box(Modifier.fillMaxWidth(0.82f).aspectRatio(1f).clip(RoundedCornerShape(22.dp)).background(Color.White).padding(14.dp)) {
+                Spacer(Modifier.height(40.dp))
+                Box(Modifier.fillMaxWidth(0.8f).aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.White).padding(16.dp)) {
                     Canvas(Modifier.fillMaxSize()) {
                         val n = matrix.width
                         val cell = size.minDimension / n
                         for (y in 0 until n) for (x in 0 until n) if (matrix.get(x, y)) {
-                            drawRect(Color(0xFF0B0E16), Offset(x * cell, y * cell), Size(cell + 0.5f, cell + 0.5f))
+                            drawRoundRect(Color(0xFF0B0E16), Offset(x * cell, y * cell), Size(cell + 0.5f, cell + 0.5f), CornerRadius(cell * 0.18f))
                         }
                     }
                 }
-                Spacer(Modifier.height(18.dp))
-                Text(name, style = NexusTheme.type.headline, color = Color.White)
-                Text((profile?.badgeTier ?: "visitor").uppercase() + " · " + stringResource(R.string.badge_days), style = NexusTheme.type.label, color = Color.White.copy(alpha = 0.85f))
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.badge_hint), style = NexusTheme.type.caption, color = Color.White.copy(alpha = 0.7f))
+                Spacer(Modifier.height(20.dp))
+                Text(name, style = NexusTheme.type.headline, color = Color.White, maxLines = 1)
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.badge_hint), style = NexusTheme.type.caption, color = Color.White.copy(alpha = 0.75f))
             }
+            Spacer(Modifier.weight(1f))
         }
     }
 }
@@ -140,86 +225,115 @@ fun SettingsScreen(onBack: () -> Unit, vm: ProfileViewModel = hiltViewModel()) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val ui = st ?: return Box(Modifier.fillMaxSize().background(c.background))
     val s = ui.settings
-    Column(Modifier.fillMaxSize().background(c.background).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.statusBars).padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconCircle(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onClick = onBack)
-            Spacer(Modifier.size(12.dp))
-            Text(stringResource(R.string.settings), style = NexusTheme.type.headline, color = c.ink)
-        }
+    Column(Modifier.fillMaxSize().background(c.background).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 20.dp, vertical = 12.dp)) {
+        BackHeader(stringResource(R.string.settings), onBack)
         Spacer(Modifier.height(22.dp))
         SectionHeader(stringResource(R.string.appearance))
-        Spacer(Modifier.height(8.dp))
-        SegmentedTabs(
-            listOf(stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)),
-            s.themeMode.ordinal, { i -> vm.updateSettings { it.copy(themeMode = ThemeMode.entries[i]) } }, Modifier.fillMaxWidth(),
-        )
-        SettingSwitch(stringResource(R.string.reduce_motion), stringResource(R.string.reduce_motion_d), s.reduceMotion) { v -> vm.updateSettings { it.copy(reduceMotion = v) } }
-        if (Build.VERSION.SDK_INT >= 33) {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
-                context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS).setData(android.net.Uri.parse("package:${context.packageName}")))
-            }.padding(vertical = 14.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.language), style = NexusTheme.type.bodyStrong, color = c.ink)
-                    Text(stringResource(R.string.language_d), style = NexusTheme.type.caption, color = c.inkSoft)
-                }
+        Spacer(Modifier.height(10.dp))
+        GroupedList {
+            Column(Modifier.padding(16.dp)) {
+                SegmentedTabs(
+                    listOf(stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)),
+                    s.themeMode.ordinal, { i -> vm.updateSettings { it.copy(themeMode = ThemeMode.entries[i]) } }, Modifier.fillMaxWidth(),
+                )
+            }
+            Divider(inset = 16.dp)
+            SettingSwitch(Icons.Rounded.Animation, c.accent, stringResource(R.string.reduce_motion), stringResource(R.string.reduce_motion_d), s.reduceMotion) { v -> vm.updateSettings { it.copy(reduceMotion = v) } }
+            if (Build.VERSION.SDK_INT >= 33) {
+                Divider()
+                ListRow(
+                    stringResource(R.string.language), icon = Icons.Rounded.Translate, iconTint = c.signal, iconBackground = c.signalSoft,
+                    subtitle = stringResource(R.string.language_d),
+                    onClick = { context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS).setData(android.net.Uri.parse("package:${context.packageName}"))) },
+                )
             }
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(24.dp))
         SectionHeader(stringResource(R.string.notifications))
-        SettingSwitch(stringResource(R.string.session_reminders), stringResource(R.string.session_reminders_d), s.remindersEnabled) { v -> vm.updateSettings { it.copy(remindersEnabled = v) } }
-        if (s.remindersEnabled) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(5, 10, 15, 30).forEach { m -> FilterChip(stringResource(R.string.minutes_before, m), s.reminderLeadMin == m, { vm.updateSettings { it.copy(reminderLeadMin = m) } }) }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-        SectionHeader(stringResource(R.string.navigation_settings))
-        SettingSwitch(stringResource(R.string.step_free), stringResource(R.string.step_free_d), s.stepFreeRoutes) { v -> vm.updateSettings { it.copy(stepFreeRoutes = v) } }
-        Spacer(Modifier.height(16.dp))
-        SectionHeader(stringResource(R.string.about))
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.about_body), style = NexusTheme.type.caption, color = c.inkSoft)
         Spacer(Modifier.height(10.dp))
-        ui.venue.zones.forEach { z ->
-            z.inspiredBy.forEach { insp ->
-                Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(hexColor(z.color)))
-                    Spacer(Modifier.size(8.dp))
-                    Text("${z.shortName}: ${insp.event} (${insp.city})", style = NexusTheme.type.caption, color = c.inkSoft)
+        GroupedList {
+            SettingSwitch(Icons.Rounded.NotificationsActive, c.warning, stringResource(R.string.session_reminders), stringResource(R.string.session_reminders_d), s.remindersEnabled) { v -> vm.updateSettings { it.copy(remindersEnabled = v) } }
+            AnimatedVisibility(s.remindersEnabled) {
+                FlowRow(Modifier.padding(start = 66.dp, end = 16.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(5, 10, 15, 30).forEach { m -> FilterChip(stringResource(R.string.minutes_before, m), s.reminderLeadMin == m, { vm.updateSettings { it.copy(reminderLeadMin = m) } }) }
                 }
             }
         }
+        Spacer(Modifier.height(24.dp))
+        SectionHeader(stringResource(R.string.navigation_settings))
         Spacer(Modifier.height(10.dp))
-        Text("NEXUS Expo ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", style = NexusTheme.type.caption, color = c.inkFaint)
+        GroupedList {
+            SettingSwitch(Icons.Rounded.Accessible, c.success, stringResource(R.string.step_free), stringResource(R.string.step_free_d), s.stepFreeRoutes) { v -> vm.updateSettings { it.copy(stepFreeRoutes = v) } }
+        }
+        Spacer(Modifier.height(24.dp))
+        SectionHeader(stringResource(R.string.about))
+        Spacer(Modifier.height(10.dp))
+        GroupedList {
+            Column(Modifier.padding(16.dp)) {
+                Text(stringResource(R.string.about_body), style = NexusTheme.type.caption, color = c.inkSoft)
+                Spacer(Modifier.height(12.dp))
+                ui.venue.zones.forEach { z ->
+                    z.inspiredBy.forEach { insp ->
+                        Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(hexColor(z.color)))
+                            Spacer(Modifier.size(10.dp))
+                            Text("${z.shortName}: ${insp.event} (${insp.city})", style = NexusTheme.type.caption, color = c.ink)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text("NEXUS Expo ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", style = NexusTheme.type.caption, color = c.inkFaint)
+            }
+        }
         if (ui.auth is AuthState.SignedIn) {
             Spacer(Modifier.height(24.dp))
             SectionHeader(stringResource(R.string.danger_zone))
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             NexusButton(stringResource(R.string.delete_account), { confirmDelete = true }, tone = ButtonTone.Danger, loading = busy, modifier = Modifier.fillMaxWidth())
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(28.dp))
     }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.delete_account_q)) },
-            text = { Text(stringResource(R.string.delete_account_body)) },
+            containerColor = c.surface,
+            shape = NexusShapes.card,
+            title = { Text(stringResource(R.string.delete_account_q), style = NexusTheme.type.title, color = c.ink) },
+            text = { Text(stringResource(R.string.delete_account_body), style = NexusTheme.type.body, color = c.inkSoft) },
             confirmButton = { TextButton({ confirmDelete = false; vm.deleteAccount() }) { Text(stringResource(R.string.delete), color = c.danger) } },
-            dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.cancel), color = c.ink) } },
         )
     }
 }
 
+/** Back button + large title used by secondary screens. */
 @Composable
-private fun SettingSwitch(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun BackHeader(title: String, onBack: () -> Unit) {
     val c = NexusTheme.colors
-    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = NexusTheme.type.bodyStrong, color = c.ink)
-            Text(body, style = NexusTheme.type.caption, color = c.inkSoft)
-        }
-        Switch(checked, onChange, colors = SwitchDefaults.colors(checkedTrackColor = c.ink, checkedThumbColor = c.background))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconCircle(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onClick = onBack, size = 40.dp,
+            background = c.surface, modifier = Modifier.nexusShadow(Elevation.Low, androidx.compose.foundation.shape.CircleShape))
+        Spacer(Modifier.size(14.dp))
+        Text(title, style = NexusTheme.type.headline, color = c.ink)
     }
+}
+
+@Composable
+private fun SettingSwitch(icon: ImageVector, tint: Color, title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val c = NexusTheme.colors
+    ListRow(
+        title, subtitle = body, icon = icon, iconTint = tint, iconBackground = tint.copy(alpha = 0.13f),
+        onClick = { onChange(!checked) },
+        trailing = {
+            Switch(
+                checked, onChange,
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = c.signal, checkedThumbColor = c.onSignal, checkedBorderColor = c.signal,
+                    uncheckedTrackColor = c.surfaceMuted, uncheckedThumbColor = c.inkFaint, uncheckedBorderColor = c.lineStrong,
+                ),
+            )
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -236,11 +350,7 @@ fun EditProfileScreen(onBack: () -> Unit, vm: ProfileViewModel = hiltViewModel()
     var interests by rememberSaveable { mutableStateOf(p?.interests.orEmpty()) }
     LaunchedEffect(Unit) { vm.eventFlow.collect { if (it == "saved") onBack() } }
     Column(Modifier.fillMaxSize().background(c.background).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.statusBars).imePadding().padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconCircle(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onClick = onBack)
-            Spacer(Modifier.size(12.dp))
-            Text(stringResource(R.string.edit_profile), style = NexusTheme.type.headline, color = c.ink)
-        }
+        BackHeader(stringResource(R.string.edit_profile), onBack)
         Spacer(Modifier.height(22.dp))
         NexusTextField(name, { name = it.take(80) }, stringResource(R.string.field_name))
         Spacer(Modifier.height(12.dp))
@@ -256,6 +366,6 @@ fun EditProfileScreen(onBack: () -> Unit, vm: ProfileViewModel = hiltViewModel()
             }
         }
         Spacer(Modifier.height(28.dp))
-        NexusButton(stringResource(R.string.save), { vm.saveProfile(name, company, title, interests) }, loading = busy, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth())
+        NexusButton(stringResource(R.string.save), { vm.saveProfile(name, company, title, interests) }, tone = ButtonTone.Signal, loading = busy, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth())
     }
 }

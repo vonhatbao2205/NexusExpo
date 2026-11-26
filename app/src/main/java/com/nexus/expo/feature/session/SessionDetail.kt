@@ -1,7 +1,40 @@
 package com.nexus.expo.feature.session
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.style.TextOverflow
+import com.nexus.expo.designsystem.component.Avatar
+import com.nexus.expo.designsystem.component.SuccessBurst
+import com.nexus.expo.designsystem.component.GroupScope
+import com.nexus.expo.designsystem.component.GroupedList
+import com.nexus.expo.designsystem.component.ListRow
+import com.nexus.expo.designsystem.component.ProgressLine
+import com.nexus.expo.designsystem.theme.Elevation
+import com.nexus.expo.designsystem.theme.NexusMotion
+import com.nexus.expo.designsystem.theme.NexusShapes
+import com.nexus.expo.designsystem.theme.nexusClickable
+import com.nexus.expo.designsystem.theme.nexusShadow
+import com.nexus.expo.ui.hhmm
+import com.nexus.expo.ui.aboveSharedElements
+import com.nexus.expo.ui.followHero
+import com.nexus.expo.ui.sharedContainer
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.nexus.expo.ui.rememberDayParts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,17 +51,12 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.BookmarkAdded
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -36,6 +64,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,12 +84,10 @@ import com.nexus.expo.designsystem.component.ButtonTone
 import com.nexus.expo.designsystem.component.IconCircle
 import com.nexus.expo.designsystem.component.NexusButton
 import com.nexus.expo.designsystem.component.SectionHeader
-import com.nexus.expo.designsystem.component.StatCell
 import com.nexus.expo.designsystem.component.StatusPill
 import com.nexus.expo.designsystem.component.StatusTone
 import com.nexus.expo.designsystem.theme.NexusTheme
 import com.nexus.expo.designsystem.theme.hexColor
-import com.nexus.expo.feature.map.sheet.fmtMin
 import com.nexus.expo.model.repository.PlanRepository
 import com.nexus.expo.model.repository.RegistrationRepository
 import com.nexus.expo.model.repository.VenueRepository
@@ -141,113 +168,224 @@ fun SessionDetailScreen(
     val zone = ui.venue.zoneById[s.zoneId]
     val zc = zone?.let { hexColor(it.color) } ?: c.signal
     val room = ui.venue.objectById[s.objectId]
+    val level = ui.venue.levels.firstOrNull { it.id == room?.levelId }
     val day = ui.venue.days.firstOrNull { it.index == s.day }
     val ended = s.day < ui.nowDay || (s.day == ui.nowDay && s.endMin <= ui.nowMinute)
     val live = s.day == ui.nowDay && ui.nowMinute in s.startMin until s.endMin
+    val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize().background(c.background)) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            Hero(s, zone?.name.orEmpty(), zc, live, scroll.value)
+            // key facts card overlapping the hero (Shazam "concert guide" / Apple Maps place card pattern)
             Column(
-                Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(zc, zc.copy(alpha = 0.82f))))
-                    .windowInsetsPadding(WindowInsets.statusBars).padding(20.dp),
+                Modifier.aboveSharedElements().followHero(90).padding(horizontal = 16.dp).offset(y = (-28).dp)
+                    .nexusShadow(Elevation.Medium, NexusShapes.card).clip(NexusShapes.card).background(c.surface),
             ) {
-                IconCircle(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onClick = onBack, background = Color.White.copy(alpha = 0.22f), tint = Color.White)
-                Spacer(Modifier.height(22.dp))
-                Text("${s.kind.name} · ${zone?.name.orEmpty()}".uppercase(), style = NexusTheme.type.overline, color = Color.White.copy(alpha = 0.8f))
-                Spacer(Modifier.height(6.dp))
-                Text(s.title, style = NexusTheme.type.headline, color = Color.White)
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    HeaderPill(s.level)
-                    HeaderPill(if (s.language == "VI") "Tiếng Việt" else "English")
-                    HeaderPill("${s.capacity} seats")
-                    if (live) StatusPill(stringResource(R.string.status_live), StatusTone.Live, solid = true)
+                val dayParts = day?.let { rememberDayParts(it) }
+                val whenSub = when {
+                    live -> stringResource(R.string.agenda_min_left, s.endMin - ui.nowMinute)
+                    ended -> stringResource(R.string.status_ended)
+                    s.day == ui.nowDay && s.startMin - ui.nowMinute <= 120 -> stringResource(R.string.agenda_in_min, s.startMin - ui.nowMinute)
+                    else -> stringResource(R.string.agenda_duration, s.durationMin)
                 }
+                ListRow(
+                    title = listOfNotNull(dayParts?.let { "${it.weekday} ${it.dayOfMonth} ${it.month}" }, "${hhmm(s.startMin)} – ${hhmm(s.endMin)}").joinToString(" · "),
+                    subtitle = whenSub, icon = Icons.Rounded.CalendarMonth, iconTint = c.signal, iconBackground = c.signalSoft, trailing = null,
+                )
+                GroupScope.Divider()
+                ListRow(
+                    title = listOfNotNull(room?.name, room?.code?.let { "($it)" }).joinToString(" "),
+                    subtitle = listOfNotNull(level?.name, zone?.name).joinToString(" · "),
+                    icon = Icons.Rounded.Place, iconTint = zc, iconBackground = zc.copy(alpha = 0.14f),
+                    onClick = { vm.showOnMap(); onShowOnMap() },
+                    trailing = { Icon(Icons.Rounded.Map, stringResource(R.string.show_on_map), tint = c.signal, modifier = Modifier.size(22.dp)) },
+                )
+                GroupScope.Divider(inset = 16.dp)
+                SeatsMeter(ui.taken, ui.capacity, zc)
             }
-            Column(Modifier.padding(20.dp)) {
-                Row(Modifier.fillMaxWidth()) {
-                    StatCell(stringResource(R.string.stat_when), "${day?.label.orEmpty()} · ${fmtMin(s.startMin)}–${fmtMin(s.endMin)}", Modifier.weight(1.4f))
-                    StatCell(stringResource(R.string.stat_where), "${room?.name.orEmpty()} · ${ui.venue.levels.firstOrNull { it.id == room?.levelId }?.shortName.orEmpty()}", Modifier.weight(1f))
-                }
-                Spacer(Modifier.height(16.dp))
-                val ratio = (ui.taken.toFloat() / ui.capacity).coerceIn(0f, 1f)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.seats_meter, ui.taken, ui.capacity), style = NexusTheme.type.label, color = c.ink, modifier = Modifier.weight(1f))
-                    Text(stringResource(R.string.status_seats_left, (ui.capacity - ui.taken).coerceAtLeast(0)), style = NexusTheme.type.label,
-                        color = if (ratio >= 1f) c.danger else if (ratio > 0.85f) c.warning else c.success)
-                }
-                Spacer(Modifier.height(6.dp))
-                LinearProgressIndicator(progress = { ratio }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
-                    color = if (ratio >= 1f) c.danger else if (ratio > 0.85f) c.warning else zc, trackColor = c.surfaceMuted, drawStopIndicator = {})
-                if (ui.clashes.isNotEmpty()) {
-                    Spacer(Modifier.height(14.dp))
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.danger.copy(alpha = 0.1f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Warning, null, tint = c.danger, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.clash_with, ui.clashes.first().title), style = NexusTheme.type.caption, color = c.danger)
+            Column(Modifier.followHero(170).padding(horizontal = 20.dp).offset(y = (-12).dp)) {
+                AnimatedVisibility(ui.clashes.isNotEmpty()) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(bottom = 16.dp).clip(NexusShapes.cardSmall).background(c.danger.copy(alpha = 0.1f)).padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.Warning, null, tint = c.danger, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text(stringResource(R.string.clash_with, ui.clashes.firstOrNull()?.title.orEmpty()), style = NexusTheme.type.label, color = c.danger)
                     }
                 }
-                Spacer(Modifier.height(18.dp))
+                SectionHeader(stringResource(R.string.about), large = true)
+                Spacer(Modifier.height(8.dp))
                 Text(s.description, style = NexusTheme.type.body, color = c.inkSoft)
-                if (s.speakerIds.isNotEmpty()) {
-                    Spacer(Modifier.height(20.dp))
-                    SectionHeader(stringResource(R.string.speakers))
-                    s.speakerIds.mapNotNull { ui.venue.speakerById[it] }.forEach { sp ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top) {
-                            Box(Modifier.size(44.dp).clip(CircleShape).background(hexColor(sp.avatarColor)), contentAlignment = Alignment.Center) {
-                                Text(sp.name.split(' ').mapNotNull { it.firstOrNull() }.take(2).joinToString(""), style = NexusTheme.type.titleSmall, color = Color.White)
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(sp.name, style = NexusTheme.type.bodyStrong, color = c.ink)
-                                Text("${sp.title} · ${sp.company}", style = NexusTheme.type.caption, color = c.inkSoft)
-                                Spacer(Modifier.height(4.dp))
-                                Text(sp.bio, style = NexusTheme.type.caption, color = c.inkFaint)
-                            }
+                if (s.tags.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        s.tags.forEach { t ->
+                            Text("#$t", style = NexusTheme.type.caption, color = c.inkSoft,
+                                modifier = Modifier.clip(NexusShapes.pill).background(c.surfaceMuted).padding(horizontal = 10.dp, vertical = 5.dp))
                         }
                     }
                 }
-                if (s.tags.isNotEmpty()) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(s.tags.joinToString("  ") { "#$it" }, style = NexusTheme.type.label, color = c.signal)
+                val speakers = s.speakerIds.mapNotNull { ui.venue.speakerById[it] }
+                if (speakers.isNotEmpty()) {
+                    Spacer(Modifier.height(28.dp))
+                    SectionHeader(stringResource(R.string.speakers), large = true)
+                    Spacer(Modifier.height(10.dp))
+                    GroupedList {
+                        speakers.forEachIndexed { i, sp ->
+                            if (i > 0) Divider(inset = 76.dp)
+                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.Top) {
+                                Avatar(sp.name, hexColor(sp.avatarColor), size = 46.dp)
+                                Spacer(Modifier.width(14.dp))
+                                Column {
+                                    Text(sp.name, style = NexusTheme.type.titleSmall, color = c.ink)
+                                    Text("${sp.title} · ${sp.company}", style = NexusTheme.type.caption, color = c.signal)
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(sp.bio, style = NexusTheme.type.caption, color = c.inkSoft)
+                                }
+                            }
+                        }
+                    }
                 }
                 val more = ui.venue.sessionsByObject[s.objectId].orEmpty().filter { it.day == s.day && it.id != s.id }.take(4)
                 if (more.isNotEmpty()) {
-                    Spacer(Modifier.height(20.dp))
-                    SectionHeader(stringResource(R.string.also_in_room, room?.name.orEmpty()))
-                    more.forEach { o ->
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onOpenSession(o.id) }.padding(vertical = 8.dp)) {
-                            Text(fmtMin(o.startMin), style = NexusTheme.type.code, color = c.ink, modifier = Modifier.width(56.dp))
-                            Text(o.title, style = NexusTheme.type.body, color = c.ink, maxLines = 1)
+                    Spacer(Modifier.height(28.dp))
+                    SectionHeader(stringResource(R.string.also_in_room, room?.name.orEmpty()), large = true)
+                    Spacer(Modifier.height(10.dp))
+                    GroupedList {
+                        more.forEachIndexed { i, o ->
+                            if (i > 0) Divider(inset = 16.dp)
+                            Row(
+                                Modifier.fillMaxWidth().nexusClickable(pressedScale = 0.98f) { onOpenSession(o.id) }.padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.width(56.dp)) {
+                                    Text(hhmm(o.startMin), style = NexusTheme.type.code, color = c.ink)
+                                    Text(stringResource(R.string.agenda_duration, o.durationMin), style = NexusTheme.type.caption, color = c.inkFaint)
+                                }
+                                Text(o.title, style = NexusTheme.type.bodyStrong, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.inkFaint)
+                            }
                         }
                     }
                 }
-                Spacer(Modifier.height(120.dp))
+                Spacer(Modifier.height(130.dp))
             }
         }
+        // floating top bar: glass buttons over the hero, solid once the hero has scrolled away
+        val solid = scroll.value > 220
+        com.nexus.expo.ui.StatusBarOverDarkContent(!solid)
+        val barBg by animateColorAsState(if (solid) c.surface else Color.Transparent, tween(NexusMotion.MEDIUM), label = "barBg")
         Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(c.surfaceRaised).navigationBarsPadding().padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+            Modifier.aboveSharedElements(2f).fillMaxWidth().background(barBg).windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconCircle(Icons.Rounded.Map, stringResource(R.string.show_on_map), onClick = { vm.showOnMap(); onShowOnMap() }, size = 48.dp)
-            IconCircle(if (ui.planned) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkAdd, stringResource(R.string.add_to_plan),
-                onClick = vm::togglePlan, size = 48.dp, background = if (ui.planned) c.signal else c.surfaceMuted, tint = if (ui.planned) c.onSignal else c.ink)
-            when {
-                ended -> NexusButton(stringResource(R.string.status_ended), {}, enabled = false, modifier = Modifier.weight(1f))
-                ui.registered != null -> NexusButton(
-                    stringResource(if (ui.registered == RegistrationStatus.REGISTERED) R.string.cancel_registration else R.string.leave_waitlist),
-                    vm::cancel, tone = ButtonTone.Secondary, modifier = Modifier.weight(1f))
-                ui.taken >= ui.capacity -> NexusButton(stringResource(R.string.join_waitlist), vm::register, modifier = Modifier.weight(1f))
-                else -> NexusButton(stringResource(R.string.register_free), vm::register, modifier = Modifier.weight(1f))
+            IconCircle(
+                Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onClick = onBack, size = 40.dp,
+                background = if (solid) c.surfaceMuted else Color.White.copy(alpha = 0.22f), tint = if (solid) c.ink else Color.White,
+            )
+            AnimatedVisibility(solid, Modifier.weight(1f).padding(horizontal = 12.dp), enter = fadeIn(), exit = fadeOut()) {
+                Text(s.title, style = NexusTheme.type.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (!solid) Spacer(Modifier.weight(1f))
+            IconCircle(
+                if (ui.planned) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, stringResource(R.string.add_to_plan),
+                onClick = vm::togglePlan, size = 40.dp,
+                background = when { ui.planned -> c.signal; solid -> c.surfaceMuted; else -> Color.White.copy(alpha = 0.22f) },
+                tint = when { ui.planned -> c.onSignal; solid -> c.ink; else -> Color.White },
+            )
+        }
+        // bottom action bar
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().nexusShadow(Elevation.High, androidx.compose.ui.graphics.RectangleShape).background(c.surface)) {
+            Row(
+                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(0.9f)) {
+                    Text(hhmm(s.startMin) + " – " + hhmm(s.endMin), style = NexusTheme.type.titleSmall, color = c.ink)
+                    Text(
+                        when {
+                            ui.registered == RegistrationStatus.REGISTERED -> stringResource(R.string.registered)
+                            ui.registered == RegistrationStatus.WAITLISTED -> stringResource(R.string.waitlisted)
+                            else -> stringResource(R.string.status_seats_left, (ui.capacity - ui.taken).coerceAtLeast(0))
+                        },
+                        style = NexusTheme.type.caption,
+                        color = if (ui.registered == RegistrationStatus.REGISTERED) c.signal else c.inkSoft,
+                    )
+                }
+                when {
+                    ended -> NexusButton(stringResource(R.string.status_ended), {}, enabled = false, modifier = Modifier.weight(1.3f))
+                    ui.registered != null -> NexusButton(
+                        stringResource(if (ui.registered == RegistrationStatus.REGISTERED) R.string.cancel_registration else R.string.leave_waitlist),
+                        vm::cancel, tone = ButtonTone.Secondary, modifier = Modifier.weight(1.3f))
+                    ui.taken >= ui.capacity -> NexusButton(stringResource(R.string.join_waitlist), vm::register, tone = ButtonTone.Primary, modifier = Modifier.weight(1.3f))
+                    else -> NexusButton(stringResource(R.string.register_free), vm::register, tone = ButtonTone.Signal, modifier = Modifier.weight(1.3f))
+                }
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
+        // celebrate a new confirmed seat
+        val lastStatus = remember { androidx.compose.runtime.mutableStateOf(ui.registered) }
+        var celebrate by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        LaunchedEffect(ui.registered) {
+            if (lastStatus.value != RegistrationStatus.REGISTERED && ui.registered == RegistrationStatus.REGISTERED) celebrate++
+            lastStatus.value = ui.registered
+        }
+        SuccessBurst(celebrate, Modifier.align(Alignment.Center))
+    }
+}
+
+/** Zone-coloured hero with a soft parallax and concentric "ring" motif in the corner. */
+@Composable
+private fun Hero(s: Session, zoneName: String, zc: Color, live: Boolean, scrollY: Int) {
+    val dark = lerp(zc, Color.Black, 0.38f)
+    Column(
+        Modifier.fillMaxWidth()
+            .graphicsLayer { translationY = scrollY * 0.35f }
+            .sharedContainer("session-${s.id}", RoundedCornerShape(0.dp))
+            .background(Brush.linearGradient(listOf(zc, dark)))
+            .drawBehind {
+                val center = Offset(size.width * 0.92f, size.height * 0.08f)
+                for (i in 1..5) drawCircle(Color.White.copy(alpha = 0.07f), radius = size.width * 0.16f * i, center = center, style = Stroke(1.dp.toPx()))
+            }
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(start = 20.dp, end = 20.dp, top = 64.dp, bottom = 52.dp),
+    ) {
+        Text("${kindName(s)} · $zoneName".uppercase(), style = NexusTheme.type.overline, color = Color.White.copy(alpha = 0.85f))
+        Spacer(Modifier.height(8.dp))
+        Text(s.title, style = NexusTheme.type.headline, color = Color.White)
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (live) StatusPill(stringResource(R.string.status_live), StatusTone.Live, solid = true)
+            HeaderPill(s.level)
+            HeaderPill(stringResource(if (s.language == "VI") R.string.lang_vi else R.string.lang_en))
+            HeaderPill(stringResource(R.string.seats_capacity, s.capacity))
+        }
+    }
+}
+
+@Composable
+private fun kindName(s: Session): String = com.nexus.expo.feature.agenda.kindLabel(s.kind)
+
+@Composable
+private fun SeatsMeter(taken: Int, capacity: Int, zc: Color) {
+    val c = NexusTheme.colors
+    val ratio = (taken.toFloat() / capacity.coerceAtLeast(1)).coerceIn(0f, 1f)
+    val tone = if (ratio >= 1f) c.danger else if (ratio > 0.85f) c.warning else c.success
+    Column(Modifier.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.seats_meter, taken, capacity), style = NexusTheme.type.label, color = c.ink, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.status_seats_left, (capacity - taken).coerceAtLeast(0)), style = NexusTheme.type.label, color = tone)
+        }
+        Spacer(Modifier.height(8.dp))
+        ProgressLine(ratio, if (ratio > 0.85f) tone else zc, height = 6.dp)
     }
 }
 
 @Composable
 private fun HeaderPill(text: String) {
     Text(
-        text, style = NexusTheme.type.caption, color = Color.White,
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.22f)).padding(horizontal = 10.dp, vertical = 4.dp),
+        text, style = NexusTheme.type.caption, color = Color.White, maxLines = 1,
+        modifier = Modifier.clip(NexusShapes.pill).background(Color.White.copy(alpha = 0.2f)).padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }

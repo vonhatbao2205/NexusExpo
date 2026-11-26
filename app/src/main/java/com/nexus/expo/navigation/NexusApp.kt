@@ -1,5 +1,13 @@
 package com.nexus.expo.navigation
 
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
+import com.nexus.expo.ui.LocalNavAnimatedVisibilityScope
+import com.nexus.expo.ui.LocalSharedTransitionScope
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -21,6 +29,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.nexus.expo.designsystem.theme.NexusMotion
 import com.nexus.expo.designsystem.theme.NexusTheme
 import com.nexus.expo.feature.auth.ForgotPasswordScreen
 import com.nexus.expo.feature.auth.SignInScreen
@@ -36,6 +45,7 @@ import com.nexus.expo.feature.session.SessionDetailScreen
 import com.nexus.expo.model.user.AuthState
 import com.nexus.expo.model.user.ThemeMode
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun NexusApp(vm: AppViewModel = hiltViewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -46,7 +56,7 @@ fun NexusApp(vm: AppViewModel = hiltViewModel()) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    NexusTheme(darkTheme = dark) {
+    NexusTheme(darkTheme = dark, reduceMotion = settings.reduceMotion) {
         Box(Modifier.fillMaxSize().background(NexusTheme.colors.background)) {
             if (start == StartDestination.Loading) return@Box
             val nav = rememberNavController()
@@ -66,7 +76,11 @@ fun NexusApp(vm: AppViewModel = hiltViewModel()) {
                     nav.navigate(SignInRoute) { popUpTo(0) { inclusive = true } }
                 }
             }
-            NexusNavHost(nav, startRoute, vm)
+            SharedTransitionLayout {
+                CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+                    NexusNavHost(nav, startRoute, vm)
+                }
+            }
         }
     }
 }
@@ -77,18 +91,31 @@ private fun NexusNavHost(nav: NavHostController, start: Any, vm: AppViewModel) {
     NavHost(
         navController = nav,
         startDestination = start,
-        enterTransition = { slideInHorizontally { it / 4 } + fadeIn() },
-        exitTransition = { fadeOut() },
-        popEnterTransition = { fadeIn() },
-        popExitTransition = { slideOutHorizontally { it / 4 } + fadeOut() },
+        // Shared-axis X: the new screen slides in a short distance while the old one recedes, both on emphasized easing.
+        enterTransition = {
+            slideInHorizontally(tween(NexusMotion.LONG, easing = NexusMotion.Emphasized)) { it / 6 } +
+                fadeIn(tween(NexusMotion.MEDIUM, delayMillis = 40, easing = NexusMotion.EmphasizedDecelerate))
+        },
+        exitTransition = {
+            slideOutHorizontally(tween(NexusMotion.LONG, easing = NexusMotion.Emphasized)) { -it / 10 } +
+                fadeOut(tween(NexusMotion.SHORT, easing = NexusMotion.EmphasizedAccelerate))
+        },
+        popEnterTransition = {
+            slideInHorizontally(tween(NexusMotion.LONG, easing = NexusMotion.Emphasized)) { -it / 10 } +
+                fadeIn(tween(NexusMotion.MEDIUM, delayMillis = 40, easing = NexusMotion.EmphasizedDecelerate))
+        },
+        popExitTransition = {
+            slideOutHorizontally(tween(NexusMotion.LONG, easing = NexusMotion.Emphasized)) { it / 6 } +
+                fadeOut(tween(NexusMotion.SHORT, easing = NexusMotion.EmphasizedAccelerate))
+        },
     ) {
-        composable<OnboardingRoute> {
+        screen<OnboardingRoute> {
             OnboardingScreen(onDone = {
                 vm.finishOnboarding()
                 nav.navigate(SignInRoute) { popUpTo(0) { inclusive = true } }
             })
         }
-        composable<SignInRoute> {
+        screen<SignInRoute> {
             SignInScreen(
                 onSignedIn = ::toMain,
                 onCreateAccount = { nav.navigate(SignUpRoute) },
@@ -96,20 +123,20 @@ private fun NexusNavHost(nav: NavHostController, start: Any, vm: AppViewModel) {
                 onNeedsConfirmation = { email -> nav.navigate(VerifyEmailRoute(email)) },
             )
         }
-        composable<SignUpRoute> {
+        screen<SignUpRoute> {
             SignUpScreen(
                 onBack = { nav.popBackStack() },
                 onSignedIn = ::toMain,
                 onNeedsConfirmation = { email -> nav.navigate(VerifyEmailRoute(email)) { popUpTo(SignInRoute) } },
             )
         }
-        composable<VerifyEmailRoute> { entry ->
+        screen<VerifyEmailRoute> { entry ->
             VerifyEmailScreen(email = entry.toRoute<VerifyEmailRoute>().email, onBackToSignIn = {
                 nav.navigate(SignInRoute) { popUpTo(0) { inclusive = true } }
             })
         }
-        composable<ForgotPasswordRoute> { ForgotPasswordScreen(onBack = { nav.popBackStack() }) }
-        composable<MainRoute> {
+        screen<ForgotPasswordRoute> { ForgotPasswordScreen(onBack = { nav.popBackStack() }) }
+        screen<MainRoute> {
             MainShell(
                 onOpenSession = { nav.navigate(SessionRoute(it)) },
                 onOpenImmersive = { level, obj -> nav.navigate(ImmersiveRoute(level, obj)) },
@@ -119,7 +146,7 @@ private fun NexusNavHost(nav: NavHostController, start: Any, vm: AppViewModel) {
                 onSignIn = { nav.navigate(SignInRoute) },
             )
         }
-        composable<SessionRoute> { entry ->
+        screen<SessionRoute>(hero = true) { entry ->
             SessionDetailScreen(
                 sessionId = entry.toRoute<SessionRoute>().sessionId,
                 onBack = { nav.popBackStack() },
@@ -127,12 +154,29 @@ private fun NexusNavHost(nav: NavHostController, start: Any, vm: AppViewModel) {
                 onOpenSession = { nav.navigate(SessionRoute(it)) },
             )
         }
-        composable<BadgeRoute> { BadgeScreen(onBack = { nav.popBackStack() }) }
-        composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }) }
-        composable<EditProfileRoute> { EditProfileScreen(onBack = { nav.popBackStack() }) }
-        composable<ImmersiveRoute> { entry ->
+        screen<BadgeRoute>(hero = true) { BadgeScreen(onBack = { nav.popBackStack() }) }
+        screen<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }) }
+        screen<EditProfileRoute> { EditProfileScreen(onBack = { nav.popBackStack() }) }
+        screen<ImmersiveRoute> { entry ->
             val r = entry.toRoute<ImmersiveRoute>()
             ImmersiveRouteScreen(levelId = r.levelId, objectId = r.objectId, onBack = { nav.popBackStack() })
         }
+    }
+}
+
+/**
+ * A destination whose content can take part in shared-element transitions (provides its visibility scope).
+ * Destinations entered through a container transform ([hero]) only cross-fade, so the shared element leads the motion.
+ */
+private inline fun <reified T : Any> NavGraphBuilder.screen(hero: Boolean = false, crossinline content: @Composable (NavBackStackEntry) -> Unit) {
+    if (hero) {
+        composable<T>(
+            enterTransition = { fadeIn(tween(NexusMotion.MEDIUM, easing = NexusMotion.EmphasizedDecelerate)) },
+            exitTransition = { fadeOut(tween(NexusMotion.MEDIUM)) },
+            popEnterTransition = { fadeIn(tween(NexusMotion.MEDIUM, easing = NexusMotion.EmphasizedDecelerate)) },
+            popExitTransition = { fadeOut(tween(NexusMotion.MEDIUM)) },
+        ) { entry -> CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides this) { content(entry) } }
+    } else {
+        composable<T> { entry -> CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides this) { content(entry) } }
     }
 }

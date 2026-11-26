@@ -42,7 +42,15 @@ data class AgendaUiState(
     val registrations: Map<String, Registration>,
     val planned: Set<String>,
     val seats: Map<String, SessionLive>,
-)
+    /** Number of sessions on each day (unfiltered), for the day strip. */
+    val dayCounts: Map<Int, Int> = emptyMap(),
+    /** Sessions on the selected day that the visitor registered for or saved. */
+    val mineCount: Int = 0,
+) {
+    /** Number of active track/format filters (the search query and "mine" are shown separately). */
+    val filterCount: Int get() = filter.tracks.size + filter.kinds.size
+    val isToday: Boolean get() = day == nowDay
+}
 
 @HiltViewModel
 class AgendaViewModel @Inject constructor(
@@ -75,7 +83,9 @@ class AgendaViewModel @Inject constructor(
                     s.speakerIds.any { v.speakerById[it]?.name?.lowercase()?.contains(q) == true } ||
                     v.objectById[s.objectId]?.name?.lowercase()?.contains(q) == true)
         }.sortedWith(compareBy({ it.startMin }, { it.objectId }))
-        AgendaUiState(v, f, day, time.day, time.minute, list.groupBy { it.startMin }.toList(), regs, plannedIds, seats)
+        val dayCounts = v.sessions.groupingBy { it.day }.eachCount()
+        val mineCount = v.sessions.count { it.day == day && (it.id in regs || it.id in plannedIds) }
+        AgendaUiState(v, f, day, time.day, time.minute, list.groupBy { it.startMin }.toList(), regs, plannedIds, seats, dayCounts, mineCount)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setDay(d: Int) = filter.update { it.copy(day = d) }
@@ -84,6 +94,7 @@ class AgendaViewModel @Inject constructor(
     fun setQuery(q: String) = filter.update { it.copy(query = q) }
     fun setMineOnly(v: Boolean) = filter.update { it.copy(mineOnly = v) }
     fun clear() = filter.update { AgendaFilter(day = it.day) }
+    fun clearTracksAndKinds() = filter.update { it.copy(tracks = emptySet(), kinds = emptySet()) }
 
     fun togglePlan(sessionId: String) = viewModelScope.launch {
         if (plan.items.value.any { it.itemId == sessionId }) plan.remove(sessionId) else plan.add(sessionId, PlanItemKind.SESSION)

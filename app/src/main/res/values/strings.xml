@@ -196,7 +196,6 @@
     <string name="forgot_password">Forgot password?</string>
     <string name="continue_as_guest">Continue as guest</string>
     <string name="guest_note">Guest mode keeps everything on this device. Registrations and bookings are simulated.</string>
-    <string name="password_rule">At least 8 characters. Mix letters, numbers and symbols for a stronger password.</string>
     <string name="terms_note">By creating an account you agree to the NEXUS EXPO visitor terms and privacy notice.</string>
     <string name="cd_toggle_password">Show or hide password</string>
     <string name="verify_title">Check your inbox</string>
@@ -212,7 +211,7 @@
     <string name="err_invalid_credentials">Email or password is incorrect.</string>
     <string name="err_not_confirmed">Please confirm your email first.</string>
     <string name="err_email_taken">An account with this email already exists.</string>
-    <string name="err_weak_password">Password is too weak.</string>
+    <string name="err_weak_password">Use 8 or more characters with a lowercase letter, an uppercase letter, a number and a symbol.</string>
     <string name="err_invalid_email">Enter a valid email address.</string>
     <string name="err_rate_limited">Too many attempts. Please wait a moment.</string>
     <string name="err_signup_unavailable">New sign-ups are paused for this address. Use the demo account or continue as a guest.</string>
@@ -294,4 +293,52 @@
     <string name="immersive_hint">Drag to orbit · pinch to zoom · two fingers to pan</string>
     <string name="cd_explode_levels">Separate the two levels</string>
     <string name="cd_night_mode">Night lighting</string>
+    <!-- agenda v2 -->
+    <string name="agenda_all">All sessions</string>
+    <string name="agenda_mine_count">My agenda · %1$d</string>
+    <string name="agenda_sessions_count">%1$d sessions</string>
+    <string name="agenda_today">Today</string>
+    <string name="agenda_now">Now</string>
+    <string name="agenda_jump_now">Jump to now</string>
+    <string name="agenda_in_min">in %1$d min</string>
+    <string name="agenda_min_left">%1$d min left</string>
+    <string name="agenda_duration">%1$d min</string>
+    <string name="agenda_filter_title">Filter sessions</string>
+    <string name="agenda_format">Format</string>
+    <string name="agenda_track">Track</string>
+    <string name="agenda_show_results">Show %1$d sessions</string>
+    <string name="agenda_mine_empty_title">Nothing saved for this day</string>
+    <string name="agenda_mine_empty_body">Tap the bookmark on a session to add it to your agenda.</string>
+    <string name="agenda_browse_all">Browse all sessions</string>
+    <string name="cd_agenda_search">Search sessions</string>
+    <string name="cd_agenda_filter">Filter sessions</string>
+    <string name="lang_en">English</string>
+    <string name="lang_vi">Tiếng Việt</string>
+    <string name="seats_capacity">%1$d seats</string>
+    <string name="exhibitors_all">All</string>
+    <string name="agenda_next_in">Next in %1$d min</string>
+    <!-- startup -->
+    <string name="startup_error_title">Couldn’t open your visitor data</string>
+    <string name="startup_error_body">Try again to load your saved visit on this device.</string>
+    <string name="startup_retry">Retry</string>
+    <!-- password policy -->
+    <string name="pw_rule_length">8+ characters</string>
+    <string name="pw_rule_lower">Lowercase</string>
+    <string name="pw_rule_upper">Uppercase</string>
+    <string name="pw_rule_digit">Number</string>
+    <string name="pw_rule_symbol">Symbol</string>
+    <!-- map v2 -->
+    <string name="legend_services">Services</string>
+    <string name="legend_route_dir">Your plan in order; the chevrons point the way</string>
+    <string name="legend_selected_pin">Raised in full colour with a blue outline and a pin showing its name</string>
+    <string name="legend_night">After 18:30 the map switches to the night plan and your route glows</string>
+    <string name="svc_food">Food</string>
+    <string name="svc_restroom">Restrooms</string>
+    <string name="svc_first_aid">First aid</string>
+    <string name="svc_info">Info &amp; registration</string>
+    <string name="svc_lounge">Lounge</string>
+    <string name="svc_charging">Charging</string>
+    <string name="svc_entrance">Gates</string>
+    <string name="svc_vertical">Lifts &amp; escalators</string>
+    <string name="svc_cloakroom">Cloakroom</string>
 </resources>
