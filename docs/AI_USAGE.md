@@ -14,6 +14,24 @@ Claude Code (Anthropic) là agent chính: phân tích đề, chọn kiến trúc
 | Codex · tài liệu | Bản nháp README, tài liệu kiến trúc và nhật ký này. Claude Code sau đó sửa lại nội dung theo mã hiện tại và theo hướng dẫn viết humanizer. [Brief](agents/TASK_DOCS.md) |
 | Codex · logo | Logo dạng biểu tượng cho các đơn vị triển lãm, sinh bằng công cụ tạo ảnh của Codex theo từng lưới 4×4 rồi cắt thành WebP 192 px. [Brief](agents/TASK_LOGOS.md) · [Logo](../app/src/main/assets/logos) · [Công cụ cắt](../tools/logos) |
 
+| Phụ trách trong đợt v2 | Sản phẩm có thể đối chiếu |
+|---|---|
+| Claude Code · tích hợp | Thiết kế lại thành phần Compose và các màn hình khách dùng, ghép thanh điều hướng thích ứng và chuyển cảnh dùng chung thẻ. Viết shader cho cực quang và vé QR, nối bộ sinh GLB với màn hình 3D. [Chủ đề](../core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/theme) · [Màn hình](../app/src/main/java/com/nexus/expo/feature) · [Chuyển cảnh](../app/src/main/java/com/nexus/expo/ui/SharedTransitions.kt) · [Bộ sinh GLB](../tools/venue3d/build_glb.py) |
+| Claude Code · bản đồ | Bố trí lại mặt bằng và các sân quanh vòng Ring, sửa lớp vẽ và bảng kéo. Sau khi đổi tầng, cử chỉ kéo và chụm nay điều khiển đúng camera. [Brief](agents/TASK_MAP_REDESIGN.md) · [Kết quả trên emulator](agents/REPORT_map.md) · [Mặt bằng](../tools/venuegen/generate.py) · [Các lớp vẽ](../app/src/main/java/com/nexus/expo/feature/map/render/MapDrawing.kt) · [Cử chỉ](../app/src/main/java/com/nexus/expo/feature/map/render/VenueCanvas.kt) · [Bảng kéo](../app/src/main/java/com/nexus/expo/feature/map/sheet/MapSheetContent.kt) |
+| Codex · dữ liệu và Supabase | Nâng Room lên v2. Khi đồng bộ, kiểm tra chủ bộ nhớ đệm và phiên bản thay đổi trước khi xóa mục đã gửi. Viết migration thu hồi quyền gọi hàm quản trị và khóa theo tài khoản khi kiểm tra giới hạn đặt phòng. Claude Code áp dụng migration này lên dự án demo qua Supabase MCP sau khi sinh viên đồng ý, rồi kiểm tra lại quyền gọi hàm, các index và trigger đặt phòng. [Brief](agents/TASK_BACKEND_HARDENING.md) · [Room](../core/data/src/main/kotlin/com/nexus/expo/data/NexusDatabase.kt) · [Đồng bộ](../core/data/src/main/kotlin/com/nexus/expo/data/SyncWorker.kt) · [Migration](../supabase/migrations/20261126120000_hardening.sql) |
+| Codex · hiệu năng và bản release | Kiểm tra các lớp còn lại sau R8, đo bộ định tuyến Kotlin trước và sau khi đổi hàng đợi ưu tiên. Thêm JankStats, module sinh Baseline Profile, Macrobenchmark và bộ ảnh Roborazzi đầu tiên. [Brief hiệu năng](agents/TASK_PERF_RELEASE.md) · [Kết quả trên JVM và R8](perf/FINDINGS.md) · [Brief đo trên thiết bị](agents/TASK_BENCH_RUN.md) · [Quy trình đo](perf/BENCHMARKS.md) |
+| Codex · khởi động | Dời khởi tạo Supabase sang lần đầu cần client. Thêm đường thử lại khi đọc trạng thái cục bộ thất bại và test chọn màn hình sau khi thử lại. [Brief](agents/TASK_STARTUP_DATA.md) · [Báo cáo](agents/REPORT_startup.md) |
+| Codex · kiểm thử màn hình | Mở rộng bộ ảnh chuẩn thành 10 ảnh thành phần và 10 ảnh màn hình, gồm lịch tiếng Việt ở cả hai chủ đề. Thêm test đếm phiên và xóa bộ lọc trong lịch. [Brief](agents/TASK_SCREEN_TESTS.md) · [Ảnh và cách kiểm tra](perf/SCREENSHOTS.md) · [Kết quả và điều kiện chạy](agents/REPORT_tests.md) |
+| Codex · tài liệu v2 | Đối chiếu README và sơ đồ kiến trúc với mã, cập nhật nhật ký phân công và kiểm tra liên kết. [Brief](agents/TASK_DOCS_V2.md) · [Báo cáo](agents/REPORT_docs.md) |
+
+## Các lựa chọn từ bản đánh giá công nghệ
+
+Dự án dùng Haze 2.1 cho kính mờ, AGSL cho nền cực quang và hiệu ứng trên vé, chuyển cảnh Compose cho hai màn hình có chung thẻ. Mô hình do Blender xuất sang GLB được nạp bằng SceneView và Filament. [Bản đánh giá công nghệ](../Đánh%20giá%20công%20nghệ%20Nexus.pdf) · [Hệ thống giao diện](ARCHITECTURE.md#hệ-thống-giao-diện) · [Mô hình 3D](ARCHITECTURE.md#mô-hình-3d-từ-mặt-bằng)
+
+Dự án chưa có công cụ biên soạn tệp hoạt ảnh `.riv` cho Rive hay `.json` cho Lottie. Dấu xác nhận giữ chỗ được vẽ trực tiếp bằng Compose trong `SuccessBurst`, còn hiệu ứng ánh sáng dùng AGSL. [Quyết định v2](agents/TASK_DOCS_V2.md) · [Dấu xác nhận](../core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/component/Celebrate.kt) · [Shader](../core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/theme/Shaders.kt)
+
+Dự án giữ kiểu biểu tượng Material Symbols Rounded cho tab đang chọn và nét viền cho tab thường. Trong mã Compose, hai biến thể tương ứng là `Icons.Rounded` và `Icons.Outlined`. Vì vậy giao diện không thêm Lucide. Logo đơn vị triển lãm nằm sẵn trong APK và được `LogoStore` giải mã theo kích thước cần dùng. Dự án chưa dùng Coil vì không tải ảnh từ mạng. [Quyết định v2](agents/TASK_DOCS_V2.md) · [Biểu tượng tab](../app/src/main/java/com/nexus/expo/feature/main/MainShell.kt) · [LogoStore](../app/src/main/java/com/nexus/expo/core/LogoStore.kt)
+
 ## Lỗi đã phát hiện và cách xử lý
 
 | Vấn đề | Cách phát hiện và cách sửa |
@@ -27,10 +45,19 @@ Claude Code (Anthropic) là agent chính: phân tích đề, chọn kiến trúc
 | Màn hình 3D chỉ hiện nền trắng | Một cảnh thử chỉ có một khối lập phương cũng trắng, nên lỗi nằm ở renderer phần mềm SwiftShader của emulator. Chạy emulator với `-gpu host` thì Filament vẽ đúng. Mô hình được thu tỉ lệ 1 đơn vị = 10 m và đặt lại near/far cho camera. [Venue3DView](../feature/venue3d/src/main/kotlin/com/nexus/expo/venue3d/Venue3DView.kt) |
 | Bố cục ngang quá chật | Ảnh chụp khi xoay ngang cho thấy thanh tab và bảng kéo chiếm gần hết chiều cao. Đã chuyển sang thanh điều hướng dọc và rút header của bảng kéo còn một dòng. [MainShell](../app/src/main/java/com/nexus/expo/feature/main/MainShell.kt) |
 
+| Vấn đề trong đợt v2 | Cách xử lý |
+|---|---|
+| Codex chạm hạn mức sử dụng giữa chừng | Công việc bị ngắt và được tiếp tục ở lượt sau. Brief và báo cáo theo từng phần ghi lại phạm vi và kết quả để đối chiếu khi bàn giao. [Ghi nhận đợt v2](agents/TASK_DOCS_V2.md) · [Báo cáo khởi động](agents/REPORT_startup.md) |
+| Hai agent build cùng lúc trong một checkout | Cache KSP bị hỏng và bước tạo dex có lần thất bại. Chạy lại sau khi lượt build kia kết thúc đã xử lý được các lỗi này. [Ghi nhận đợt v2](agents/TASK_DOCS_V2.md) · [Quy tắc dùng chung Gradle](agents/AGENT_RULES.md) |
+| Hai agent dùng chung emulator | Cài bản mới có thể thay bản mà agent kia đang chụp. Agent bản đồ chụp ngay sau khi cài bản của mình, còn lượt đo benchmark được dành riêng emulator đang chạy. [Brief bản đồ](agents/TASK_MAP_REDESIGN.md) · [Brief benchmark](agents/TASK_BENCH_RUN.md) |
+| JSON có giá trị dịch vụ `CLOAKROOM` mà enum cũ chưa có | Giá trị của quầy gửi đồ trong bộ sinh phải khớp với `ServiceType` để Kotlin giải mã được địa điểm. Enum hiện có `CLOAKROOM`. [Quầy gửi đồ trong bộ sinh](../tools/venuegen/generate.py) · [ServiceType](../core/model/src/main/kotlin/com/nexus/expo/model/venue/Venue.kt) |
+
 ## Kiểm tra đã chạy
 
-- Đếm `objects` trong JSON theo `levelId`: 211 trên L1, 64 trên L2. `python3 -I tools/venuegen/content/validate.py` đạt với 285 đơn vị, 177 phiên (37 phiên tiếng Việt), 110 diễn giả, 16 phòng.
-- Test JVM: 9 test dữ liệu, 14 test engine (gồm 4.125 lần chạm vào trọng tâm), 10 test routing Kotlin, 16 test `:core:data`, 11 test ViewModel; 9 test Rust và clippy với `-D warnings`.
+- Mặt bằng v2 có 213 đối tượng trên L1 và 65 trên L2. Bài test trọng tâm kiểm tra 4.170 lượt chạm trên hai tầng. [Dữ liệu trong APK](../app/src/main/assets/venue/nexus_expo_2026.json) · [Test trọng tâm](../core/map-engine/src/test/kotlin/com/nexus/expo/mapengine/VenueCentroidTest.kt)
+- Ở đợt đầu, `python3 -I tools/venuegen/content/validate.py` đạt với 285 đơn vị, 177 phiên (37 phiên tiếng Việt), 110 diễn giả, 16 phòng. Đợt đó đã chạy 9 test dữ liệu, 14 test engine, 10 test routing Kotlin, 16 test `:core:data`, 11 test ViewModel, 9 test Rust và clippy với `-D warnings`. [Kiểm tra nội dung](../tools/venuegen/content/validate.py) · [Quy trình CI](../.github/workflows/android.yml)
+- Trong đợt v2, lượt kiểm tra khởi động ghi nhận 41 test `:core:data` và 24 test `:app` đạt. Lượt kiểm tra giao diện sau đó ghi nhận 34 test đạt khi dùng các lớp ứng dụng đã biên dịch, gồm cả 20 ảnh chuẩn. [Báo cáo khởi động](agents/REPORT_startup.md) · [Báo cáo kiểm thử màn hình](agents/REPORT_tests.md)
+- Sau khi ghép bản đồ v2, agent bản đồ chạy lại các bộ test và ghi nhận 9/9 test model, 16/16 test engine, 14/14 test routing, 41/41 test dữ liệu và 27/27 test ứng dụng đạt. [Kết quả tích hợp](agents/REPORT_map.md)
 - Chạy thử trên emulator Pixel 7 API 36: onboarding, đăng nhập tài khoản demo, đăng ký phiên KEY-21 qua Supabase (số ghế trong database tăng từ 1119 lên 1120 và mục lịch trình xuất hiện trong bảng `plan_items`), chọn và bỏ chọn gian, nhấn giữ để thêm vào lịch trình, vẽ tuyến, xoay ngang giữ nguyên lựa chọn và lịch trình, màn hình 3D với GPU thật.
 
 ## Kiểm tra và chỉnh sửa của sinh viên
