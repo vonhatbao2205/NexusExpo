@@ -69,6 +69,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nexus.expo.R
+import com.nexus.expo.ui.MainTab
+import com.nexus.expo.ui.OnTabReselected
 import com.nexus.expo.designsystem.theme.LocalBottomChromeInset
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -122,6 +124,7 @@ fun MapScreen(
         Box(modifier.fillMaxSize().background(NexusTheme.colors.background))
         return
     }
+    if (insideShell) OnTabReselected(MainTab.Explore) { viewModel.resetView() }
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()

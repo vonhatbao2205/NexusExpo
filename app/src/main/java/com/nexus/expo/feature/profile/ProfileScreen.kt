@@ -69,6 +69,11 @@ import com.nexus.expo.designsystem.theme.hologram
 import com.nexus.expo.designsystem.theme.nexusShadow
 import com.nexus.expo.model.user.AuthState
 import com.nexus.expo.model.venue.ExpoDay
+import com.nexus.expo.designsystem.theme.LocalReduceMotion
+import com.nexus.expo.designsystem.theme.rememberStagger
+import com.nexus.expo.designsystem.theme.staggered
+import com.nexus.expo.ui.MainTab
+import com.nexus.expo.ui.OnTabReselected
 import com.nexus.expo.ui.hhmm
 import com.nexus.expo.ui.sharedContainer
 import com.nexus.expo.ui.rememberDayParts
@@ -88,11 +93,17 @@ fun ProfileScreen(
     val ui = st ?: return Box(Modifier.fillMaxSize().background(c.background))
     val profile = (ui.auth as? AuthState.SignedIn)?.profile
     val name = profile?.displayName?.ifBlank { null } ?: stringResource(R.string.guest_name)
+    val scroll = rememberScrollState()
+    val stagger = rememberStagger("profile")
+    val reduceMotion = LocalReduceMotion.current
+    OnTabReselected(MainTab.You) {
+        if (reduceMotion) scroll.scrollTo(0) else scroll.animateScrollTo(0)
+    }
     Column(
-        Modifier.fillMaxSize().background(c.background).verticalScroll(rememberScrollState())
+        Modifier.fillMaxSize().background(c.background).verticalScroll(scroll)
             .windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.staggered(stagger, 0), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(60.dp).clip(CircleShape).background(c.aurora).padding(2.5.dp).clip(CircleShape).background(c.background).padding(2.5.dp)
                 .clip(CircleShape).background(c.aurora), contentAlignment = Alignment.Center) {
                 Text(initials(name), style = NexusTheme.type.title, color = Color.White)
@@ -106,11 +117,11 @@ fun ProfileScreen(
                 background = c.surface, modifier = Modifier.nexusShadow(Elevation.Low, CircleShape))
         }
         Spacer(Modifier.height(20.dp))
-        PassCard(name, ui.venue.days, onOpenBadge)
+        PassCard(name, ui.venue.days, onOpenBadge, Modifier.staggered(stagger, 1))
         if (ui.auth !is AuthState.SignedIn) {
             Spacer(Modifier.height(14.dp))
             Row(
-                Modifier.fillMaxWidth().clip(NexusShapes.card).background(c.signalSoft).padding(16.dp),
+                Modifier.staggered(stagger, 2).fillMaxWidth().clip(NexusShapes.card).background(c.signalSoft).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.CloudSync, null, tint = c.signal)
@@ -124,7 +135,7 @@ fun ProfileScreen(
             }
         }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.staggered(stagger, 3), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatTile(Icons.Rounded.Bookmark, "${ui.planCount}", stringResource(R.string.stat_plan), c.signal, Modifier.weight(1f))
             StatTile(Icons.Rounded.EventAvailable, "${ui.registered.size}", stringResource(R.string.stat_registered), c.success, Modifier.weight(1f))
             StatTile(Icons.Rounded.MeetingRoom, "${ui.bookings.size}", stringResource(R.string.stat_bookings), c.gold, Modifier.weight(1f))
@@ -209,13 +220,13 @@ private fun initials(name: String) = name.split(' ').filter { it.isNotBlank() }.
 
 /** Wallet-style pass teaser: brand gradient, ring motif, perforation and a QR tile. */
 @Composable
-private fun PassCard(name: String, days: List<ExpoDay>, onClick: () -> Unit) {
+private fun PassCard(name: String, days: List<ExpoDay>, onClick: () -> Unit, modifier: Modifier) {
     val c = NexusTheme.colors
     val holo = com.nexus.expo.ui.rememberHoloPhase()
     val first = days.firstOrNull()?.let { rememberDayParts(it) }
     val last = days.lastOrNull()?.let { rememberDayParts(it) }
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .sharedContainer("pass", RoundedCornerShape(26.dp))
             .nexusShadow(Elevation.High, RoundedCornerShape(26.dp))

@@ -41,7 +41,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,24 +81,30 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.nexus.expo.R
 import com.nexus.expo.designsystem.component.CodeTag
+import com.nexus.expo.designsystem.component.CollapsingLargeTitle
 import com.nexus.expo.designsystem.component.EmptyState
 import com.nexus.expo.designsystem.component.IconCircle
-import com.nexus.expo.designsystem.component.ScreenHeader
 import com.nexus.expo.designsystem.component.SearchField
+import com.nexus.expo.designsystem.component.rememberCollapsingHeaderState
 import com.nexus.expo.designsystem.theme.Elevation
 import com.nexus.expo.designsystem.theme.LocalBottomChromeInset
+import com.nexus.expo.designsystem.theme.LocalReduceMotion
 import com.nexus.expo.designsystem.theme.NexusMotion
 import com.nexus.expo.designsystem.theme.NexusShapes
 import com.nexus.expo.designsystem.theme.NexusTheme
 import com.nexus.expo.designsystem.theme.hexColor
 import com.nexus.expo.designsystem.theme.nexusClickable
 import com.nexus.expo.designsystem.theme.nexusShadow
+import com.nexus.expo.designsystem.theme.rememberStagger
+import com.nexus.expo.designsystem.theme.staggered
 import com.nexus.expo.model.repository.FavoritesRepository
 import com.nexus.expo.model.repository.VenueRepository
 import com.nexus.expo.model.venue.Exhibitor
 import com.nexus.expo.model.venue.Venue
 import com.nexus.expo.model.venue.Zone
 import com.nexus.expo.ui.ExhibitorLogo
+import com.nexus.expo.ui.MainTab
+import com.nexus.expo.ui.OnTabReselected
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -108,6 +114,8 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.focus.onFocusChanged
 
 data class DirectoryState(
     val venue: Venue, val query: String, val zone: String?, val favoritesOnly: Boolean,
@@ -154,7 +162,7 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
     val scope = rememberCoroutineScope()
     val zones = remember(ui.venue) { ui.venue.zones.filter { z -> ui.venue.exhibitors.any { it.zoneId == z.id } } }
     val zoneCounts = remember(ui.venue) { ui.venue.exhibitors.groupingBy { it.zoneId }.eachCount() }
-    // index of each letter header inside the lazy list (header + rows per section, after the two leading items)
+    // index of each letter header inside the lazy list (header + rows per section)
     val headerIndex = remember(ui.sections) {
         var i = 0
         ui.sections.associate { (letter, list) -> letter to i.also { i += 1 + list.size } }
@@ -175,9 +183,24 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
             ) target else top
         }
     }
-    Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.statusBars)) {
-        ScreenHeader(
+    var searchFocused by remember { mutableStateOf(false) }
+    val header = rememberCollapsingHeaderState(locked = searchFocused || ui.query.isNotEmpty() || ui.count == 0)
+    val stagger = rememberStagger("exhibitors")
+    val reduceMotion = LocalReduceMotion.current
+    OnTabReselected(MainTab.Exhibitors) {
+        jumped = null
+        header.expand()
+        if (ui.count > 0) {
+            if (reduceMotion) listState.scrollToItem(0) else listState.animateScrollToItem(0)
+        }
+    }
+    Column(
+        Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.statusBars)
+            .nestedScroll(header.nestedScrollConnection),
+    ) {
+        CollapsingLargeTitle(
             title = stringResource(R.string.exhibitors_title),
+            state = header,
             overline = stringResource(R.string.exhibitors_overline, ui.venue.exhibitors.size),
             actions = {
                 IconCircle(
@@ -187,23 +210,24 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
                     modifier = Modifier.nexusShadow(if (ui.favoritesOnly) Elevation.None else Elevation.Low, CircleShape),
                 )
             },
-        )
-        SearchField(
-            ui.query, vm::setQuery, stringResource(R.string.exhibitors_search_hint),
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp), clearDescription = stringResource(R.string.cd_clear_search),
-        )
-        Spacer(Modifier.height(14.dp))
-        LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            item(key = "all") {
-                ZoneCard(null, stringResource(R.string.exhibitors_all), ui.venue.exhibitors.size, ui.zone == null) {
-                    ui.zone?.let(vm::setZone)
+        ) {
+            SearchField(
+                ui.query, vm::setQuery, stringResource(R.string.exhibitors_search_hint),
+                modifier = Modifier.onFocusChanged { searchFocused = it.hasFocus }.padding(start = 20.dp, end = 20.dp, top = 6.dp), clearDescription = stringResource(R.string.cd_clear_search),
+            )
+            Spacer(Modifier.height(14.dp))
+            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                item(key = "all") {
+                    ZoneCard(null, stringResource(R.string.exhibitors_all), ui.venue.exhibitors.size, ui.zone == null, Modifier.staggered(stagger, 0)) {
+                        ui.zone?.let(vm::setZone)
+                    }
+                }
+                itemsIndexed(zones, key = { _, z -> z.id }) { i, z ->
+                    ZoneCard(z, z.shortName, zoneCounts[z.id] ?: 0, ui.zone == z.id, Modifier.staggered(stagger, i + 1)) { vm.setZone(z.id) }
                 }
             }
-            items(zones, key = { it.id }) { z ->
-                ZoneCard(z, z.shortName, zoneCounts[z.id] ?: 0, ui.zone == z.id) { vm.setZone(z.id) }
-            }
+            Spacer(Modifier.height(8.dp))
         }
-        Spacer(Modifier.height(8.dp))
         if (ui.count == 0) {
             EmptyState(Icons.Rounded.SearchOff, stringResource(R.string.no_results_title), stringResource(R.string.no_results_body))
             return@Column
@@ -217,11 +241,12 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
                             modifier = Modifier.fillMaxWidth().background(c.background).padding(start = 4.dp, top = 14.dp, bottom = 8.dp),
                         )
                     }
+                    val sectionStart = headerIndex[letter] ?: 0
                     items(list.size, key = { list[it].id }, contentType = { "row" }) { i ->
                         ExhibitorRow(
                             ui, list[i], first = i == 0, last = i == list.lastIndex,
                             onClick = { onShowOnMap(list[i].boothId) }, onFavorite = { vm.toggleFavorite(list[i].boothId) },
-                            modifier = Modifier.animateItem(placementSpec = NexusMotion.itemPlacement),
+                            modifier = Modifier.staggered(stagger, sectionStart + i + 3).animateItem(placementSpec = NexusMotion.itemPlacement),
                         )
                     }
                 }
@@ -236,13 +261,13 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
 private val FAV = Color(0xFFFF4F7B)
 
 @Composable
-private fun ZoneCard(zone: Zone?, label: String, count: Int, selected: Boolean, onClick: () -> Unit) {
+private fun ZoneCard(zone: Zone?, label: String, count: Int, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = NexusTheme.colors
     val zc = zone?.let { hexColor(it.color) } ?: c.signal
     val stroke by animateColorAsState(if (selected) zc else Color.Transparent, tween(NexusMotion.MEDIUM), label = "zoneStroke")
     val brush = if (zone == null) c.aurora else Brush.linearGradient(listOf(zc, lerp(zc, Color.Black, 0.3f)))
     Box(
-        Modifier
+        modifier
             .size(width = 124.dp, height = 82.dp)
             .nexusShadow(if (selected) Elevation.Medium else Elevation.Low, NexusShapes.cardSmall)
             .border(2.5.dp, stroke, NexusShapes.cardSmall)
