@@ -7,6 +7,19 @@ writes it to `app/src/main/assets/venue/nexus_expo_2026.json`.
 
 Run:  python3 -I tools/venuegen/generate.py [--preview out.svg]
 The output is deterministic (fixed random seed) so the data set can be regenerated at any time.
+
+Plan (world metres, x east, y south, angles clockwise from east):
+
+* **Hub.** The Core keynote dome sits in the middle of a paved plaza. Around it runs the covered
+  promenade under the Nexus Ring, an elevated timber deck whose top is the Summit Level (L2).
+* **Petals.** Six district halls of identical trapezoid shape face the hub, like the themed districts
+  around Al Wasl Plaza at Expo 2020 Dubai. One envelope for every hall keeps spacing and alignment
+  consistent; each district keeps its identity through its interior and its colour.
+* **Spokes.** Between two halls runs a straight court with one job: arrival, food, lounge + charging or
+  care + north gate. Courts are mirror-symmetric about the arrival axis, so the east and west halves of
+  the plan offer the same services at the same places.
+* **Summit Level.** One ring deck (conference rooms, studios, Summit Hall) with six skybridges that run
+  above the courts and carry the Launchpad startup pods.
 """
 from __future__ import annotations
 
@@ -17,82 +30,120 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from geometry import (Frame, annular_sector, centroid, chamfer_rect, circle, dist, normalize,  # noqa: E402
-                      parallelogram, point_in_poly, r2, rect, rounded_rect, stadium)
+from geometry import (Frame, annular_sector, centroid, chamfer_corners, circle, dist, normalize,  # noqa: E402
+                      parallelogram, point_in_poly, r2, rect, round_corners, rounded_rect, segment_crosses,
+                      stadium)
 import content_fallback  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "app/src/main/assets/venue/nexus_expo_2026.json"
 CONTENT_DIR = Path(__file__).resolve().parent / "content"
 
-rng = random.Random(20261210)
+SEED = 20261210
+# The first published data set scattered scenery trees with this generator before any content was drawn.
+# Those draws are skipped so that availability, seat counts, demo slots and room schedules stay identical
+# to the published Supabase seed and to the plans visitors have already saved.
+PUBLISHED_LAYOUT_DRAWS = 1436
+rng = random.Random(SEED)
+for _ in range(PUBLISHED_LAYOUT_DRAWS):
+    rng.random()
 
 CX, CY = 210.0, 225.0          # centre of The Core
-HALL_IN = 96.0                 # radius of the halls' front walls
-HALL_W, HALL_L = 84.0, 72.0
 L1, L2 = 1, 2
 
+# hub
+CORE_R = 22.0                  # keynote dome
+PLAZA_R = 28.0                 # Core Plaza around the dome
+PROMENADE_R = 48.0             # outer edge of the covered promenade
+RING_NODE_R = 38.0             # walking line of the promenade
+DECK_R0, DECK_R1 = 24.0, 60.0  # the Ring deck = Summit Level
+LIFT_R = 24.4
+
+# halls: trapezoids whose side walls run parallel-ish to the courts
+HALL_R = 62.0                  # distance from the centre to a hall's front wall
+HALL_D = 64.0                  # depth
+HALL_F = 24.0                  # half-width of the front wall
+HALL_K = math.tan(math.radians(18))   # flare: half-width grows by K per metre of depth
+SPINE = 3.0                    # half-width of each hall's central aisle
+SIDE_AISLE = 3.0               # aisle along the side walls
+SITE_APOTHEM = HALL_R + HALL_D + 10.0
+COURT_END = 144.0              # where each court meets the edge of the grounds
+
 DISTRICTS = [
-    # key,         angle, prefix, code, id-prefix
-    ("ROBOTICS",     -60, "ROB", "R"),
-    ("DIGITAL_ARTS",   0, "ART", "A"),
-    ("GREEN",         60, "GRN", "E"),
-    ("MOBILITY",     120, "MOB", "M"),
-    ("GAMING",       180, "GAM", "G"),
-    ("SPACE",        240, "SPC", "S"),
+    # key, angle (hall axis), id-prefix, code letter. The list order is the content order (do not reorder).
+    ("ROBOTICS", 60, "ROB", "R"),
+    ("DIGITAL_ARTS", 180, "ART", "A"),
+    ("GREEN", 300, "GRN", "E"),
+    ("MOBILITY", 0, "MOB", "M"),
+    ("GAMING", 120, "GAM", "G"),
+    ("SPACE", 240, "SPC", "S"),
 ]
-WEDGES = [-90, -30, 30, 90, 150, 210]
+# Pavilion numbers of the first published plan. Content is handed out pavilions first, so keeping these
+# numbers keeps every EX-<booth id> on the same company, logo and demo programme.
+PUBLISHED_PAVILIONS = {"ROBOTICS": [5, 10, 35, 36], "DIGITAL_ARTS": [29, 30], "GREEN": [22, 23],
+                       "MOBILITY": [20, 21, 22], "GAMING": [29, 30], "SPACE": [31, 32]}
+
+POD_THEMES = ["SPACE", "ROBOTICS", "GAMING", "DIGITAL_ARTS", "MOBILITY", "GREEN"]
+
+ARRIVAL, NORTH = 90, 270
+COURTS = {   # spoke angle -> job
+    ARRIVAL: "ARRIVAL", 30: "FOOD", 150: "FOOD", 330: "LOUNGE", 210: "LOUNGE", NORTH: "CARE",
+}
 
 ZONE_META = {
     "CORE": dict(name="Nexus Ring", short="Ring", color="#C08A3E", level=L1,
                  tagline="The beating heart of the expo",
-                 description="A timber ring promenade wrapped around The Core keynote dome. Every district is one boulevard away.",
+                 description="The covered promenade under the timber Ring links The Core, every district hall and every court. "
+                             "Walk the Ring and you pass all six front doors.",
                  inspired=[dict(event="Expo 2025 Osaka, Kansai", city="Osaka", venue="Yumeshima — Grand Ring",
-                                borrowed="A single circular timber promenade that links every pavilion and doubles as a landmark you can always find.")]),
+                                borrowed="An elevated timber ring you can walk under and on top of: the promenade below, the Summit Level above."),
+                           dict(event="Expo 2020 Dubai", city="Dubai", venue="Al Wasl Plaza",
+                                borrowed="Themed districts arranged as petals around one central plaza, so every district is the same short walk from the hub.")]),
     "SPACE": dict(name="Space Frontier", short="Space", color="#4C6FFF", level=L1,
                   tagline="Launch systems, satellites and life beyond orbit",
-                  description="White halls and observatory domes. The Planetarium hosts mission briefings and night-sky shows.",
+                  description="The quiet north-west hall. Booths frame the Orbital Plaza; two observatory domes and the Planetarium close the hall.",
                   inspired=[dict(event="Paris Air Show", city="Paris", venue="Paris–Le Bourget",
                                  borrowed="Flagship hardware displayed in free-standing pavilions next to the main hall.")]),
     "ROBOTICS": dict(name="Robotics Works", short="Robotics", color="#F26B1D", level=L1,
                      tagline="Machines that build, move and care",
-                     description="A strict modular grid modelled on an industrial fair, with a caged Robot Arena for live demos.",
+                     description="First hall on the right of the Main Avenue: a numbered grid of stands around a robot test lane, closed by the caged Robot Arena.",
                      inspired=[dict(event="Hannover Messe", city="Hannover", venue="Deutsche Messe exhibition grounds",
                                     borrowed="Modular stands on a numbered grid so any booth can be found by row and column."),
                                dict(event="World Robot Conference", city="Beijing", venue="Beijing Etrong International Exhibition Center",
                                     borrowed="A central competition arena surrounded by exhibitor demos.")]),
     "GAMING": dict(name="Game Arena", short="Gaming", color="#E0218A", level=L1,
                    tagline="Play first, ask questions later",
-                   description="A dark, high-contrast hall built around the 800-seat Nexus Arena for tournaments and reveals.",
+                   description="First hall on the left of the Main Avenue, where the crowds are. The 800-seat Nexus Arena stands in the middle of a dark hall.",
                    inspired=[dict(event="gamescom", city="Cologne", venue="Koelnmesse",
                                   borrowed="Halls grouped by genre, with an exhibitor search tied directly to the hall plan."),
                              dict(event="Tokyo Game Show", city="Chiba", venue="Makuhari Messe",
                                   borrowed="Big-screen stages at the centre of the hall that pull visitors through every aisle.")]),
     "DIGITAL_ARTS": dict(name="Digital Arts Gallery", short="Digital Arts", color="#8A5CF6", level=L1,
                          tagline="Art that listens, glows and reacts",
-                         description="Angled gallery walls under a saw-tooth roof lead to the Prism Dome, an immersive projection theatre.",
+                         description="Angled gallery walls under a saw-tooth roof lead to the Prism Dome. It sits between Game Arena and Space Frontier, the other hall with a dome.",
                          inspired=[dict(event="Ars Electronica Festival", city="Linz", venue="POSTCITY & Ars Electronica Center",
                                         borrowed="Works staged as a walk-through gallery with a dome for full-surround projection.")]),
     "MOBILITY": dict(name="Future Mobility", short="Mobility", color="#0BA5A0", level=L1,
                      tagline="Everything that moves people and goods",
-                     description="Vehicle showcases sit inside a live indoor test track, watched from the Grandstand.",
+                     description="Next to Robotics Works (autonomy) and Green Future (clean transport). Vehicle showcases sit inside a live indoor test track, watched from the Grandstand.",
                      inspired=[dict(event="IAA Mobility", city="Munich", venue="Messe München",
                                     borrowed="Vehicles shown in motion on a demo track instead of on static plinths."),
                                dict(event="Japan Mobility Show", city="Tokyo", venue="Tokyo Big Sight",
                                     borrowed="Concept pavilions arranged as an island you can walk all the way around.")]),
     "GREEN": dict(name="Green Future", short="Green", color="#2E9E5B", level=L1,
                   tagline="Clean energy, circular cities, living materials",
-                  description="Curved timber stands ring an indoor garden and pond, opening onto the Green Amphitheatre.",
+                  description="The calm north-east hall and the only green on the plan: curved timber stands ring an indoor garden and pond, opening onto the Green Amphitheatre.",
                   inspired=[dict(event="Expo 2020 Dubai", city="Dubai", venue="Sustainability District (Terra)",
                                  borrowed="Exhibits wrapped around a planted courtyard so the building itself is part of the story.")]),
     "CONFERENCE": dict(name="Summit Level", short="Summit", color="#5B6B8C", level=L2,
-                       tagline="Talks, workshops and meetings above the Ring",
-                       description="The upper deck of the Ring: Summit Hall, four workshop studios, twelve bookable meeting rooms and the press centre.",
+                       tagline="Talks, workshops and meetings on top of the Ring",
+                       description="The deck of the Ring: Summit Hall, four workshop studios, twelve bookable meeting rooms and the press centre. "
+                                   "The grand escalators at the end of the Main Avenue arrive at Summit Registration.",
                        inspired=[dict(event="Web Summit", city="Lisbon", venue="MEO Arena & FIL",
                                       borrowed="Conference stages kept one level apart from the expo floor, with meeting rooms bookable from the app.")]),
     "LAUNCHPAD": dict(name="Launchpad Skybridges", short="Launchpad", color="#E3A008", level=L2,
                       tagline="Early-stage startups on six skybridges",
-                      description="Each skybridge leads to a district and hosts the startups working on that theme.",
+                      description="Six skybridges run from the Ring deck above the courts. Each one hosts the startups of the district beside it and ends with stairs down into its court.",
                       inspired=[dict(event="CES — Eureka Park", city="Las Vegas", venue="Venetian Expo",
                                      borrowed="A dedicated area of small, identical pods where startups pitch side by side.")]),
 }
@@ -128,9 +179,12 @@ class Builder:
         for a, b in zip(ids, ids[1:]):
             self.edge(a, b)
 
+    def xy(self, nid: int) -> tuple[float, float]:
+        return self.nodes[nid]["x"], self.nodes[nid]["y"]
+
     def nearest_node(self, p: tuple[float, float], level: int, among: list[int] | None = None) -> int:
         pool = among if among is not None else [n["id"] for n in self.nodes if n["levelId"] == level]
-        return min(pool, key=lambda i: dist(p, (self.nodes[i]["x"], self.nodes[i]["y"])))
+        return min(pool, key=lambda i: dist(p, self.xy(i)))
 
     # scenery -----------------------------------------------------------
     def add_decor(self, kind: str, level: int, pts: list, height: float = 0.0, radius: float = 0.0,
@@ -163,162 +217,217 @@ def polar(r: float, deg: float) -> tuple[float, float]:
 
 
 def hall_frame(angle: float) -> Frame:
-    ox, oy = polar(HALL_IN, angle)
+    ox, oy = polar(HALL_R, angle)
     return Frame(ox, oy, angle)
 
 
+def spoke(angle: float) -> Frame:
+    """Frame of a court: u = lateral offset t (positive = clockwise side), v = distance s from the centre."""
+    return Frame(CX, CY, angle)
+
+
 # ───────────────────────────── hall layouts ─────────────────────────────
-# Every layout works in the hall's local frame: u ∈ [-42, 42] along the front wall, v ∈ [0, 72] inwards.
-# Each returns (outline, booths, stage, lanes_u, lanes_v, extras) where a booth is (local polygon, kind, shape, height).
+# Every hall uses the same trapezoid envelope in its local frame: u runs along the front wall (to the right of
+# a visitor walking in), v runs inward from the front wall (0) to the back wall (HALL_D). Booths are numbered
+# front-to-back by explicit row, then left-to-right, so "R14" is always further in than "R07".
 
 
-def block(u0: float, v0: float, u1: float, v1: float, cols: int, rows: int = 2) -> list[list]:
-    """Split a rectangular block into cols × rows booths (rows are back-to-back)."""
-    out = []
-    w = (u1 - u0) / cols
-    d = (v1 - v0) / rows
-    for r in range(rows):
-        for c in range(cols):
-            out.append(rect(u0 + c * w + 0.35, v0 + r * d + 0.35, u0 + (c + 1) * w - 0.35, v0 + (r + 1) * d - 0.35))
-    return out
+def half(v: float) -> float:
+    """Half-width of the hall interior at depth v."""
+    return HALL_F + HALL_K * v
 
 
-def layout_robotics():
-    outline = chamfer_rect(-42, 0, 42, 72, 8)
-    booths = []
-    cols = [(-39, -23), (-17, -3), (3, 17), (23, 39)]
-    for i, (u0, u1) in enumerate(cols):            # row 1: pavilions on the outer columns
-        if i in (0, 3):
-            booths.append((rect(u0 + 0.4, 6.4, u1 - 0.4, 15.6), "PAVILION", "BOX", 6.0))
-        else:
-            booths += [(p, "BOOTH", "BOX", 3.2) for p in block(u0, 6, u1, 16, 2)]
-    for (u0, u1) in cols:                          # row 2
-        booths += [(p, "BOOTH", "BOX", 3.2) for p in block(u0, 22, u1, 32, 2)]
-    for (u0, u1) in (cols[0], cols[3]):            # row 3 (outer columns, centre is the robot test lane)
-        booths += [(p, "BOOTH", "BOX", 3.2) for p in block(u0, 38, u1, 48, 2)]
-    for (u0, u1) in (cols[0], cols[3]):            # back corners
-        booths.append((rect(u0 + 0.4, 55.4, u1 - 0.4, 67.6), "PAVILION", "BOX", 5.0))
-    stage = (rect(-15, 54, 15, 69), "Robot Arena", "ARENA", 4.5, 300)
-    lanes_u = [-41, -20, 0, 20, 41]
-    lanes_v = [3, 19, 35, 51]
-    extras = [("PLAZA", rect(-15, 38, 15, 48), 0.0, "Test lane")]
-    return outline, booths, stage, lanes_u, lanes_v, extras
+def edge(v: float) -> float:
+    """Outer limit for stands at depth v (leaves the side aisle free)."""
+    return half(v) - SIDE_AISLE
 
 
-def layout_gaming():
-    outline = rect(-42, 0, 42, 72)
-    booths = []
-    for (u0, u1) in [(-40, -24), (-20, -5), (5, 20), (24, 40)]:
-        booths += [(p, "BOOTH", "BOX", 4.0) for p in block(u0, 6, u1, 17, 2)]
-    for side in (-1, 1):                           # side columns beside the arena
-        u0, u1 = (-40, -26) if side < 0 else (26, 40)
-        for (v0, v1) in [(24, 36), (40, 52)]:
-            booths += [(p, "BOOTH", "BOX", 4.0) for p in block(u0, v0, u1, v1, 1, 2)]
-    for (u0, u1) in [(-40, -24), (24, 40)]:        # streaming studios at the back corners
-        booths.append((rect(u0 + 0.4, 57.4, u1 - 0.4, 69.6), "PAVILION", "BOX", 7.0))
-    for (u, v) in [(-17, 59), (-7, 61), (7, 61), (17, 59)]:   # esports pods behind the arena
-        booths.append((rect(u - 3.6, v - 3, u + 3.6, v + 3), "BOOTH", "BOX", 3.0))
-    octa = circle(0, 38, 14.5, 8, 22.5)
-    stage = (octa, "Nexus Arena", "ARENA", 7.0, 800)
-    lanes_u = [-41, -22, 0, 22, 41]
-    lanes_v = [3, 20, 38, 55]
-    extras = [("SCREEN", [(-9, 22.5), (9, 22.5)], 6.0, None), ("SCREEN", [(-9, 53.5), (9, 53.5)], 6.0, None)]
-    return outline, booths, stage, lanes_u, lanes_v, extras
+def envelope() -> list:
+    return [(-HALL_F, 0), (HALL_F, 0), (half(HALL_D), HALL_D), (-half(HALL_D), HALL_D)]
 
 
-def layout_space():
-    outline = rect(-42, 0, 42, 60)
-    booths = []
-    for (u0, u1) in [(-40, -24), (-20, -5), (5, 20), (24, 40)]:
-        booths += [(p, "BOOTH", "BOX", 3.4) for p in block(u0, 6, u1, 17, 2)]
-    for (u0, u1) in [(-40, -24), (24, 40)]:
-        booths += [(p, "BOOTH", "BOX", 3.4) for p in block(u0, 23, u1, 35, 2)]
-    for (u0, u1) in [(-40, -24), (24, 40)]:
-        booths += [(p, "BOOTH", "BOX", 3.4) for p in block(u0, 41, u1, 53, 2, 1)]
-    for (u0, u1) in [(-17, -6), (6, 17)]:
-        booths += [(p, "BOOTH", "BOX", 3.4) for p in block(u0, 46, u1, 57, 1, 1)]
-    # observatory domes behind the hall (outside the outline, linked by short corridors)
-    booths.append((circle(-26, 74, 8.5, 20), "PAVILION", "DOME", 8.0))
-    booths.append((circle(26, 74, 8.5, 20), "PAVILION", "DOME", 8.0))
-    stage = (circle(0, 78, 12, 24), "Planetarium", "DOME", 12.0, 220)
-    lanes_u = [-41, -22, 0, 22, 41]
-    lanes_v = [3, 20, 38, 58.5]
-    extras = [("PLAZA", circle(0, 29, 10.5, 28), 0.0, "Orbital Plaza"),
-              ("CORRIDOR", rect(-4, 59, 4, 67), 0.0, None),
-              ("CORRIDOR", rect(-28, 59, -24, 66.5), 0.0, None),
-              ("CORRIDOR", rect(24, 59, 28, 66.5), 0.0, None)]
-    return outline, booths, stage, lanes_u, lanes_v, extras
+class Layout:
+    """Interior of one hall: stands, the district stage, aisles for the walking graph and scenery."""
+
+    def __init__(self, outline: list) -> None:
+        self.outline = outline
+        self.booths: list[dict] = []
+        self.stage: tuple | None = None
+        self.rows_v: list[float] = []       # cross aisles
+        self.lanes_u: list[float] = []      # extra lane offsets (positive values, mirrored)
+        self.loops: list[list] = []         # extra walking loops (local polylines, closed)
+        self.links: list[tuple] = []        # extra walking segments (local)
+        self.side_door_v = 0.0
+        self.extras: list[tuple] = []
+
+    def booth(self, poly, row, kind="BOOTH", shape="BOX", h=3.2) -> None:
+        self.booths.append(dict(poly=poly, row=row, kind=kind, shape=shape, height=h))
+
+    def row(self, u0, u1, v0, v1, n, row, gap=0.35, **kw) -> None:
+        """n equal stands between u0 and u1."""
+        w = (u1 - u0) / n
+        for i in range(n):
+            self.booth(rect(u0 + i * w + gap, v0 + gap, u0 + (i + 1) * w - gap, v1 - gap), row, **kw)
+
+    def pair(self, v0, v1, n, row, inner=SPINE, outer=None, **kw) -> None:
+        """n stands on each side of the spine, from the spine aisle to the side aisle (measured at v0)."""
+        e = outer if outer is not None else edge(v0)
+        self.row(-e, -inner, v0, v1, n, row, **kw)
+        self.row(inner, e, v0, v1, n, row, **kw)
+
+    def block(self, v0, v1, n, row, **kw) -> None:
+        """Back-to-back stands: two rows that share the band [v0, v1]."""
+        e = kw.pop("outer", None) or edge(v0)
+        mid = (v0 + v1) / 2
+        self.pair(v0, mid, n, row, outer=e, **kw)
+        self.pair(mid, v1, n, row + 1, outer=e, **kw)
+
+    def gallery(self, u0, u1, v0, v1, n, row, skew, gap=0.4, **kw) -> None:
+        """Parallelogram stands (angled gallery walls); the skew stays inside each stand's cell."""
+        w = (u1 - u0) / n
+        for i in range(n):
+            x0 = u0 + i * w + gap + max(0.0, -skew)
+            self.booth(parallelogram(x0, v0 + gap, w - 2 * gap - abs(skew), v1 - v0 - 2 * gap, skew), row, **kw)
 
 
-def layout_digital_arts():
-    outline = rect(-42, 0, 42, 72)
-    booths = []
-    for row, v0 in enumerate([7, 21, 35]):
-        skew = 2.6 if row % 2 == 0 else -2.6
-        for side in (-1, 1):
-            for i in range(4):
-                u0 = (-40 + i * 9.0) if side < 0 else (5 + i * 9.0)
-                booths.append((parallelogram(u0 + 0.5, v0, 7.6, 7.0, skew), "BOOTH", "GALLERY", 4.2))
-    for (u0, u1) in [(-40, -24), (24, 40)]:
-        booths += [(p, "BOOTH", "GALLERY", 4.2) for p in block(u0, 47, u1, 59, 1, 2)]
-    booths.append((rect(-39.6, 61.4, -24.4, 69.6), "PAVILION", "GALLERY", 6.5))
-    booths.append((rect(24.4, 61.4, 39.6, 69.6), "PAVILION", "GALLERY", 6.5))
-    stage = (circle(0, 57, 12.5, 6, 30), "Prism Dome", "DOME", 10.0, 180)
-    lanes_u = [-41, -21, 0, 21, 41]
-    lanes_v = [3.5, 17.5, 31.5, 45]
-    extras = [("ROOF", [(-42, 16), (42, 16)], 0.0, None), ("ROOF", [(-42, 30), (42, 30)], 0.0, None),
-              ("ROOF", [(-42, 44), (42, 44)], 0.0, None)]
-    return outline, booths, stage, lanes_u, lanes_v, extras
+def layout_robotics() -> Layout:
+    L = Layout(chamfer_corners(envelope(), 5))
+    # row 1: four stands flanking the robot welcome plaza at the door
+    L.row(-edge(5), -9, 5, 10, 2, 1)
+    L.row(9, edge(5), 5, 10, 2, 1)
+    # row 2: corner pavilions and four stands between them
+    e = edge(13)
+    L.booth(rect(-e, 13.4, -e + 10, 21.6), 2, kind="PAVILION", h=6.0)
+    L.row(-e + 10.6, -SPINE, 13, 18.5, 2, 2)
+    L.row(SPINE, e - 10.6, 13, 18.5, 2, 2)
+    L.booth(rect(e - 10, 13.4, e, 21.6), 2, kind="PAVILION", h=6.0)
+    L.block(25, 35, 4, 3)                    # rows 3–4: modular grid
+    L.pair(38, 44, 4, 5, h=3.4)              # row 5 faces the arena
+    e = edge(49)
+    L.booth(rect(-e, 49.4, -e + 13.6, 61.6), 6, kind="PAVILION", h=5.0)
+    L.booth(rect(e - 13.6, 49.4, e, 61.6), 6, kind="PAVILION", h=5.0)
+    L.stage = (rect(-15, 49, 15, 62), "Robot Arena", "ARENA", 4.5, 300)
+    L.rows_v = [2.5, 11.5, 23.3, 36.5, 46.5]
+    L.lanes_u = [16.0]
+    L.side_door_v = 23.3
+    L.extras = [("PLAZA", rect(-SPINE + 0.6, 19, SPINE - 0.6, 48.5), 0.0, "Robot test lane")]
+    return L
 
 
-def layout_mobility():
-    outline = rounded_rect(-42, 0, 42, 72, 18)
-    booths = []
-    for (u0, u1) in [(-38, -22), (-19, -5), (5, 19), (22, 38)]:
-        booths += [(p, "BOOTH", "BOX", 3.6) for p in block(u0, 4, u1, 14, 2)]
-    for side in (-1, 1):
-        u0, u1 = (-41, -34) if side < 0 else (34, 41)
-        for (v0, v1) in [(22, 30), (32, 40), (42, 50)]:
-            booths.append((rect(u0 + 0.3, v0 + 0.3, u1 - 0.3, v1 - 0.3), "BOOTH", "BOX", 3.6))
-    for u in (-13, 0, 13):                         # vehicle showcases on the infield
-        booths.append((rect(u - 5, 33, u + 5, 43), "PAVILION", "PODIUM", 2.4))
-    for (u0, u1) in [(-34, -22), (22, 34)]:
-        booths += [(p, "BOOTH", "BOX", 3.6) for p in block(u0, 61, u1, 69, 2, 1)]
-    stage = (rect(-18, 62, 18, 70), "Grandstand", "PODIUM", 5.0, 400)
-    lanes_u = [-31, -20, 0, 20, 31]
-    lanes_v = [17.5, 38, 57]
-    extras = [("TRACK", stadium(0, 38, 62, 17.5, 16), 0.0, "Test Track")]
-    return outline, booths, stage, lanes_u, lanes_v, extras
+def layout_gaming() -> Layout:
+    L = Layout(envelope())
+    L.block(5, 15, 3, 1, h=4.0)                       # rows 1–2 at the door
+    for row, (v0, v1) in ((3, (19, 29)), (5, (32, 42))):  # stand blocks either side of the arena
+        L.block(v0, v1, 2, row, inner=17.0, h=4.0)
+    e = edge(51)
+    L.booth(rect(-e, 51.4, -e + 14.6, 62.4), 7, kind="PAVILION", h=7.0)   # streaming studios
+    L.booth(rect(e - 14.6, 51.4, e, 62.4), 7, kind="PAVILION", h=7.0)
+    L.stage = (circle(0, 33, 13.5, 8, 22.5), "Nexus Arena", "ARENA", 7.0, 800)
+    L.rows_v = [2.5, 17, 30.5, 45.5, 49.5]
+    L.lanes_u = [15.2]
+    L.side_door_v = 30.5
+    L.extras = [("PLAZA", rect(-20, 51.5, 20, 62.5), 0.0, "Fan zone"),
+                ("SCREEN", [(-9, 17.6), (9, 17.6)], 6.0, None), ("SCREEN", [(-9, 49.2), (9, 49.2)], 6.0, None)]
+    return L
 
 
-def layout_green():
-    outline = rounded_rect(-42, 0, 42, 72, 26)
-    booths = []
-    gc = (0.0, 27.0)
+def layout_space() -> Layout:
+    L = Layout(chamfer_corners(envelope(), 3))
+    L.block(5, 15, 3, 1, h=3.4)
+    L.block(18, 28, 2, 3, inner=12.0, h=3.4)               # stands framing the Orbital Plaza
+    L.block(31, 41, 2, 5, inner=12.0, h=3.4)
+    L.pair(44, 49, 1, 7, inner=14.0, outer=23.0, h=3.4)
+    L.booth(circle(-31, 56, 6.2, 20), 8, kind="PAVILION", shape="DOME", h=8.0)   # observatory domes
+    L.booth(circle(31, 56, 6.2, 20), 8, kind="PAVILION", shape="DOME", h=8.0)
+    L.stage = (circle(0, 54.5, 9.2, 24), "Planetarium", "DOME", 12.0, 220)
+    L.rows_v = [2.5, 16.5, 29.5, 42.5]
+    L.lanes_u = [10.5]
+    L.side_door_v = 29.5
+    L.extras = [("PLAZA", circle(0, 29.5, 8.5, 28), 0.0, "Orbital Plaza")]
+    return L
+
+
+def layout_digital_arts() -> Layout:
+    L = Layout(envelope())
+    for row, (v0, v1, n, inner) in enumerate([(6, 13, 3, SPINE), (17, 24, 3, SPINE), (28, 35, 4, SPINE), (39, 46, 4, 11.0)], start=1):
+        skew = 1.6 if row % 2 else -1.6
+        e = edge(v0)
+        L.gallery(-e, -inner, v0, v1, n, row, -skew, shape="GALLERY", h=4.2)    # mirrored about the spine
+        L.gallery(inner, e, v0, v1, n, row, skew, shape="GALLERY", h=4.2)
+    e = edge(51)
+    L.booth(rect(-e, 51.4, -e + 14, 62), 5, kind="PAVILION", shape="GALLERY", h=6.5)
+    L.booth(rect(e - 14, 51.4, e, 62), 5, kind="PAVILION", shape="GALLERY", h=6.5)
+    L.stage = (circle(0, 54.5, 9.5, 6, 30), "Prism Dome", "DOME", 10.0, 180)
+    L.rows_v = [3, 15, 26, 37, 48.5]
+    L.lanes_u = [14.0]
+    L.side_door_v = 26
+    L.extras = [("ROOF", [(-half(v), v), (half(v), v)], 0.0, None) for v in (15, 26, 37)]
+    return L
+
+
+def layout_mobility() -> Layout:
+    L = Layout(round_corners(envelope(), 10, 4))
+    L.block(4, 15, 3, 1, h=3.6)                                   # rows 1–2: suppliers at the door
+    L.pair(18, 23, 2, 3, outer=15.0, h=3.6)                       # row 3: in front of the track
+    for row, (v0, v1) in ((4, (24, 30)), (6, (45, 51))):           # trackside stands
+        e = edge(v0)
+        L.booth(rect(-e, v0, -e + 6.5, v1), row, h=3.6)
+        L.booth(rect(e - 6.5, v0, e, v1), row, h=3.6)
+    e = edge(34)
+    L.booth(rect(-e, 34, -e + 6.5, 40), 5, h=3.6)
+    for u in (-10, 0, 10):                                          # vehicle showcases on the infield
+        L.booth(rect(u - 3.5, 34, u + 3.5, 40), 5, kind="PAVILION", shape="PODIUM", h=2.4)
+    L.booth(rect(e - 6.5, 34, e, 40), 5, h=3.6)
+    L.row(-34, -19, 53, 60, 2, 7, h=3.6)                           # beside the Grandstand
+    L.row(19, 34, 53, 60, 2, 7, h=3.6)
+    L.stage = (rect(-16, 53, 16, 61), "Grandstand", "PODIUM", 5.0, 400)
+    L.rows_v = [2, 16.5, 31, 42.5, 52]
+    L.lanes_u = [17.0]
+    L.side_door_v = 42.5
+    L.extras = [("TRACK", stadium(0, 38, 42, 10), 0.0, "Test Track")]
+    return L
+
+
+def layout_green() -> Layout:
+    L = Layout(round_corners(envelope(), 16, 5))
+    gc = (0.0, 30.0)
 
     def sector(r0, r1, a0, a1):
         return annular_sector(gc[0], gc[1], r0, r1, a0, a1, 3)
 
-    # inner ring around the garden (gaps toward the entrance and toward the stage)
-    for a0 in (-60, -20, 20, 112, 152, 192):
-        booths.append((sector(13.5, 19.0, a0 + 1, a0 + 35), "BOOTH", "BOX", 3.0))
-    # outer ring
-    for a0 in (-70, -40, -10, 20, 102, 132, 162, 192, 222):
-        booths.append((sector(23.0, 29.0, a0 + 1, a0 + 27), "BOOTH", "BOX", 3.0))
-    for side in (-1, 1):                           # straight stands along the side walls
-        u0, u1 = (-41, -33.5) if side < 0 else (33.5, 41)
-        for (v0, v1) in [(18, 26), (28, 36), (38, 46)]:
-            booths.append((rect(u0, v0 + 0.3, u1, v1 - 0.3), "BOOTH", "BOX", 3.0))
-    booths.append((rect(-36, 50, -22, 62), "PAVILION", "BOX", 6.0))
-    booths.append((rect(22, 50, 36, 62), "PAVILION", "BOX", 6.0))
-    stage = (annular_sector(0, 70, 3, 13, 180, 360, 10), "Green Amphitheatre", "PODIUM", 2.0, 350)
-    lanes_u = [-31, -21, 0, 21, 31]
-    lanes_v = [6, 27, 48]
-    extras = [("LAWN", circle(gc[0], gc[1], 10.5, 28), 0.0, None),
-              ("WATER", circle(gc[0] + 1.5, gc[1] + 1, 5.2, 22), 0.0, None),
-              ("TREE", [(gc[0] - 6, gc[1] - 5)], 4.0, None), ("TREE", [(gc[0] + 6, gc[1] - 6)], 5.0, None),
-              ("TREE", [(gc[0] - 7, gc[1] + 5)], 4.5, None), ("TREE", [(gc[0] + 8, gc[1] + 4)], 3.5, None)]
-    return outline, booths, stage, lanes_u, lanes_v, extras
+    def row_of(poly):
+        return 1 + round(centroid(poly)[1] / 6)
+
+    # garden ring: gaps toward the door (270°) and toward the amphitheatre (90°)
+    for a0, a1 in ((-65, -22.3), (-21.3, 21.3), (22.3, 65)):
+        for lo, hi in ((a0, a1), (180 - a1, 180 - a0)):
+            p = sector(10.0, 14.0, lo + 0.5, hi - 0.5)
+            L.booth(p, row_of(p), h=3.0)
+    for a0, a1 in ((-62, -32), (-31, 0), (1, 31), (32, 62)):
+        for lo, hi in ((a0, a1), (180 - a1, 180 - a0)):
+            p = sector(17.0, 21.0, lo + 0.6, hi - 0.6)
+            L.booth(p, row_of(p), h=3.0)
+    for v0 in (24, 32, 40):                                          # stands along the side walls
+        e = edge(v0)
+        for p in (rect(-e, v0 + 0.3, -e + 5.5, v0 + 5.7), rect(e - 5.5, v0 + 0.3, e, v0 + 5.7)):
+            L.booth(p, row_of(p), h=3.0)
+    island = circle(gc[0], gc[1], 2.4, 16)                           # the Living Lab on the pond's island
+    L.booth(island, row_of(island), shape="CYLINDER", h=3.0)
+    e = edge(52)
+    L.booth(rect(-e + 4, 52, -e + 19, 62), 99, kind="PAVILION", h=6.0)
+    L.booth(rect(e - 19, 52, e - 4, 62), 99, kind="PAVILION", h=6.0)
+    L.stage = (annular_sector(0, 64, 3, 12, 180, 360, 10), "Green Amphitheatre", "PODIUM", 2.0, 350)
+    L.rows_v = [2.5, 48.5]
+    L.side_door_v = 30.0
+    L.loops = [circle(gc[0], gc[1], 15.5, 12, -90), circle(gc[0], gc[1], 23.0, 16, -90)]
+    side = half(gc[1]) - 1.5
+    L.links = [((0, 2.5), (0, gc[1] - 23)), ((0, gc[1] - 23), (0, gc[1] - 15.5)), ((0, gc[1] + 15.5), (0, gc[1] + 23)),
+               ((0, gc[1] + 23), (0, 48.5)), ((23, gc[1]), (side, gc[1])), ((-23, gc[1]), (-side, gc[1]))]
+    L.extras = [("LAWN", circle(gc[0], gc[1], 8.8, 32), 0.0, "Indoor garden"),
+                ("WATER", circle(gc[0], gc[1], 4.8, 28), 0.0, None),
+                ("TREE", [(gc[0] - 6.0, gc[1] - 5.0)], 1.5, None), ("TREE", [(gc[0] + 6.2, gc[1] - 4.6)], 1.3, None),
+                ("TREE", [(gc[0] - 5.8, gc[1] + 5.4)], 1.2, None), ("TREE", [(gc[0] + 6.0, gc[1] + 5.0)], 1.4, None)]
+    return L
 
 
 LAYOUTS = {"ROBOTICS": layout_robotics, "GAMING": layout_gaming, "SPACE": layout_space,
@@ -327,193 +436,13 @@ LAYOUTS = {"ROBOTICS": layout_robotics, "GAMING": layout_gaming, "SPACE": layout
 # ───────────────────────────── level 1 ─────────────────────────────
 
 ring_nodes: dict[int, int] = {}
-hall_entrance_nodes: dict[str, int] = {}
+court_nodes: dict[int, list[int]] = {}
+side_doors: dict[int, list[int]] = {}         # court angle -> hall side doors opening onto it
 booth_slots: dict[str, list[dict]] = {}
 stage_objects: dict[str, dict] = {}
 
-
-def build_ring_and_core():
-    # site ground + lawns are added at the end (they need the final bounds)
-    B.add_decor("PLAZA", L1, circle(CX, CY, 34, 64), label="Core Plaza")
-    B.add_decor("CORRIDOR", L1, annular_sector(CX, CY, 34, 47, 0, 360, 4))
-    for deg in range(0, 360, 15):
-        ring_nodes[deg] = B.node(polar(40.5, deg), L1)
-    degs = sorted(ring_nodes)
-    for i, d in enumerate(degs):
-        B.edge(ring_nodes[d], ring_nodes[degs[(i + 1) % len(degs)]])
-    core_doors = []
-    for deg in (90, 270, 0, 180):
-        door = B.node(polar(23.5, deg), L1, "DOOR")
-        B.edge(door, ring_nodes[deg % 360])
-        core_doors.append(door)
-    core = B.add_object("CORE-HALL", "CORE", "HALL", L1, "CORE", "The Core", circle(CX, CY, 22, 40), 18.0, "DOME",
-                        entrance=polar(23.5, 90), nav_pool=core_doors, capacity=1200,
-                        description="The 1,200-seat keynote dome at the centre of the Ring. Keynotes by day, the Night at NEXUS show after dark.",
-                        tags=["keynote", "show", "main stage"])
-    stage_objects["CORE"] = core
-    # the timber Ring canopy (the expo's landmark) floats above the promenade
-    B.add_decor("RING", L1, annular_sector(CX, CY, 41.5, 47, 0, 360, 3), height=9.0, label="Nexus Ring")
-
-
-def build_districts():
-    for key, angle, prefix, code in DISTRICTS:
-        f = hall_frame(angle)
-        outline, booths, stage, lanes_u, lanes_v, extras = LAYOUTS[key]()
-        world_outline = f.poly(outline)
-        B.add_decor("FLOOR", L1, world_outline, height=0.5, zone=key)
-        # boulevard from the ring to the hall entrance
-        B.add_decor("CORRIDOR", L1, Frame(*polar(46, angle), angle).poly(rect(-6.5, -1, 6.5, HALL_IN - 46 + 1)))
-        blvd = [ring_nodes[angle % 360], B.node(polar(58, angle), L1), B.node(polar(72, angle), L1),
-                B.node(polar(86, angle), L1)]
-        entrance = B.node(f.to_world(0, 0), L1, "DOOR")
-        B.chain(blvd + [entrance])
-        hall_entrance_nodes[key] = entrance
-        # aisle lattice
-        lattice: dict[tuple[float, float], int] = {}
-        for u in lanes_u:
-            for v in lanes_v:
-                lattice[(u, v)] = B.node(f.to_world(u, v), L1)
-        for i, u in enumerate(lanes_u):
-            for j, v in enumerate(lanes_v):
-                if i + 1 < len(lanes_u):
-                    B.edge(lattice[(u, v)], lattice[(lanes_u[i + 1], v)])
-                if j + 1 < len(lanes_v):
-                    B.edge(lattice[(u, v)], lattice[(u, lanes_v[j + 1])])
-        B.edge(entrance, lattice[(0, lanes_v[0])] if (0, lanes_v[0]) in lattice else
-               min(lattice.values(), key=lambda n: dist((B.nodes[n]["x"], B.nodes[n]["y"]), f.to_world(0, 0))))
-        pool = list(lattice.values())
-        # side doors toward the neighbouring wedges
-        for side in (-1, 1):
-            door = B.node(f.to_world(side * 46, lanes_v[len(lanes_v) // 2]), L1, "DOOR")
-            B.edge(door, lattice[(lanes_u[0] if side < 0 else lanes_u[-1], lanes_v[len(lanes_v) // 2])])
-        for kind, pts, h, label in extras:
-            if kind == "TREE":
-                B.add_decor("TREE", L1, f.poly(pts), height=h, radius=2.2, zone=key)
-            elif kind in ("SCREEN", "ROOF"):
-                B.add_decor(kind, L1, f.poly(pts), height=h, zone=key, keep_order=True)
-            elif kind == "TRACK":
-                B.add_decor("TRACK", L1, f.poly(pts), zone=key, label=label, keep_order=True)
-            else:
-                B.add_decor(kind, L1, f.poly(pts), height=h, zone=key, label=label)
-        # stage
-        s_poly, s_name, s_shape, s_h, s_cap = stage
-        s_world = f.poly(s_poly)
-        stage_obj = B.add_object(f"{prefix}-STAGE", f"{code}·S", "STAGE", L1, key, s_name, s_world, s_h, s_shape,
-                                 nav_pool=pool, capacity=s_cap)
-        stage_objects[key] = stage_obj
-        if key == "SPACE":   # domes sit outside the hall: give them their own walkway
-            back = B.node(f.to_world(0, 62), L1)
-            B.edge(back, lattice[(0, lanes_v[-1])])
-            for u in (-26, 26):
-                n = B.node(f.to_world(u, 63.5), L1)
-                B.edge(n, lattice[(u if (u, lanes_v[-1]) in lattice else (-22 if u < 0 else 22), lanes_v[-1])])
-            pool = pool + [back]
-            stage_obj["navNodeId"] = back
-        # booths
-        slots = []
-        for idx, (poly, kind, shape, h) in enumerate(booths):
-            world = f.poly(poly)
-            c = centroid(world)
-            slots.append(dict(poly=world, kind=kind, shape=shape, height=h, center=c,
-                              local=centroid(poly)))
-        # number booths front-to-back, left-to-right in the local frame
-        slots.sort(key=lambda s: (round(s["local"][1] / 6), s["local"][0]))
-        booth_slots[key] = []
-        for n, s in enumerate(slots, start=1):
-            ent_node = B.nearest_node(s["center"], L1, pool)
-            s["nav"] = ent_node
-            s["id"] = f"{prefix}-{n:02d}"
-            s["code"] = f"{code}{n:02d}"
-            booth_slots[key].append(s)
-
-
-def build_wedges():
-    """Landscape, gates and services in the six wedges between the districts."""
-    services = {
-        -90: [("ENTRANCE", "North Gate", 150), ("INFO", "North Info Point", 64)],
-        -30: [("LOUNGE", "Orbit VIP Lounge", 120), ("FOOD", "Orbit Food Hall", 80)],
-        30: [("FOOD", "Garden Kitchen", 82), ("CHARGING", "Charge Bar East", 120)],
-        90: [("ENTRANCE", "Main Gate", 162), ("INFO", "Main Info Desk", 64), ("FIRST_AID", "First Aid", 112)],
-        150: [("LOUNGE", "Creator Lounge", 120), ("FOOD", "Pit Lane Diner", 80)],
-        210: [("ENTRANCE", "West Gate", 150), ("CHARGING", "Charge Bar West", 100)],
-    }
-    counter: dict[str, int] = {}
-    for deg in WEDGES:
-        a = deg % 360
-        path = [ring_nodes[a]]
-        for r in (58, 80, 104, 128, 152):
-            path.append(B.node(polar(r, deg), L1))
-        B.chain(path)
-        B.add_decor("CORRIDOR", L1, Frame(*polar(47, deg), deg).poly(rect(-3.2, 0, 3.2, 108)))
-        # lawns either side of the footpath
-        for side in (-1, 1):
-            a0, a1 = (deg - 22, deg - 2.6) if side < 0 else (deg + 2.6, deg + 22)
-            B.add_decor("LAWN", L1, annular_sector(CX, CY, 52, 158, a0, a1, 4))
-        # connect the hall side doors of both neighbours to this footpath
-        for n in B.nodes:
-            if n["kind"] == "DOOR" and n["levelId"] == L1:
-                p = (n["x"], n["y"])
-                rr = dist(p, (CX, CY))
-                ang = math.degrees(math.atan2(p[1] - CY, p[0] - CX))
-                diff = (ang - deg + 540) % 360 - 180
-                if 100 < rr < 175 and abs(diff) < 30 and n["id"] not in hall_entrance_nodes.values():
-                    B.edge(n["id"], B.nearest_node(p, L1, path))
-        for stype, name, r in services[deg]:
-            counter[stype] = counter.get(stype, 0) + 1
-            sid = f"SRV-{stype.replace('_', '')}-{counter[stype]}"
-            off = 9.5 if stype not in ("ENTRANCE",) else 0
-            side = 1 if (counter[stype] + deg) % 2 == 0 else -1
-            fr = Frame(*polar(r, deg), deg)
-            if stype == "ENTRANCE":
-                poly = fr.poly(rect(-11, -3, 11, 5))
-                h, shape = 5.0, "BOX"
-            elif stype == "FOOD":
-                poly = fr.poly(rounded_rect(side * off - 8, -6, side * off + 8, 6, 3))
-                h, shape = 4.0, "BOX"
-            elif stype == "LOUNGE":
-                poly = fr.poly(rounded_rect(side * off - 7, -6, side * off + 7, 6, 5))
-                h, shape = 4.5, "BOX"
-            else:
-                poly = fr.poly(rounded_rect(side * 7 - 3, -3, side * 7 + 3, 3, 1.5))
-                h, shape = 3.0, "CYLINDER" if stype in ("INFO", "CHARGING") else "BOX"
-            ent = fr.to_world(side * 3 if stype not in ("ENTRANCE",) else 0, 0)
-            B.add_object(sid, SERVICE_CODES[stype] + str(counter[stype]), "SERVICE", L1, "CORE", name, poly, h, shape,
-                         entrance=ent, nav_pool=path, serviceType=stype, description=SERVICE_DESC[stype])
-        # trees: scattered on the lawns, never inside a hall, a service building or on a path
-        blockers = [[(q["x"], q["y"]) for q in d["points"]] for d in B.decor
-                    if d["levelId"] == L1 and d["kind"] in ("FLOOR", "WATER", "PLAZA")]
-        blockers += [[(q["x"], q["y"]) for q in o["footprint"]] for o in B.objects if o["levelId"] == L1]
-        placed = 0
-        for _try in range(400):
-            if placed >= 26:
-                break
-            rr = rng.uniform(55, 165)
-            aa = deg + rng.uniform(-24, 24)
-            if abs(aa - deg) < 4.5:
-                continue
-            p = polar(rr, aa)
-            if any(point_in_poly(p, poly) or min(dist(p, q) for q in poly) < 4 for poly in blockers):
-                continue
-            if any(d["kind"] == "TREE" and dist(p, (d["points"][0]["x"], d["points"][0]["y"])) < 7 for d in B.decor[-30:]):
-                continue
-            B.add_decor("TREE", L1, [p], height=rng.uniform(4, 9), radius=rng.uniform(2.2, 3.6))
-            placed += 1
-    # restrooms beside every hall entrance
-    for i, (key, angle, prefix, code) in enumerate(DISTRICTS, start=1):
-        fr = Frame(*polar(80, angle), angle)
-        poly = fr.poly(rect(9, -4, 16, 4))
-        B.add_object(f"SRV-WC-{i}", f"WC{i}", "SERVICE", L1, "CORE", f"Restrooms · {ZONE_META[key]['short']}", poly, 3.0,
-                     entrance=fr.to_world(8.5, 0), serviceType="RESTROOM", description=SERVICE_DESC["RESTROOM"])
-    # main avenue + reflecting pools at the Main Gate, a garden plaza at the North Gate
-    B.add_decor("CORRIDOR", L1, Frame(*polar(47, 90), 90).poly(rect(-9, 0, 9, 130)), label="Main Avenue")
-    B.add_decor("WATER", L1, Frame(*polar(60, 90), 90).poly(rounded_rect(-24, 0, -11, 80, 6)))
-    B.add_decor("WATER", L1, Frame(*polar(60, 90), 90).poly(rounded_rect(11, 0, 24, 80, 6)))
-    B.add_decor("CORRIDOR", L1, Frame(*polar(47, -90), -90).poly(rect(-7, 0, 7, 112)), label="North Avenue")
-    B.add_decor("PLAZA", L1, circle(*polar(176, 90), 22, 40), label="Expo Forecourt")
-
-
 SERVICE_CODES = dict(INFO="i", FOOD="F", LOUNGE="L", RESTROOM="WC", FIRST_AID="+", ENTRANCE="Gate ", CHARGING="⚡",
-                     ELEVATOR="EV", ESCALATOR="ES")
+                     ELEVATOR="EV", ESCALATOR="ES", CLOAKROOM="CL")
 SERVICE_DESC = dict(
     INFO="Maps, lost & found, accessibility help and badge reprints.",
     FOOD="Hot food, coffee and vegetarian options. Card and QR payments only.",
@@ -524,25 +453,234 @@ SERVICE_DESC = dict(
     CHARGING="Free fast-charging lockers for phones and laptops.",
     ELEVATOR="Step-free lift between the Expo Floor and the Summit Level.",
     ESCALATOR="Escalator between the Expo Floor and the Summit Level.",
+    CLOAKROOM="Coats, luggage and large bags, free of charge until closing.",
 )
 
-vertical_links: list[tuple[str, float, str]] = [
-    ("ELEVATOR", 30, "EV1"), ("ELEVATOR", 150, "EV2"), ("ELEVATOR", 270, "EV3"),
-    ("ESCALATOR", 330, "ES1"), ("ESCALATOR", 210, "ES2"),
-]
+# Vertical circulation sits where the spokes meet the Ring: the grand escalators at the end of the Main Avenue,
+# lifts at the food courts (the busiest step-free spots) and at the north court.
+LIFTS = [("EV1", 30), ("EV2", 150), ("EV3", NORTH)]
+ESCALATORS = [("ES1", -6.5), ("ES2", 6.5)]     # lateral offsets on the arrival axis
+ESCALATOR_S = (35.0, 45.0)
 
 
-def build_vertical_l1():
-    for stype, deg, code in vertical_links:
-        p = polar(29.5, deg)
-        kind = "ELEVATOR" if stype == "ELEVATOR" else "ESCALATOR"
-        n = B.node(p, L1, kind)
-        B.edge(n, ring_nodes[int(round(deg / 15.0) * 15) % 360])
-        fr = Frame(*p, deg)
-        poly = fr.poly(rect(-2.4, -2.2, 2.4, 2.2) if stype == "ELEVATOR" else rect(-1.8, -4.5, 1.8, 4.5))
-        B.add_object(f"SRV-{code}-L1", code, "SERVICE", L1, "CORE",
-                     ("Lift " if stype == "ELEVATOR" else "Escalator ") + code[-1] + " → Summit Level", poly,
-                     4.0, entrance=p, nav_pool=[n], serviceType=stype, description=SERVICE_DESC[stype])
+def to_court(c: float, p: tuple[float, float]) -> tuple[float, float]:
+    """World point -> (t, s) in the frame of the court at angle c."""
+    a = math.radians(c)
+    dx, dy = p[0] - CX, p[1] - CY
+    return dx * -math.sin(a) + dy * math.cos(a), dx * math.cos(a) + dy * math.sin(a)
+
+
+def court_wall(c: float, s: float) -> float:
+    """Distance from the court axis to the hall walls at distance s from the centre."""
+    f = hall_frame(c + 30)
+    t0, s0 = to_court(c, f.to_world(-HALL_F, 0))
+    t1, s1 = to_court(c, f.to_world(-half(HALL_D), HALL_D))
+    return t0 + (t1 - t0) * (s - s0) / (s1 - s0)
+
+
+def court_box(c: float, s0: float, s1: float, side: int, inner: float, margin: float = 1.6) -> list:
+    """A building on one side of a court's walkway, aligned with the court and clear of both hall walls."""
+    outer = court_wall(c, s0) - margin
+    t0, t1 = (inner, outer) if side > 0 else (-outer, -inner)
+    return spoke(c).poly(rect(t0, s0, t1, s1))
+
+
+def build_hub() -> None:
+    B.add_decor("PLAZA", L1, circle(CX, CY, PLAZA_R, 64), label="Core Plaza")
+    B.add_decor("CORRIDOR", L1, annular_sector(CX, CY, PLAZA_R, PROMENADE_R, 0, 360, 4), label="Ring Promenade")
+    for deg in range(0, 360, 15):
+        ring_nodes[deg] = B.node(polar(RING_NODE_R, deg), L1)
+    degs = sorted(ring_nodes)
+    for i, d in enumerate(degs):
+        B.edge(ring_nodes[d], ring_nodes[degs[(i + 1) % len(degs)]])
+    core_doors = []
+    for deg in (90, 270, 0, 180):
+        door = B.node(polar(CORE_R + 1.5, deg), L1, "DOOR")
+        B.edge(door, ring_nodes[deg % 360])
+        core_doors.append(door)
+    core = B.add_object("CORE-HALL", "CORE", "HALL", L1, "CORE", "The Core", circle(CX, CY, CORE_R, 40), 18.0, "DOME",
+                        entrance=polar(CORE_R + 1.5, 90), nav_pool=core_doors, capacity=1200,
+                        description="The 1,200-seat keynote dome at the centre of the Ring. Keynotes by day, the Night at NEXUS show after dark.",
+                        tags=["keynote", "show", "main stage"])
+    stage_objects["CORE"] = core
+    # the rim of the elevated timber Ring (its deck is the Summit Level)
+    B.add_decor("RING", L1, annular_sector(CX, CY, DECK_R1 - 5.5, DECK_R1, 0, 360, 3), height=8.0, label="Nexus Ring")
+
+
+def lane_point(outline: list, u: float, v: float) -> tuple[float, float]:
+    """Pulls a side-lane point inside rounded or chamfered hall corners."""
+    while not point_in_poly((u, v), outline) and abs(u) > 1:
+        u -= math.copysign(0.5, u)
+    return (u, v)
+
+
+def build_halls() -> None:
+    for key, angle, prefix, code in DISTRICTS:
+        f = hall_frame(angle)
+        L = LAYOUTS[key]()
+        B.add_decor("FLOOR", L1, f.poly(L.outline), height=0.5, zone=key)
+        blockers = [b["poly"] for b in L.booths] + [L.stage[0]]
+        # walking lanes: cross aisles, side aisles, the spine and any loops, minus segments that cut a stand
+        rows = L.rows_v
+        side_vs = sorted(set(rows + [L.side_door_v]))
+        lanes_u = sorted(L.lanes_u)
+        segments: list[tuple] = []
+        for v in rows:
+            us = [-(half(v) - 1.5)] + [-u for u in reversed(lanes_u)] + [0.0] + lanes_u + [half(v) - 1.5]
+            pts = [lane_point(L.outline, u, v) for u in us]
+            segments += list(zip(pts, pts[1:]))
+        for sgn in (-1, 1):
+            pts = [lane_point(L.outline, sgn * (half(v) - 1.5), v) for v in side_vs]
+            segments += list(zip(pts, pts[1:]))
+        spine = [(0.0, v) for v in rows]
+        segments += list(zip(spine, spine[1:]))
+        for loop in L.loops:
+            segments += list(zip(loop, loop[1:] + loop[:1]))
+        segments += L.links
+        pool: set[int] = set()
+        for a, b in segments:
+            if any(segment_crosses(a, b, poly, 24) for poly in blockers):
+                continue
+            na, nb = B.node(f.to_world(*a), L1), B.node(f.to_world(*b), L1)
+            B.edge(na, nb)
+            pool |= {na, nb}
+        pool_list = sorted(pool)
+        # front door on the hub, side doors onto both courts
+        entrance = B.node(f.to_world(0, 0), L1, "DOOR")
+        B.chain([ring_nodes[angle % 360], B.node(polar(HALL_R - 7, angle), L1), entrance])
+        B.edge(entrance, B.nearest_node(f.to_world(0, rows[0]), L1, pool_list))
+        for sgn in (-1, 1):
+            v = L.side_door_v
+            door = B.node(f.to_world(sgn * (half(v) + 0.4), v), L1, "DOOR")
+            B.edge(door, B.nearest_node(f.to_world(*lane_point(L.outline, sgn * (half(v) - 1.5), v)), L1, pool_list))
+            side_doors.setdefault((angle + 30 * sgn) % 360, []).append(door)
+        for kind, pts, h, label in L.extras:
+            keep = kind in ("SCREEN", "ROOF", "TRACK")
+            if kind == "TREE":
+                B.add_decor("TREE", L1, f.poly(pts), height=h, radius=h, zone=key)
+            else:
+                B.add_decor(kind, L1, f.poly(pts), height=h, zone=key, label=label, keep_order=keep)
+        s_poly, s_name, s_shape, s_h, s_cap = L.stage
+        stage_objects[key] = B.add_object(f"{prefix}-STAGE", f"{code}·S", "STAGE", L1, key, s_name, f.poly(s_poly), s_h,
+                                          s_shape, nav_pool=pool_list, capacity=s_cap)
+        # stands: front-to-back by row, then left-to-right as seen from the door
+        slots = sorted(L.booths, key=lambda b: (b["row"], centroid(b["poly"])[0]))
+        booth_slots[key] = []
+        for n, s in enumerate(slots, start=1):
+            world = f.poly(s["poly"])
+            c = centroid(world)
+            booth_slots[key].append(dict(poly=world, kind=s["kind"], shape=s["shape"], height=s["height"], center=c,
+                                         nav=B.nearest_node(c, L1, pool_list), id=f"{prefix}-{n:02d}", code=f"{code}{n:02d}"))
+        pavilions = [n for n, s in enumerate(slots, start=1) if s["kind"] == "PAVILION"]
+        assert pavilions == PUBLISHED_PAVILIONS[key], f"{key}: pavilions {pavilions} moved"
+
+
+def add_service(sid: str, code: str, stype: str, name: str, poly: list, h: float, pool: list[int], level: int = L1,
+                zone: str = "CORE", shape: str = "BOX", entrance=None, description: str | None = None) -> None:
+    B.add_object(sid, code, "SERVICE", level, zone, name, poly, h, shape, entrance=entrance, nav_pool=pool,
+                 serviceType=stype, description=description or SERVICE_DESC[stype])
+
+
+def build_courts() -> None:
+    for c, job in COURTS.items():
+        fr = spoke(c)
+        w = 6.0 if job == "ARRIVAL" else 3.5
+        end = COURT_END - 1
+        B.add_decor("CORRIDOR", L1, fr.poly(rect(-w, PROMENADE_R - 2, w, end)), label="Main Avenue" if job == "ARRIVAL" else None)
+        stations = [52, 64, 78, 92, 106, 120, 134, end - 2]
+        path = [ring_nodes[c % 360]] + [B.node(fr.to_world(0, s), L1) for s in stations]
+        B.chain(path)
+        court_nodes[c] = path
+        for door in side_doors.get(c % 360, []):
+            B.edge(door, B.nearest_node(B.xy(door), L1, path))
+        inner = w + 2.0
+        if job == "ARRIVAL":
+            build_arrival(c, path, inner, end)
+        elif job == "FOOD":
+            east = c == 30
+            names = ("Pit Lane Diner", "Gearbox Kitchen") if east else ("Palette Café", "Respawn Food Hall")
+            ids = ("SRV-FOOD-1", "SRV-FOOD-2") if east else ("SRV-FOOD-4", "SRV-FOOD-3")
+            for side, sid, name in zip((-1, 1), ids, names):
+                add_service(sid, "F" + sid[-1], "FOOD", name, court_box(c, 96, 114, side, inner), 4.0, path)
+                B.add_decor("PLAZA", L1, court_box(c, 118, 132, side, inner - 1), label="Seating")
+            wc_side = 1 if east else -1
+            add_service("SRV-WC-2" if east else "SRV-WC-3", "WC2" if east else "WC3", "RESTROOM",
+                        "Restrooms · East Food Court" if east else "Restrooms · West Food Court",
+                        court_box(c, 74, 84, wc_side, inner), 3.0, path)
+        elif job == "LOUNGE":
+            east = c == 330
+            lounge_side = -1 if east else 1
+            add_service("SRV-LOUNGE-1" if east else "SRV-LOUNGE-2", "L1" if east else "L2", "LOUNGE",
+                        "Orbit VIP Lounge" if east else "Creator Lounge", court_box(c, 94, 114, lounge_side, inner), 4.5, path)
+            add_service("SRV-CHARGING-1" if east else "SRV-CHARGING-2", "⚡1" if east else "⚡2", "CHARGING",
+                        "Charge Bar East" if east else "Charge Bar West", court_box(c, 96, 106, -lounge_side, inner), 3.0, path)
+            add_service("SRV-WC-4" if east else "SRV-WC-5", "WC4" if east else "WC5", "RESTROOM",
+                        "Restrooms · East Lounge Court" if east else "Restrooms · West Lounge Court",
+                        court_box(c, 74, 84, -lounge_side, inner), 3.0, path)
+            for side in (-1, 1):
+                B.add_decor("PLAZA", L1, court_box(c, 118, 132, side, inner - 1), label="Quiet terrace")
+        else:   # CARE: the north gate, an info point, first aid and restrooms for the far side of the Ring
+            add_service("SRV-WC-6", "WC6", "RESTROOM", "Restrooms · North Court", court_box(c, 74, 84, 1, inner), 3.0, path)
+            add_service("SRV-INFO-1", "i2", "INFO", "North Info Point", court_box(c, 100, 110, -1, inner), 3.0, path)
+            add_service("SRV-FIRSTAID-2", "+2", "FIRST_AID", "First Aid · North Court", court_box(c, 100, 110, 1, inner), 3.0, path)
+            gate = fr.poly(rect(-12, end - 8, 12, end - 3))
+            add_service("SRV-ENTRANCE-1", "Gate 2", "ENTRANCE", "North Gate", gate, 5.0, path, entrance=fr.to_world(0, end - 2),
+                        description="Second entrance for the shuttle and accessible drop-off, closest to Green Future and Space Frontier.")
+
+
+def build_arrival(c: float, path: list[int], inner: float, end: float) -> None:
+    """Main Gate → forecourt (registration, cloakroom) → Main Avenue with planters → the Ring."""
+    fr = spoke(c)
+    add_service("SRV-WC-1", "WC1", "RESTROOM", "Restrooms · Main Avenue", court_box(c, 120, 130, 1, inner), 3.0, path)
+    add_service("SRV-FIRSTAID-1", "+1", "FIRST_AID", "First Aid", court_box(c, 120, 130, -1, inner), 3.0, path)
+    for side in (-1, 1):                     # one disciplined row of planters on each side of the avenue
+        for k in range(7):
+            s = 70 + k * 7.0
+            t = side * 7.6
+            B.add_decor("PLANTER", L1, fr.poly(rect(t - 1.0, s, t + 1.0, s + 4.6)), height=0.6, zone=None)
+    fc0, fc1 = end - 6, end + 34                # forecourt beyond the tip of the site
+    B.add_decor("PLAZA", L1, fr.poly(rounded_rect(-36, fc0, 36, fc1, 12)), label="Expo Forecourt")
+    gate_s = fc1 - 7
+    fore = [B.node(fr.to_world(0, s), L1) for s in (end + 8, gate_s - 4)]
+    gate_node = B.node(fr.to_world(0, gate_s), L1, "DOOR")
+    B.chain([path[-1]] + fore + [gate_node])
+    add_service("SRV-ENTRANCE-2", "Gate 1", "ENTRANCE", "Main Gate", fr.poly(rect(-16, gate_s - 2.5, 16, gate_s + 2.5)), 5.0,
+                [gate_node], entrance=fr.to_world(0, gate_s))
+    add_service("SRV-INFO-2", "i1", "INFO", "Main Info Desk", fr.poly(rounded_rect(-32, end + 4, -14, end + 16, 3)), 3.5, fore,
+                description="Registration, badge pick-up, maps and accessibility help.")
+    add_service("SRV-CLOAKROOM-1", "CL1", "CLOAKROOM", "Cloakroom", fr.poly(rounded_rect(14, end + 4, 32, end + 16, 3)), 3.5, fore)
+
+
+def build_vertical_l1() -> None:
+    for code, deg in LIFTS:
+        p = polar(LIFT_R, deg)
+        n = B.node(p, L1, "ELEVATOR")
+        B.edge(n, ring_nodes[deg % 360])
+        B.add_object(f"SRV-{code}-L1", code, "SERVICE", L1, "CORE", f"Lift {code[-1]} → Summit Level",
+                     Frame(*p, deg).poly(rect(-2.4, -2.2, 2.4, 2.2)), 4.0, entrance=p, nav_pool=[n],
+                     serviceType="ELEVATOR", description=SERVICE_DESC["ELEVATOR"])
+    fr = spoke(ARRIVAL)
+    for code, t in ESCALATORS:
+        p = fr.to_world(t, sum(ESCALATOR_S) / 2)
+        n = B.node(p, L1, "ESCALATOR")
+        B.edge(n, ring_nodes[ARRIVAL])
+        B.add_object(f"SRV-{code}-L1", code, "SERVICE", L1, "CORE", f"Escalator {code[-1]} → Summit Level",
+                     fr.poly(rect(t - 1.2, ESCALATOR_S[0], t + 1.2, ESCALATOR_S[1])), 4.0, entrance=p, nav_pool=[n],
+                     serviceType="ESCALATOR", description=SERVICE_DESC["ESCALATOR"])
+
+
+def build_site() -> None:
+    """The grounds: the hexagon around the six hall backs, cut flat where each court ends."""
+    vertex = SITE_APOTHEM / math.cos(math.radians(30))
+    hexagon = [polar(vertex, c) for c in sorted(COURTS)]
+    lam = 2 * (vertex - COURT_END) / vertex      # fraction of each edge removed at the court ends
+    outline = []
+    for k, v in enumerate(hexagon):
+        prev, nxt = hexagon[k - 1], hexagon[(k + 1) % 6]
+        outline.append((v[0] + (prev[0] - v[0]) * lam, v[1] + (prev[1] - v[1]) * lam))
+        outline.append((v[0] + (nxt[0] - v[0]) * lam, v[1] + (nxt[1] - v[1]) * lam))
+    B.decor.insert(0, dict(kind="SITE", levelId=L1, points=[dict(x=p[0], y=p[1]) for p in normalize(round_corners(outline, 10, 4))],
+                           height=0.0, radius=0.0, zoneId=None, label=None))
 
 
 # ───────────────────────────── level 2 ─────────────────────────────
@@ -552,108 +690,131 @@ l2_outer: dict[int, int] = {}
 room_slots: list[dict] = []
 pod_slots: list[dict] = []
 
+ROOM_R0, ROOM_MID, ROOM_R1 = 31.0, 41.0, 51.0    # room band of the deck (inner rooms | outer rooms)
+BRIDGE_LEN = 32.0
 
-def build_level2():
-    B.add_decor("FLOOR", L2, annular_sector(CX, CY, 26, 66, 0, 360, 3), height=0.8, zone="CONFERENCE")
-    B.add_decor("ROOF", L2, circle(CX, CY, 22, 40), height=18.0, label="The Core (below)")
-    B.add_decor("CORRIDOR", L2, annular_sector(CX, CY, 26.5, 36, 0, 360, 4))
-    B.add_decor("CORRIDOR", L2, annular_sector(CX, CY, 56.5, 65.5, 0, 360, 3))
+
+def build_level2() -> None:
+    B.add_decor("FLOOR", L2, annular_sector(CX, CY, DECK_R0, DECK_R1, 0, 360, 3), height=0.8, zone="CONFERENCE")
+    B.add_decor("ROOF", L2, circle(CX, CY, CORE_R, 40), height=18.0, label="The Core (below)")
+    B.add_decor("CORRIDOR", L2, annular_sector(CX, CY, DECK_R0 + 0.4, ROOM_R0 - 0.5, 0, 360, 4))
+    B.add_decor("CORRIDOR", L2, annular_sector(CX, CY, ROOM_R1 + 0.5, DECK_R1 - 0.4, 0, 360, 3))
     for deg in range(0, 360, 15):
-        l2_inner[deg] = B.node(polar(31, deg), L2)
+        l2_inner[deg] = B.node(polar(27.5, deg), L2)
     for deg in range(0, 360, 10):
-        l2_outer[deg] = B.node(polar(61, deg), L2)
+        l2_outer[deg] = B.node(polar(55.5, deg), L2)
     for ring in (l2_inner, l2_outer):
         ks = sorted(ring)
         for i, k in enumerate(ks):
             B.edge(ring[k], ring[ks[(i + 1) % len(ks)]])
-    hall_angles = [a for _, a, _, _ in DISTRICTS]
-    for a in hall_angles:   # gaps through the room band
-        aa = a % 360
-        mid = B.node(polar(46, a), L2)
-        B.chain([l2_inner[aa], mid, l2_outer[aa]])
-        B.add_decor("CORRIDOR", L2, annular_sector(CX, CY, 35.5, 57, a - 5, a + 5, 2.5))
-    # vertical links
-    for stype, deg, code in vertical_links:
-        p = polar(29.5, deg)
-        n2 = B.node(p, L2, stype)
-        B.edge(n2, l2_inner[int(round(deg / 15.0) * 15) % 360])
-        n1 = B._node_index[(round(p[0] * 2), round(p[1] * 2), L1)]
-        B.edge(n1, n2, step_free=(stype == "ELEVATOR"))
-        fr = Frame(*p, deg)
-        poly = fr.poly(rect(-2.4, -2.2, 2.4, 2.2) if stype == "ELEVATOR" else rect(-1.8, -4.5, 1.8, 4.5))
-        B.add_object(f"SRV-{code}-L2", code, "SERVICE", L2, "CONFERENCE",
-                     ("Lift " if stype == "ELEVATOR" else "Escalator ") + code[-1] + " → Expo Floor", poly, 3.0,
-                     entrance=p, nav_pool=[n2], serviceType=stype, description=SERVICE_DESC[stype])
-    # rooms in the six arcs between the gaps
+    # junctions through the room band at every spoke; the arrival atrium is wider for the escalators
+    gaps = {c: (11.5 if c == ARRIVAL else 4.5) for c in COURTS}
+    for c, g in gaps.items():
+        mid = B.node(polar(ROOM_MID, c), L2)
+        B.chain([l2_inner[c % 360], mid, l2_outer[c % 360]])
+        B.add_decor("CORRIDOR", L2, annular_sector(CX, CY, ROOM_R0 - 0.6, ROOM_R1 + 0.6, c - g, c + g, 2.0))
+    # vertical links (same spots as on the Expo Floor)
+    for code, deg in LIFTS:
+        p = polar(LIFT_R, deg)
+        n2 = B.node(p, L2, "ELEVATOR")
+        B.edge(n2, l2_inner[deg % 360])
+        B.edge(B._node_index[(round(p[0] * 2), round(p[1] * 2), L1)], n2, step_free=True)
+        B.add_object(f"SRV-{code}-L2", code, "SERVICE", L2, "CONFERENCE", f"Lift {code[-1]} → Expo Floor",
+                     Frame(*p, deg).poly(rect(-2.4, -2.2, 2.4, 2.2)), 3.0, entrance=p, nav_pool=[n2],
+                     serviceType="ELEVATOR", description=SERVICE_DESC["ELEVATOR"])
+    fr = spoke(ARRIVAL)
+    atrium = B.node(polar(ROOM_MID, ARRIVAL), L2)
+    for code, t in ESCALATORS:
+        p = fr.to_world(t, sum(ESCALATOR_S) / 2)
+        n2 = B.node(p, L2, "ESCALATOR")
+        B.edge(n2, atrium)
+        B.edge(B._node_index[(round(p[0] * 2), round(p[1] * 2), L1)], n2, step_free=False)
+        B.add_object(f"SRV-{code}-L2", code, "SERVICE", L2, "CONFERENCE", f"Escalator {code[-1]} → Expo Floor",
+                     fr.poly(rect(t - 1.2, ESCALATOR_S[0], t + 1.2, ESCALATOR_S[1])), 3.0, entrance=p, nav_pool=[n2],
+                     serviceType="ESCALATOR", description=SERVICE_DESC["ESCALATOR"])
+    add_service("SRV-INFO-L2", "i3", "INFO", "Summit Registration", fr.poly(rounded_rect(-4.2, 36.5, 4.2, 43.5, 1.5)), 3.0,
+                [atrium], level=L2, zone="CONFERENCE",
+                description="Right at the top of the grand escalators: workshop check-in, speaker desk and room-booking help.")
+    build_rooms(gaps)
+    build_bridges()
+
+
+def build_rooms(gaps: dict) -> None:
     inner_pool = list(l2_inner.values())
     outer_pool = list(l2_outer.values())
-    arcs = {-90: "SUMMIT", -30: "ROOMS", 30: "STUDIOS", 90: "PRESS", 150: "STUDIOS", 210: "ROOMS"}
-    room_no = 0
-    studio_no = 0
-    for centre, kind in arcs.items():
-        a0, a1 = centre - 25, centre + 25
-        if kind == "SUMMIT":
-            room_slots.append(dict(id="SUM-HALL", code="SUM", kind="HALL", name="Summit Hall", shape="BOX", height=7.0,
-                                   poly=annular_sector(CX, CY, 37, 56, a0, a1, 2.5), entrance=polar(36.5, centre),
-                                   pool=inner_pool, capacity=500))
-        elif kind == "ROOMS":
-            for band, (r0, r1, ent_r, pool) in enumerate([(37, 46, 36.5, inner_pool), (46.5, 56, 56.5, outer_pool)]):
-                for i in range(3):
-                    s0 = a0 + i * (50 / 3) + 0.6
-                    s1 = a0 + (i + 1) * (50 / 3) - 0.6
-                    room_no += 1
-                    room_slots.append(dict(id=f"CNF-R{room_no:02d}", code=f"C{room_no}", kind="MEETING_ROOM",
-                                           shape="BOX", height=4.0, poly=annular_sector(CX, CY, r0, r1, s0, s1, 2),
-                                           entrance=polar(ent_r, (s0 + s1) / 2), pool=pool,
-                                           capacity=[8, 12, 16, 10, 24, 12][(room_no - 1) % 6]))
-        elif kind == "STUDIOS":
-            for i in range(2):
-                studio_no += 1
-                s0 = a0 + i * 25 + 0.6
-                s1 = a0 + (i + 1) * 25 - 0.6
-                room_slots.append(dict(id=f"CNF-W{studio_no:02d}", code=f"W{studio_no}", kind="HALL",
-                                       name=f"Studio {studio_no}", shape="BOX", height=5.0,
-                                       poly=annular_sector(CX, CY, 37, 56, s0, s1, 2), entrance=polar(36.5, (s0 + s1) / 2),
-                                       pool=inner_pool, capacity=[60, 40, 80, 50][studio_no - 1]))
-        elif kind == "PRESS":
-            room_slots.append(dict(id="CNF-PRESS", code="PR", kind="SERVICE", serviceType="INFO", name="Press Centre",
-                                   shape="BOX", height=4.0, poly=annular_sector(CX, CY, 37, 56, a0 + 0.6, centre - 0.6, 2.5),
-                                   entrance=polar(36.5, centre - 12), pool=inner_pool,
-                                   description="Accredited media only: interview booths, live-stream desk and press kits."))
-            room_slots.append(dict(id="CNF-LOUNGE", code="BL", kind="SERVICE", serviceType="LOUNGE",
-                                   name="Business Lounge", shape="BOX", height=4.0,
-                                   poly=annular_sector(CX, CY, 37, 56, centre + 0.6, a1 - 0.6, 2.5),
-                                   entrance=polar(36.5, centre + 12), pool=inner_pool,
-                                   description="Hosted meetings, espresso bar and a view over the Core plaza."))
-    # skybridges with Launchpad pods
+    g = {k % 360: v for k, v in gaps.items()}
+
+    def span(centre: float) -> tuple[float, float]:
+        return centre - 30 + g[(centre - 30) % 360] + 0.6, centre + 30 - g[(centre + 30) % 360] - 0.6
+
+    def full(a0, a1, **kw):
+        return dict(poly=annular_sector(CX, CY, ROOM_R0, ROOM_R1, a0, a1, 2.0), entrance=polar(ROOM_R0 - 0.5, (a0 + a1) / 2),
+                    pool=inner_pool, **kw)
+
+    def meeting_rooms(centre, first_no):
+        a0, a1 = span(centre)
+        n = first_no
+        for r0, r1, ent_r, pool in ((ROOM_R0, ROOM_MID - 0.5, ROOM_R0 - 0.5, inner_pool), (ROOM_MID + 0.5, ROOM_R1, ROOM_R1 + 0.5, outer_pool)):
+            for i in range(3):
+                s0 = a0 + i * (a1 - a0) / 3 + 0.4
+                s1 = a0 + (i + 1) * (a1 - a0) / 3 - 0.4
+                room_slots.append(dict(id=f"CNF-R{n:02d}", code=f"C{n}", kind="MEETING_ROOM", shape="BOX", height=4.0,
+                                       poly=annular_sector(CX, CY, r0, r1, s0, s1, 2), entrance=polar(ent_r, (s0 + s1) / 2),
+                                       pool=pool, capacity=[8, 12, 16, 10, 24, 12][(n - 1) % 6]))
+                n += 1
+
+    def studios(centre, first_no):
+        a0, a1 = span(centre)
+        m = (a0 + a1) / 2
+        for k, (s0, s1) in enumerate(((a0, m - 0.4), (m + 0.4, a1))):
+            no = first_no + k
+            room_slots.append(full(s0, s1, id=f"CNF-W{no:02d}", code=f"W{no}", kind="HALL", name=f"Studio {no}", shape="BOX",
+                                   height=5.0, capacity=[60, 40, 80, 50][no - 1]))
+
+    # NE: Summit Hall with a service core (restrooms + café) toward the north junction
+    a0, a1 = span(300)
+    core = a0 + 11.5
+    room_slots.append(full(core + 0.4, a1, id="SUM-HALL", code="SUM", kind="HALL", name="Summit Hall", shape="BOX", height=7.0, capacity=500))
+    meeting_rooms(60, 1)          # SE, beside the arrival atrium
+    studios(0, 1)                 # E
+    # NW: press centre and business lounge, with the mirrored service core toward the north junction
+    b0, b1 = span(240)
+    core_w = b1 - 11.5
+    third = (b0 + core_w) / 2
+    room_slots.append(full(b0, third - 0.4, id="CNF-PRESS", code="PR", kind="SERVICE", serviceType="INFO", name="Press Centre",
+                           shape="BOX", height=4.0, description="Accredited media only: interview booths, live-stream desk and press kits."))
+    room_slots.append(full(third + 0.4, core_w - 0.4, id="CNF-LOUNGE", code="BL", kind="SERVICE", serviceType="LOUNGE",
+                           name="Business Lounge", shape="BOX", height=4.0, description="Hosted meetings, espresso bar and a view over the Core plaza."))
+    studios(180, 3)               # W
+    meeting_rooms(120, 7)         # SW
+    # service cores flanking the north junction
+    for sid, code, stype, name, lo, hi, r0, r1, pool, ent_r in (
+        ("SRV-WC-L2-1", "WC7", "RESTROOM", "Restrooms · Summit Level", a0, core, ROOM_R0, ROOM_MID - 0.5, inner_pool, ROOM_R0 - 0.5),
+        ("SRV-FOOD-L2", "F5", "FOOD", "Skyline Café", a0, core, ROOM_MID + 0.5, ROOM_R1, outer_pool, ROOM_R1 + 0.5),
+        ("SRV-WC-L2-2", "WC8", "RESTROOM", "Restrooms · Summit Level", core_w, b1, ROOM_R0, ROOM_MID - 0.5, inner_pool, ROOM_R0 - 0.5),
+        ("SRV-CHARGING-L2", "⚡3", "CHARGING", "Charge Point · Summit", core_w, b1, ROOM_MID + 0.5, ROOM_R1, outer_pool, ROOM_R1 + 0.5),
+    ):
+        add_service(sid, code, stype, name, annular_sector(CX, CY, r0, r1, lo, hi, 2), 3.2, pool, level=L2, zone="CONFERENCE",
+                    entrance=polar(ent_r, (lo + hi) / 2))
+
+
+def build_bridges() -> None:
+    """Six skybridges above the courts. Each carries the startups of the district beside it (content order)."""
     for key, angle, prefix, code in DISTRICTS:
-        fr = Frame(*polar(65.5, angle), angle)
-        B.add_decor("BRIDGE", L2, fr.poly(rect(-7.5, 0, 7.5, HALL_IN - 65.5 + 1)), height=0.8, zone="LAUNCHPAD",
-                    label=f"Skybridge → {ZONE_META[key]['short']}")
-        nodes = [l2_outer[angle % 360]] + [B.node(fr.to_world(0, v), L2) for v in (4, 12, 20, 28)]
-        stair = B.node(fr.to_world(0, HALL_IN - 65.5 - 0.5), L2, "STAIRS")
+        c = angle + 30
+        fr = Frame(*polar(DECK_R1, c), c)
+        B.add_decor("BRIDGE", L2, fr.poly(rect(-6.6, -0.5, 6.6, BRIDGE_LEN)), height=0.8, zone="LAUNCHPAD",
+                    label=f"Skybridge · {ZONE_META[key]['short']}")
+        nodes = [l2_outer[c % 360]] + [B.node(fr.to_world(0, v), L2) for v in (3, 11, 19, 27)]
+        stair = B.node(fr.to_world(0, BRIDGE_LEN - 1), L2, "STAIRS")
         B.chain(nodes + [stair])
-        B.edge(stair, hall_entrance_nodes[key], step_free=False)
+        B.edge(stair, B.nearest_node(fr.to_world(0, BRIDGE_LEN - 1), L1, court_nodes[c % 360]), step_free=False)
         for side in (-1, 1):
             for i in range(3):
                 v0 = 2.0 + i * 9.5
-                u0, u1 = (-7.2, -2.8) if side < 0 else (2.8, 7.2)
+                u0, u1 = (-6.3, -2.4) if side < 0 else (2.4, 6.3)
                 pod_slots.append(dict(poly=fr.poly(rect(u0, v0 + 0.3, u1, v0 + 8.5)), pool=nodes,
-                                      entrance=fr.to_world(side * 2.6, v0 + 4.4), theme=key))
-    # services on the outer walkway
-    for i, deg in enumerate((-90, 90), start=1):
-        fr = Frame(*polar(66.5, deg), deg)
-        B.add_object(f"SRV-WC-L2-{i}", f"WC{6 + i}", "SERVICE", L2, "CONFERENCE", "Restrooms · Summit Level",
-                     fr.poly(rect(-6, 0, 6, 6)), 3.0, entrance=fr.to_world(0, 0), nav_pool=outer_pool,
-                     serviceType="RESTROOM", description=SERVICE_DESC["RESTROOM"])
-    fr = Frame(*polar(66.5, 30), 30)
-    B.add_object("SRV-FOOD-L2", "F4", "SERVICE", L2, "CONFERENCE", "Skyline Café", fr.poly(rounded_rect(-7, 0, 7, 8, 3)), 3.5,
-                 entrance=fr.to_world(0, 0), nav_pool=outer_pool, serviceType="FOOD", description=SERVICE_DESC["FOOD"])
-    fr = Frame(*polar(66.5, 150), 150)
-    B.add_object("SRV-INFO-L2", "i3", "SERVICE", L2, "CONFERENCE", "Summit Registration", fr.poly(rounded_rect(-5, 0, 5, 6, 2)), 3.0,
-                 entrance=fr.to_world(0, 0), nav_pool=outer_pool, serviceType="INFO",
-                 description="Workshop check-in, speaker desk and room-booking help.")
-
+                                      entrance=fr.to_world(side * 2.2, v0 + 4.4), theme=key))
 
 # ───────────────────────────── content ─────────────────────────────
 
@@ -703,9 +864,13 @@ def build_people_and_sessions(exh_content, ses_content, spk_content, room_conten
                                availability=availability_for(i), tags=c["tags"][:4])
             exhibitors.append(make_exhibitor(ex_id, c, key, obj["id"]))
     # launchpad pods
+    # Each skybridge mixes one startup from every theme (cross-pollination, as in Eureka Park): pod p of bridge b is
+    # the b-th startup of POD_THEMES[p]. This is the order the logos and visitors' favourites were published with.
     pods = exh_content["LAUNCHPAD"]
+    content_order = [k for k, *_ in DISTRICTS]
     for i, s in enumerate(pod_slots, start=1):
-        c = pods[(i - 1) % len(pods)]
+        bridge, slot = divmod(i - 1, 6)
+        c = pods[6 * content_order.index(POD_THEMES[slot]) + bridge]
         oid = f"LPD-{i:02d}"
         ex_id = f"EX-{oid}"
         B.add_object(oid, f"L{i:02d}", "BOOTH", L2, "LAUNCHPAD", c["name"], s["poly"], 2.6, "BOX",
@@ -856,7 +1021,7 @@ def bounds_of(level: int, margin: float) -> dict:
             xs += [p["x"] for p in o["footprint"]]
             ys += [p["y"] for p in o["footprint"]]
     for d in B.decor:
-        if d["levelId"] == level and d["kind"] not in ("SITE",):
+        if d["levelId"] == level:
             xs += [p["x"] for p in d["points"]]
             ys += [p["y"] for p in d["points"]]
     return dict(left=round(min(xs) - margin, 1), top=round(min(ys) - margin, 1),
@@ -869,18 +1034,17 @@ def zone_records() -> list[dict]:
         if key in LAYOUTS:
             angle = next(a for k, a, _, _ in DISTRICTS if k == key)
             f = hall_frame(angle)
-            outline = LAYOUTS[key]()[0]
-            boundary = normalize(f.poly(outline))
-            anchor = f.to_world(0, 100 if key == "SPACE" else HALL_L + 10)
+            boundary = normalize(f.poly(LAYOUTS[key]().outline))
+            anchor = f.to_world(0, HALL_D * 0.5)
         elif key == "CORE":
-            boundary = normalize(circle(CX, CY, 47, 36))
-            anchor = (CX, CY + 60)
+            boundary = normalize(circle(CX, CY, HALL_R, 36))
+            anchor = polar(RING_NODE_R + 4, NORTH)
         elif key == "CONFERENCE":
-            boundary = normalize(circle(CX, CY, 66, 36))
-            anchor = (CX, CY - 46)
+            boundary = normalize(circle(CX, CY, DECK_R1, 36))
+            anchor = (CX, CY)
         else:
-            boundary = normalize(circle(CX, CY, HALL_IN + 2, 36))
-            anchor = polar(82, 90)
+            boundary = normalize(circle(CX, CY, DECK_R1 + BRIDGE_LEN, 36))
+            anchor = polar(DECK_R1 + BRIDGE_LEN + 8, ARRIVAL)
         zones.append(dict(id=key, name=meta["name"], shortName=meta["short"], theme=key, levelId=meta["level"],
                           color=meta["color"], tagline=meta["tagline"], description=meta["description"],
                           boundary=[dict(x=p[0], y=p[1]) for p in boundary],
@@ -892,16 +1056,15 @@ def zone_records() -> list[dict]:
 def main() -> None:
     preview = sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else None
     exh, ses, spk, rooms = load_content()
-    build_ring_and_core()
-    build_districts()
-    build_wedges()
+    build_hub()
+    build_halls()
+    build_courts()
     build_vertical_l1()
+    build_site()
     build_level2()
     exhibitors, sessions, speakers, busy = build_people_and_sessions(exh, ses, spk, rooms)
-    b1 = bounds_of(L1, 14)
-    B.decor.insert(0, dict(kind="SITE", levelId=L1, points=[dict(x=p[0], y=p[1]) for p in normalize(
-        rounded_rect(b1["left"], b1["top"], b1["right"], b1["bottom"], 28))], height=0.0, radius=0.0, zoneId=None, label=None))
-    b2 = bounds_of(L2, 18)
+    b1 = bounds_of(L1, 8)
+    b2 = bounds_of(L2, 14)
     venue = dict(
         id="nexus-expo-2026", name="NEXUS EXPO", edition="2026", tagline="Worlds of tomorrow, one Ring away",
         city="Ho Chi Minh City", address="Nexus Convention Park, Thu Thiem, Thu Duc City", timezone="Asia/Ho_Chi_Minh",
@@ -919,10 +1082,11 @@ def main() -> None:
     per_level = {lv: sum(1 for o in B.objects if o["levelId"] == lv) for lv in (L1, L2)}
     kinds: dict[str, int] = {}
     for o in B.objects:
-        kinds[o["kind"]] = kinds.get(o["kind"], 0) + 1
-    print(f"objects per level {per_level} total={len(B.objects)} kinds={kinds}")
+        kinds[f"L{o['levelId']}:{o['kind']}"] = kinds.get(f"L{o['levelId']}:{o['kind']}", 0) + 1
+    print(f"objects per level {per_level} total={len(B.objects)} kinds={dict(sorted(kinds.items()))}")
     print(f"exhibitors={len(exhibitors)} sessions={len(sessions)} speakers={len(speakers)} busy={len(busy)} "
           f"decor={len(B.decor)} nodes={len(B.nodes)} edges={len(B.edges)} bytes={OUT.stat().st_size}")
+    print(f"bounds L1={b1} L2={b2}")
     if preview:
         import preview_svg
         preview_svg.render(venue, preview)

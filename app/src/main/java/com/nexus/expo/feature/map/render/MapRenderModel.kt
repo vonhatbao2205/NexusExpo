@@ -12,6 +12,10 @@ import com.nexus.expo.model.venue.ObjectKind
 /**
  * Per-object appearance for one level, precomputed whenever the visual state changes (selection, filter,
  * plan, status, time of day) so that drawing a frame only reads arrays — no lookups, no allocation.
+ *
+ * Colour language: stands are pastel tops on zone-coloured sides (calm when 160 of them sit side by side),
+ * pavilions and stages get progressively deeper tints because they are landmarks, services are light neutral
+ * blocks that carry a coloured icon badge, and the selected object turns fully saturated.
  */
 class MapRenderModel(
     val model: SceneModel,
@@ -25,6 +29,8 @@ class MapRenderModel(
     val top = Array(n) { Color.Unspecified }
     val side = Array(n) { Color.Unspecified }
     val zone = Array(n) { Color.Unspecified }
+    /** Badge colour for services, zone colour otherwise. */
+    val accent = Array(n) { Color.Unspecified }
     val alpha = FloatArray(n) { 1f }
     val status = Array(n) { ObjectStatus.OPEN }
     val matches = BooleanArray(n) { true }
@@ -37,7 +43,13 @@ class MapRenderModel(
 
     val zoneColors: Map<String, Color> = model.venue.zones.associate { it.id to hexColor(it.color) }
 
+    /** True when at least one hall or stage of this level hosts a session right now (drives the live pulse). */
+    var anyLive = false
+        private set
+
     init {
+        val palette = MapPalette.blend(night)
+        val dim = lerp(Color(0xFFB9BFCC), Color(0xFF2A3042), night)
         for (i in 0 until n) {
             val o = model.objects[i]
             val f = facts[o.id]
@@ -48,30 +60,43 @@ class MapRenderModel(
             matches[i] = f?.matches ?: true
             planOrder[i] = f?.planOrder ?: 0
             live[i] = f?.live != null
+            if (live[i] && (o.kind == ObjectKind.HALL || o.kind == ObjectKind.STAGE)) anyLive = true
             favorite[i] = f?.favorite ?: false
             registered[i] = f?.registered ?: false
             val service = o.kind == ObjectKind.SERVICE
-            val base = if (service) Color(0xFF39404E) else z
-            val dayTop = when (st) {
-                ObjectStatus.OPEN -> lerp(base, Color.White, if (service) 0.08f else 0.28f)
-                ObjectStatus.LIMITED -> lerp(base, Color.White, 0.42f)
-                ObjectStatus.FULL -> lerp(lerp(base, Color(0xFF8E8A84), 0.62f), Color.White, 0.18f)
-                ObjectStatus.CLOSED -> Color(0xFFDAD5CC)
+            accent[i] = if (service) MapPalette.serviceAccent(o.serviceType) else z
+            // how much of the zone colour shows on the top face: stands < pavilions < stages
+            val tint = when (o.kind) {
+                ObjectKind.BOOTH -> 0.42f
+                ObjectKind.PAVILION -> 0.56f
+                ObjectKind.HALL, ObjectKind.STAGE -> 0.72f
+                ObjectKind.MEETING_ROOM -> 0.38f
+                ObjectKind.SERVICE -> 0f
             }
-            val nightTop = when (st) {
-                ObjectStatus.OPEN -> lerp(base, Color.White, 0.12f)
-                ObjectStatus.LIMITED -> lerp(base, Color(0xFF1A1F2E), 0.25f)
-                ObjectStatus.FULL -> lerp(base, Color(0xFF1A1F2E), 0.65f)
-                ObjectStatus.CLOSED -> Color(0xFF222838)
+            val dayOpen = if (service) palette.serviceTop else lerp(Color.White, z, tint)
+            val nightOpen = if (service) palette.serviceTop else lerp(Color(0xFF11141D), z, 0.30f + tint * 0.6f)
+            val open = lerp(dayOpen, nightOpen, night)
+            var t = when (st) {
+                ObjectStatus.OPEN, ObjectStatus.LIMITED -> open
+                ObjectStatus.FULL -> lerp(open, dim, 0.55f)
+                ObjectStatus.CLOSED -> palette.closedTop
             }
-            var t = lerp(dayTop, nightTop, night)
-            if (i == selectedIndex) t = lerp(base, Color.White, 0.06f)
+            var s = when {
+                st == ObjectStatus.CLOSED -> palette.closedSide
+                service -> palette.serviceSide
+                else -> lerp(lerp(z, Color.White, 0.10f), lerp(z, Color.Black, 0.45f), night)
+            }
+            if (st == ObjectStatus.FULL && !service) s = lerp(s, dim, 0.5f)
+            if (i == selectedIndex) {
+                t = if (service) lerp(palette.serviceTop, accent[i], 0.35f) else lerp(z, Color.White, 0.10f)
+                s = if (service) lerp(palette.serviceSide, accent[i], 0.45f) else lerp(z, Color.Black, 0.18f)
+            }
             top[i] = t
-            side[i] = if (st == ObjectStatus.CLOSED) lerp(Color(0xFFB9B3A8), Color(0xFF181D2A), night) else lerp(base, Color.Black, 0.08f + night * 0.35f)
+            side[i] = s
             alpha[i] = when {
                 i == selectedIndex -> 1f
-                !matches[i] -> 0.16f
-                st == ObjectStatus.CLOSED -> 0.78f
+                !matches[i] -> 0.22f
+                st == ObjectStatus.CLOSED -> 0.85f
                 else -> 1f
             }
             heightFactor[i] = when {

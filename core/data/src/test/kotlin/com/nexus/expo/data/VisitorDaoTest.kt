@@ -34,8 +34,10 @@ class VisitorDaoTest {
         val late = SavedPlan("B", "booth", 2, "bring sketches", 100)
         val early = SavedPlan("A", "room", 1, "", 101)
         dao.setAccount(LocalAccount(owner = "owner"))
+        assertEquals(0, dao.nextPlanPosition())
         dao.save(late)
         dao.save(early)
+        assertEquals(3, dao.nextPlanPosition())
         dao.save(Favorite("B"))
         dao.save(Seat("S", "registered", 10))
         dao.save(Booking("K", "R", 2, 600, 630, "Meet", 20))
@@ -129,16 +131,20 @@ class VisitorDaoTest {
         dao.save(plan)
         dao.enqueue(Collection.PLAN, "P", false)
         dao.enqueue(Collection.FAVORITE, "removed", true)
+        val alice = dao.account()!!
         val snapshot = Snapshot(listOf(plan.copy(note = "old note")), listOf("removed", "new"),
             listOf(Seat("S", "waitlisted", 100)), listOf(Booking("B", "R", 1, 600, 620, "Remote", 9)))
-        db.applySnapshot("alice", snapshot)
+        db.applySnapshot(alice, snapshot)
         assertEquals(plan, dao.plan("P"))
         assertEquals(listOf("new"), dao.favorites().first())
         assertEquals(snapshot.seats, dao.seats().first())
         assertEquals(snapshot.bookings, dao.bookings().first())
         assertEquals(true, dao.hydrated())
         db.switchVisitor("bob")
-        assertNull(db.applySnapshot("alice", snapshot))
+        assertNull(db.applySnapshot(alice, snapshot))
+        db.switchVisitor("alice")
+        assertNull(db.applySnapshot(alice, snapshot))
+        assertTrue(attempt { dao.requireCurrent(alice) }.exceptionOrNull() is VisitorSessionChanged)
         assertTrue(dao.plans().first().isEmpty())
         assertTrue(dao.bookings().first().isEmpty())
     }
@@ -154,4 +160,52 @@ class VisitorDaoTest {
         assertFalse(dao.favorite("A"))
         assertTrue(dao.pending().isEmpty())
     }
+    @Test fun deliverySurvivesRefetchAndOnlyAFreshRegistrationCanNotifyAgain() = runBlocking {
+        db.switchVisitor("alice")
+        val account = dao.account()!!
+        val seat = Seat("S", "registered", 1)
+        var posted = 0
+        suspend fun post(row: Seat) = db.postReminder("alice", row.sessionId, account.generation, row.created) { posted++ }
+        val snapshot = Snapshot(emptyList(), emptyList(), listOf(seat), emptyList())
+        db.applySnapshot(account, snapshot)
+        post(seat)
+        db.applySnapshot(account, snapshot)
+        post(seat)
+        assertEquals(1, posted)
+        val rebooked = seat.copy(created = 2)
+        db.applySnapshot(account, snapshot.copy(seats = listOf(rebooked)))
+        post(seat)
+        assertEquals(1, posted)
+        post(rebooked)
+        assertEquals(2, posted)
+        db.switchVisitor(null)
+        db.switchVisitor("alice")
+        dao.save(rebooked)
+        post(rebooked)
+        assertEquals(2, posted)
+    }
+
+    @Test fun unchangedSnapshotWritesNothingAndLaterRemovalsReachEveryCollection() = runBlocking {
+        db.switchVisitor("alice")
+        val account = dao.account()!!
+        val snapshot = Snapshot(listOf(SavedPlan("P", "session", 0, "", 1)), listOf("F"),
+            listOf(Seat("S", "registered", 2)), listOf(Booking("B", "R", 1, 500, 520, "", 3)))
+        db.applySnapshot(account, snapshot)
+        // total_changes() is connection-local; pin both samples to the same writer.
+        db.withTransaction {
+            fun changes() = db.openHelper.writableDatabase.query("SELECT total_changes()").use {
+                it.moveToFirst()
+                it.getLong(0)
+            }
+            val before = changes()
+            db.applySnapshot(account, snapshot)
+            assertEquals(before, changes())
+        }
+        db.applySnapshot(account, Snapshot(emptyList(), emptyList(), emptyList(), emptyList()))
+        assertTrue(dao.plans().first().isEmpty())
+        assertTrue(dao.favorites().first().isEmpty())
+        assertTrue(dao.bookings().first().isEmpty())
+        assertTrue(dao.seats().first().isEmpty())
+    }
+
 }

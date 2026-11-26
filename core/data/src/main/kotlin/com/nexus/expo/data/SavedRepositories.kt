@@ -42,7 +42,7 @@ internal class VisitPlan @Inject constructor(
     override suspend fun add(itemId: String, kind: PlanItemKind) = edits.edit { owner ->
         require(itemId.length in 1..40)
         if (plan(itemId) == null) {
-            val position = (plans().first().maxOfOrNull { it.position } ?: -1) + 1
+            val position = nextPlanPosition()
             save(SavedPlan(itemId, kind.wire, position, "", System.currentTimeMillis()))
             if (owner != GUEST) enqueue(Collection.PLAN, itemId, false, newItem = hydrated() == true)
         }

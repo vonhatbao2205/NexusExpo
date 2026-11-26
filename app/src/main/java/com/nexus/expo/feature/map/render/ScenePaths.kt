@@ -1,8 +1,6 @@
 package com.nexus.expo.feature.map.render
 
 import androidx.compose.ui.graphics.Path
-import com.nexus.expo.mapengine.Face
-import com.nexus.expo.mapengine.FaceRole
 import com.nexus.expo.mapengine.ProjectedScene
 
 /**
@@ -42,7 +40,7 @@ class ScenePaths(scene: ProjectedScene, pool: PathPool, routeScene: List<FloatAr
     val ground: Array<Path>
     val ghost: Array<Path>
     val overlays: Array<Path>
-    val faces: Array<Array<Path?>>
+    val faces: Array<Array<Path>>
     val route: Array<Path>
 
     init {
@@ -55,16 +53,8 @@ class ScenePaths(scene: ProjectedScene, pool: PathPool, routeScene: List<FloatAr
         }
         faces = Array(scene.items.size) { i ->
             val item = scene.items[i]
-            Array(item.faces.size) { f ->
-                val face: Face = item.faces[f]
-                if (item.decor?.kind == com.nexus.expo.model.venue.DecorKind.TREE) null
-                else pool.obtain().apply { setPolygon(face.points) }
-            }
+            Array(item.faces.size) { f -> pool.obtain().apply { setPolygon(item.faces[f].points) } }
         }
         route = Array(routeScene.size) { i -> pool.obtain().apply { setPolyline(routeScene[i]) } }
-    }
-
-    companion object {
-        fun isShadow(face: Face) = face.role == FaceRole.SHADOW
     }
 }

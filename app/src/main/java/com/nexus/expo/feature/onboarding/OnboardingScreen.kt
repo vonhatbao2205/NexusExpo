@@ -1,5 +1,14 @@
 package com.nexus.expo.feature.onboarding
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import com.nexus.expo.designsystem.theme.NexusMotion
+import com.nexus.expo.designsystem.theme.auroraBackground
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -51,47 +60,75 @@ import kotlinx.coroutines.launch
 
 private val ZONES = listOf(Color(0xFFF26B1D), Color(0xFF8A5CF6), Color(0xFF2E9E5B), Color(0xFF0BA5A0), Color(0xFFE0218A), Color(0xFF4C6FFF))
 
+/**
+ * Three-page intro. Art and text move with the pager at different speeds (parallax), the page indicator stretches
+ * with a spring, and an aurora glow drifts behind everything.
+ */
 @Composable
 fun OnboardingScreen(onDone: () -> Unit) {
     val pager = rememberPagerState { 3 }
     val scope = rememberCoroutineScope()
     val c = NexusTheme.colors
     val t = rememberInfiniteTransition(label = "onb")
-    val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(24_000, easing = LinearEasing)), label = "spin")
-    val dash by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "dash")
-    Column(Modifier.fillMaxSize().background(c.background).systemBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+    val spin = t.animateFloat(0f, 360f, infiniteRepeatable(tween(24_000, easing = LinearEasing)), label = "spin")
+    val dash = t.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "dash")
+    Column(
+        Modifier.fillMaxSize()
+            .auroraBackground(c.background, c.auroraStart.copy(alpha = 0.24f), c.auroraEnd.copy(alpha = 0.16f), c.accent.copy(alpha = 0.16f), c.auroraMid.copy(alpha = 0.6f))
+            .systemBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.End) {
             NexusButton(stringResource(R.string.skip), onDone, tone = ButtonTone.Ghost, compact = true)
         }
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
             Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().aspectRatio(1f)) {
+                Canvas(
+                    Modifier.widthIn(max = 340.dp).fillMaxWidth().aspectRatio(1f).graphicsLayer {
+                        val off = pager.getOffsetDistanceInPages(page)
+                        translationX = off * size.width * 0.45f
+                        val s = 1f - 0.12f * kotlin.math.abs(off).coerceAtMost(1f)
+                        scaleX = s; scaleY = s
+                        alpha = 1f - 0.7f * kotlin.math.abs(off).coerceAtMost(1f)
+                    },
+                ) {
                     when (page) {
-                        0 -> drawRingArt(spin, c.ink, c.gold)
-                        1 -> drawRouteArt(dash, c.ink, c.signal)
-                        else -> drawNightArt(spin, c.gold)
+                        0 -> drawRingArt(spin.value, c.ink, c.gold)
+                        1 -> drawRouteArt(dash.value, c.ink, c.signal)
+                        else -> drawNightArt(spin.value, c.gold)
                     }
                 }
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(28.dp))
                 val (title, body) = when (page) {
                     0 -> R.string.onb_1_title to R.string.onb_1_body
                     1 -> R.string.onb_2_title to R.string.onb_2_body
                     else -> R.string.onb_3_title to R.string.onb_3_body
                 }
-                Text(stringResource(title), style = NexusTheme.type.display, color = c.ink)
-                Spacer(Modifier.height(10.dp))
-                Text(stringResource(body), style = NexusTheme.type.body, color = c.inkSoft)
+                Column(Modifier.fillMaxWidth().graphicsLayer {
+                    val off = pager.getOffsetDistanceInPages(page)
+                    translationX = -off * size.width * 0.15f
+                    alpha = 1f - kotlin.math.abs(off).coerceAtMost(1f)
+                }) {
+                    Text(stringResource(title), style = NexusTheme.type.display, color = c.ink)
+                    Spacer(Modifier.height(10.dp))
+                    Text(stringResource(body), style = NexusTheme.type.body, color = c.inkSoft)
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(3) { i ->
-                Box(Modifier.height(6.dp).width(if (i == pager.currentPage) 22.dp else 6.dp).clip(CircleShape).background(if (i == pager.currentPage) c.ink else c.line))
+                val on = i == pager.currentPage
+                val w by animateDpAsState(if (on) 26.dp else 6.dp, NexusMotion.layoutSpring(), label = "dot")
+                val col by animateColorAsState(if (on) c.signal else c.lineStrong, label = "dotColor")
+                Box(Modifier.height(6.dp).width(w).clip(CircleShape).background(col))
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(22.dp))
         NexusButton(
             stringResource(if (pager.currentPage == 2) R.string.get_started else R.string.next),
             { if (pager.currentPage == 2) onDone() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+            tone = ButtonTone.Signal,
+            icon = if (pager.currentPage == 2) Icons.AutoMirrored.Rounded.ArrowForward else null,
             modifier = Modifier.padding(horizontal = 28.dp).fillMaxWidth(),
         )
         Spacer(Modifier.height(20.dp))

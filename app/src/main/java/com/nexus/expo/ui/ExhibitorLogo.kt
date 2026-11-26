@@ -42,7 +42,11 @@ fun rememberLogoStore(): LogoStore {
 @Composable
 fun ExhibitorLogo(exhibitor: Exhibitor, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     val store = rememberLogoStore()
-    val logo by produceState<ImageBitmap?>(null, exhibitor.id) { value = store.load(exhibitor.id) }
+    // LogoStore picks the largest power-of-two sample that fits maxPx, so only drop to the 96 px decode when the tile
+    // itself is at most 96 px; larger tiles keep the full 192 px asset and stay sharp
+    val px = with(androidx.compose.ui.platform.LocalDensity.current) { size.roundToPx() }
+    val maxPx = if (px <= 96) 96 else 192
+    val logo by produceState<ImageBitmap?>(null, exhibitor.id, maxPx) { value = store.load(exhibitor.id, maxPx = maxPx) }
     val bmp = logo
     if (bmp == null) {
         Monogram(exhibitor.monogram, hexColor(exhibitor.brandColor), modifier, size)

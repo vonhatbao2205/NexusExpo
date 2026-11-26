@@ -19,14 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AddLocationAlt
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Directions
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,15 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nexus.expo.R
 import com.nexus.expo.designsystem.component.ButtonTone
 import com.nexus.expo.designsystem.component.Hairline
-import com.nexus.expo.designsystem.component.Monogram
 import com.nexus.expo.designsystem.component.NexusButton
 import com.nexus.expo.designsystem.component.SectionHeader
 import com.nexus.expo.designsystem.component.StatCell
@@ -54,7 +43,6 @@ import com.nexus.expo.designsystem.component.StatusPill
 import com.nexus.expo.designsystem.component.StatusTone
 import com.nexus.expo.designsystem.theme.NexusShapes
 import com.nexus.expo.designsystem.theme.NexusTheme
-import com.nexus.expo.designsystem.theme.hexColor
 import com.nexus.expo.feature.map.MapUiState
 import com.nexus.expo.feature.map.MapViewModel
 import com.nexus.expo.feature.map.ObjectStatus
@@ -67,7 +55,6 @@ import com.nexus.expo.model.venue.VenueObject
 fun DetailsTab(ui: MapUiState, vm: MapViewModel, onOpenSession: (String) -> Unit) {
     val o = ui.selected ?: return
     LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
-        item { ActionRow(ui, o, vm) }
         when (o.kind) {
             ObjectKind.BOOTH, ObjectKind.PAVILION -> exhibitorDetails(ui, o)
             ObjectKind.HALL, ObjectKind.STAGE -> stageDetails(ui, o, vm, onOpenSession)
@@ -86,52 +73,6 @@ fun DetailsTab(ui: MapUiState, vm: MapViewModel, onOpenSession: (String) -> Unit
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ActionRow(ui: MapUiState, o: VenueObject, vm: MapViewModel) {
-    val context = LocalContext.current
-    val facts = ui.facts[o.id]
-    val inPlan = ui.plan.any { it.item.itemId == o.id }
-    val fav = facts?.favorite == true
-    val shareText = stringResource(R.string.share_text, o.name, o.code, ui.venue.name)
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (o.kind != ObjectKind.SERVICE) {
-            ActionTile(
-                if (inPlan) Icons.Rounded.Check else Icons.Rounded.AddLocationAlt,
-                stringResource(if (inPlan) R.string.in_plan else R.string.add_to_plan),
-                highlighted = !inPlan, modifier = Modifier.weight(1f),
-            ) { vm.togglePlan(o.id) }
-            ActionTile(
-                if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                stringResource(R.string.favorite), modifier = Modifier.weight(1f), tint = if (fav) Color(0xFFFF4F7B) else null,
-            ) { vm.toggleFavorite(o.id) }
-        }
-        ActionTile(Icons.Rounded.Directions, stringResource(R.string.locate), modifier = Modifier.weight(1f)) { vm.focus(o.id, openDetails = true) }
-        ActionTile(Icons.Rounded.Share, stringResource(R.string.share), modifier = Modifier.weight(1f)) {
-            val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, shareText)
-            }
-            context.startActivity(android.content.Intent.createChooser(send, null))
-        }
-    }
-}
-
-@Composable
-private fun ActionTile(icon: ImageVector, label: String, modifier: Modifier = Modifier, highlighted: Boolean = false, tint: Color? = null, onClick: () -> Unit) {
-    val c = NexusTheme.colors
-    Column(
-        modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (highlighted) c.ink else c.surfaceMuted)
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(icon, null, tint = tint ?: if (highlighted) c.background else c.ink, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.height(4.dp))
-        Text(label, style = NexusTheme.type.caption, color = if (highlighted) c.background else c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -157,7 +98,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.exhibitorDetails(ui: 
                 ObjectStatus.FULL -> stringResource(R.string.status_full); else -> stringResource(R.string.status_closed)
             }, Modifier.weight(1f))
             StatCell(stringResource(R.string.stat_demos_today), "${demos.size}", Modifier.weight(1f))
-            StatCell(stringResource(R.string.stat_booth), "${o.code} · ${o.bounds.width.toInt()}×${o.bounds.height.toInt()} m", Modifier.weight(1.3f))
+            StatCell(stringResource(R.string.stat_booth), "${o.code} · ${standSize(o)}", Modifier.weight(1.3f))
         }
         Spacer(Modifier.height(14.dp))
         Hairline()
@@ -348,3 +289,20 @@ private fun Legendlet(color: Color, label: String, border: Boolean = false) {
 
 private fun flag(cc: String): String = if (cc.length != 2) "" else
     String(Character.toChars(0x1F1E6 + (cc[0].uppercaseChar() - 'A'))) + String(Character.toChars(0x1F1E6 + (cc[1].uppercaseChar() - 'A')))
+
+/** Width × depth of a stand measured along its own longest edge (halls are rotated, so the world box would overstate it). */
+private fun standSize(o: VenueObject): String {
+    val pts = o.footprint
+    var best = 0f; var ux = 1f; var uy = 0f
+    for (i in pts.indices) {
+        val a = pts[i]; val b = pts[(i + 1) % pts.size]
+        val len = kotlin.math.hypot(b.x - a.x, b.y - a.y)
+        if (len > best) { best = len; ux = (b.x - a.x) / len; uy = (b.y - a.y) / len }
+    }
+    var minU = Float.MAX_VALUE; var maxU = -Float.MAX_VALUE; var minV = Float.MAX_VALUE; var maxV = -Float.MAX_VALUE
+    for (p in pts) {
+        val u = p.x * ux + p.y * uy; val v = -p.x * uy + p.y * ux
+        minU = minOf(minU, u); maxU = maxOf(maxU, u); minV = minOf(minV, v); maxV = maxOf(maxV, v)
+    }
+    return "${kotlin.math.round(maxU - minU).toInt()}×${kotlin.math.round(maxV - minV).toInt()} m"
+}

@@ -123,3 +123,51 @@ def rect(u0: float, v0: float, u1: float, v1: float) -> list[Point]:
 
 def parallelogram(u0: float, v0: float, w: float, d: float, skew: float) -> list[Point]:
     return [(u0 + skew, v0), (u0 + w + skew, v0), (u0 + w, v0 + d), (u0, v0 + d)]
+
+
+def round_corners(poly: list[Point], r: float, seg: int = 4) -> list[Point]:
+    """Rounds every corner of a convex polygon with an arc of radius ``r`` (clamped to half the shorter edge)."""
+    n = len(poly)
+    out: list[Point] = []
+    for i in range(n):
+        p0, p1, p2 = poly[i - 1], poly[i], poly[(i + 1) % n]
+        a = (p0[0] - p1[0], p0[1] - p1[1])
+        b = (p2[0] - p1[0], p2[1] - p1[1])
+        la, lb = math.hypot(*a), math.hypot(*b)
+        a, b = (a[0] / la, a[1] / la), (b[0] / lb, b[1] / lb)
+        half_angle = math.acos(max(-1.0, min(1.0, a[0] * b[0] + a[1] * b[1]))) / 2
+        rr = min(r, la / 2 * math.tan(half_angle), lb / 2 * math.tan(half_angle))
+        d = rr / math.tan(half_angle)                     # distance from the corner to the tangent points
+        t0 = (p1[0] + a[0] * d, p1[1] + a[1] * d)
+        t1 = (p1[0] + b[0] * d, p1[1] + b[1] * d)
+        bis = (a[0] + b[0], a[1] + b[1])
+        lbis = math.hypot(*bis)
+        c = (p1[0] + bis[0] / lbis * rr / math.sin(half_angle), p1[1] + bis[1] / lbis * rr / math.sin(half_angle))
+        s0 = math.atan2(t0[1] - c[1], t0[0] - c[0])
+        s1 = math.atan2(t1[1] - c[1], t1[0] - c[0])
+        sweep = (s1 - s0 + math.pi) % (2 * math.pi) - math.pi
+        for k in range(seg + 1):
+            s = s0 + sweep * k / seg
+            out.append((c[0] + rr * math.cos(s), c[1] + rr * math.sin(s)))
+    return out
+
+
+def chamfer_corners(poly: list[Point], c: float) -> list[Point]:
+    """Cuts every corner of a polygon by ``c`` along both edges."""
+    n = len(poly)
+    out: list[Point] = []
+    for i in range(n):
+        p0, p1, p2 = poly[i - 1], poly[i], poly[(i + 1) % n]
+        for q in (p0, p2):
+            d = dist(p1, q)
+            out.append((p1[0] + (q[0] - p1[0]) * c / d, p1[1] + (q[1] - p1[1]) * c / d))
+    return out
+
+
+def segment_crosses(a: Point, b: Point, poly: list[Point], samples: int = 12) -> bool:
+    """True when the open segment a→b passes through the interior of ``poly`` (sampled)."""
+    for k in range(1, samples):
+        t = k / samples
+        if point_in_poly((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), poly):
+            return True
+    return False

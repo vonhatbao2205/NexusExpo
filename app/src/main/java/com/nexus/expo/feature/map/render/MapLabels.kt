@@ -23,7 +23,7 @@ class MapLabels(model: SceneModel, measurer: TextMeasurer, density: Density) {
     private val codeStyle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold, fontSize = 10.sp)
     private val nameStyle = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 13.sp, textAlign = TextAlign.Center)
     private val stageStyle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-    private val zoneStyle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 0.8.sp)
+    private val zoneStyle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 10.5.sp, letterSpacing = 0.9.sp)
     private val pinStyle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 11.sp)
     private val chipStyle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 0.8.sp)
 
@@ -40,13 +40,19 @@ class MapLabels(model: SceneModel, measurer: TextMeasurer, density: Density) {
     }
     val zones: List<Pair<Zone, TextLayoutResult>> = model.venue.zones.filter { it.levelId == model.levelId }
         .map { it to measurer.measure(it.name.uppercase(), zoneStyle) }
+    private val titleStyle = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+    private val titleWidth = with(density) { 190.sp.roundToPx() }
     private val pins = HashMap<Int, TextLayoutResult>()
-    private val pinMeasurer = measurer
+    private val titles = HashMap<Int, TextLayoutResult>()
+    private val lazyMeasurer = measurer
+    private val objects = model.objects
     val live: TextLayoutResult = measurer.measure("LIVE", chipStyle)
-    val full: TextLayoutResult = measurer.measure("FULL", chipStyle)
-    val levelUp: TextLayoutResult = measurer.measure("▲ L2", chipStyle)
-    val levelDown: TextLayoutResult = measurer.measure("▼ L1", chipStyle)
-    val you: TextLayoutResult = measurer.measure("START", chipStyle)
 
-    fun pin(n: Int): TextLayoutResult = pins.getOrPut(n) { pinMeasurer.measure("$n", pinStyle) }
+    fun pin(n: Int): TextLayoutResult = pins.getOrPut(n) { lazyMeasurer.measure("$n", pinStyle) }
+
+    /** One-line name for the selection chip, measured the first time the object is selected. */
+    fun title(k: Int): TextLayoutResult = titles.getOrPut(k) {
+        lazyMeasurer.measure(objects[k].name, titleStyle, overflow = TextOverflow.Ellipsis, maxLines = 1,
+            constraints = Constraints(maxWidth = titleWidth))
+    }
 }

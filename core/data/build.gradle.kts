@@ -18,6 +18,13 @@ android {
 
 kotlin { jvmToolchain(21) }
 
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.file("app/src/main/assets/venue/nexus_expo_2026.json"))
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(layout.projectDirectory.file("schemas/com.nexus.expo.data.NexusDatabase/1.json"))
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
 dependencies {

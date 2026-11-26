@@ -11,25 +11,37 @@ import com.nexus.expo.model.venue.Venue
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.channels.Channel
+import java.io.InputStream
+import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Loads the app's catalogue asset once, outside the UI thread. */
 @Singleton
-class AssetVenueRepository @Inject constructor(@ApplicationContext private val context: Context) : VenueRepository {
-    private val mutex = Mutex()
-    private val json = Json { ignoreUnknownKeys = true }
-    private var cached: Venue? = null
+class AssetVenueRepository internal constructor(openAsset: () -> InputStream) : VenueRepository {
+    /** Opens the venue catalogue packaged by the application. */
+    @Inject constructor(@ApplicationContext context: Context) : this({
+        context.assets.open("venue/nexus_expo_2026.json")
+    })
 
-    override suspend fun venue(): Venue = mutex.withLock {
-        cached ?: withContext(Dispatchers.Default) {
-            val text = context.assets.open("venue/nexus_expo_2026.json").bufferedReader().use { it.readText() }
-            json.decodeFromString<Venue>(text)
-        }.also { cached = it }
+    private val json = Json { ignoreUnknownKeys = true }
+
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    private val catalogue = lazy {
+        openAsset().use { json.decodeFromStream<Venue>(it) }.apply {
+            zoneById
+            objectById
+            exhibitorById
+            sessionById
+            speakerById
+            sessionsByObject
+        }
     }
+
+    override suspend fun venue(): Venue = if (catalogue.isInitialized()) catalogue.value
+        else withContext(Dispatchers.IO) { catalogue.value }
 }
 
 internal val guestKey = booleanPreferencesKey("guest")
@@ -55,7 +67,32 @@ internal class VisitorSettings @Inject constructor(
     )
 
     val persisted = store.data.map(::read).distinctUntilChanged()
-    override val settings = persisted.stateIn(scope, SharingStarted.Eagerly, defaults)
+    private val current = MutableStateFlow(defaults)
+    override val settings = current.asStateFlow()
+    private val snapshots = MutableStateFlow<Result<Preferences>?>(null)
+    val preferences = snapshots.filterNotNull().map { it.getOrThrow() }
+    private val retry = Channel<Unit>(Channel.CONFLATED)
+
+    init {
+        scope.launch {
+            store.data.onEach {
+                current.value = read(it)
+                snapshots.value = Result.success(it)
+            }.retryWhen { error, _ ->
+                if (error !is Exception || error is CancellationException) throw error
+                snapshots.value = Result.failure(error)
+                retry.receive()
+                true
+            }.collect()
+        }
+    }
+
+    fun retryRead() {
+        if (snapshots.value?.isFailure == true) {
+            snapshots.value = null
+            retry.trySend(Unit)
+        }
+    }
 
     override suspend fun update(transform: (AppSettings) -> AppSettings) {
         store.edit { p ->

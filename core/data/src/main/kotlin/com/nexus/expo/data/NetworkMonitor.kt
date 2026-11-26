@@ -20,12 +20,12 @@ class NetworkMonitor @Inject constructor(@ApplicationContext context: Context, @
     val isOnline: StateFlow<Boolean> = callbackFlow {
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-                trySend(caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+                trySend(Unit)
             }
-            override fun onLost(network: Network) { trySend(online()) }
+            override fun onLost(network: Network) { trySend(Unit) }
         }
         manager.registerDefaultNetworkCallback(callback)
-        trySend(online())
+        trySend(Unit)
         awaitClose { manager.unregisterNetworkCallback(callback) }
-    }.stateIn(scope, SharingStarted.Eagerly, online())
+    }.conflate().map { online() }.stateIn(scope, SharingStarted.Eagerly, online())
 }

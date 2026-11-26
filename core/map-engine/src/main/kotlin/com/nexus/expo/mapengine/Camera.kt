@@ -1,7 +1,10 @@
 package com.nexus.expo.mapengine
 
+import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.sin
 
 /**
  * Camera = the affine transform from scene space to screen pixels:
@@ -36,11 +39,22 @@ data class Camera(val scale: Float, val offsetX: Float, val offsetY: Float) {
         )
     }
 
-    /** Linear interpolation used by fly-to / reset animations (scale interpolated geometrically). */
-    fun lerp(to: Camera, t: Float): Camera {
-        val s = (scale * Math.pow((to.scale / scale).toDouble(), t.toDouble())).toFloat()
-        // keep the interpolated viewport centre on the straight line between both centres
-        return Camera(s, offsetX + (to.offsetX - offsetX) * t, offsetY + (to.offsetY - offsetY) * t)
+    /**
+     * Camera at progress [t] (0‥1) of a flight to [to], seen through the screen point ([anchorX], [anchorY])
+     * (normally the centre of the visible area):
+     * * the scene point under the anchor moves along the straight line between both views,
+     * * the scale is interpolated geometrically (constant perceived zoom speed),
+     * * [hop] > 0 pulls the scale back by up to that fraction mid-flight (`1 − hop·sin πt`), so long
+     *   flights zoom out a little, travel, and zoom back in instead of sliding across the plan.
+     */
+    fun interpolate(to: Camera, t: Float, anchorX: Float, anchorY: Float, hop: Float = 0f): Camera {
+        val fromX = toSceneX(anchorX); val fromY = toSceneY(anchorY)
+        val toX = to.toSceneX(anchorX); val toY = to.toSceneY(anchorY)
+        val cx = fromX + (toX - fromX) * t
+        val cy = fromY + (toY - fromY) * t
+        val dip = 1f - hop * sin(PI.toFloat() * t)
+        val s = (scale * (to.scale / scale).toDouble().pow(t.toDouble())).toFloat() * dip
+        return Camera(s, anchorX - cx * s, anchorY - cy * s)
     }
 
     companion object {

@@ -1,6 +1,20 @@
 package com.nexus.expo.feature.auth
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import com.nexus.expo.designsystem.theme.Elevation
+import com.nexus.expo.designsystem.theme.NexusMotion
+import com.nexus.expo.designsystem.theme.NexusShapes
+import com.nexus.expo.designsystem.theme.auroraBackground
+import com.nexus.expo.designsystem.theme.nexusShadow
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +30,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -25,7 +40,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.MarkEmailRead
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
@@ -61,6 +78,10 @@ import kotlinx.coroutines.delay
 
 private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
+/**
+ * Text field: muted fill that turns white with a brand outline while focused, an animated error line and a short
+ * horizontal shake whenever a new error appears.
+ */
 @Composable
 fun NexusTextField(
     value: String,
@@ -73,17 +94,28 @@ fun NexusTextField(
 ) {
     val c = NexusTheme.colors
     var visible by rememberSaveable { mutableStateOf(false) }
-    Column(modifier.fillMaxWidth()) {
-        Text(label, style = NexusTheme.type.label, color = c.inkSoft)
+    var focused by remember { mutableStateOf(false) }
+    val shake = remember { Animatable(0f) }
+    LaunchedEffect(error) {
+        if (error != null) {
+            for (x in listOf(10f, -8f, 6f, -4f, 0f)) shake.animateTo(x, tween(55))
+        }
+    }
+    val border by animateColorAsState(
+        when { error != null -> c.danger; focused -> c.signal; else -> c.line }, tween(NexusMotion.MEDIUM), label = "fieldBorder",
+    )
+    val fill by animateColorAsState(if (focused) c.surface else c.surfaceMuted, tween(NexusMotion.MEDIUM), label = "fieldFill")
+    Column(modifier.fillMaxWidth().graphicsLayer { translationX = shake.value * density }) {
+        Text(label, style = NexusTheme.type.label, color = if (focused) c.signal else c.inkSoft)
         Spacer(Modifier.height(6.dp))
         Row(
-            Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp)).background(c.surface)
-                .border(1.dp, if (error != null) c.danger else c.line, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp),
+            Modifier.fillMaxWidth().height(54.dp).clip(NexusShapes.field).background(fill)
+                .border(if (focused || error != null) 1.5.dp else 1.dp, border, NexusShapes.field).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicTextField(
                 value, onValueChange, singleLine = true, textStyle = NexusTheme.type.body.copy(color = c.ink),
-                cursorBrush = SolidColor(c.signal), modifier = Modifier.weight(1f),
+                cursorBrush = SolidColor(c.signal), modifier = Modifier.weight(1f).onFocusChanged { focused = it.isFocused },
                 keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else keyboardType),
                 visualTransformation = if (password && !visible) PasswordVisualTransformation() else VisualTransformation.None,
             )
@@ -92,9 +124,8 @@ fun NexusTextField(
                     tint = c.inkSoft, modifier = Modifier.size(36.dp).clip(CircleShape).androidxClick { visible = !visible }.padding(8.dp))
             }
         }
-        if (error != null) {
-            Spacer(Modifier.height(4.dp))
-            Text(error, style = NexusTheme.type.caption, color = c.danger)
+        AnimatedVisibility(error != null) {
+            Text(error.orEmpty(), style = NexusTheme.type.caption, color = c.danger, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
@@ -102,24 +133,42 @@ fun NexusTextField(
 private fun Modifier.androidxClick(onClick: () -> Unit): Modifier = this.then(Modifier.clickableNoRipple(onClick))
 
 @Composable
-private fun BrandMark(size: androidx.compose.ui.unit.Dp = 56.dp) {
+private fun BrandMark(size: androidx.compose.ui.unit.Dp = 60.dp) {
     val c = NexusTheme.colors
-    Canvas(Modifier.size(size)) {
-        drawCircle(c.ink, this.size.minDimension * 0.3f, style = Stroke(this.size.minDimension * 0.07f))
-        drawOval(c.signal, Offset(this.size.width * 0.04f, this.size.height * 0.37f), Size(this.size.width * 0.92f, this.size.height * 0.26f),
-            style = Stroke(this.size.minDimension * 0.045f))
-        drawCircle(c.gold, this.size.minDimension * 0.09f)
+    Box(
+        Modifier.size(size).nexusShadow(Elevation.Medium, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(c.surface),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(size * 0.7f)) {
+            drawCircle(c.ink, this.size.minDimension * 0.3f, style = Stroke(this.size.minDimension * 0.07f))
+            drawOval(c.signal, Offset(this.size.width * 0.04f, this.size.height * 0.37f), Size(this.size.width * 0.92f, this.size.height * 0.26f),
+                style = Stroke(this.size.minDimension * 0.045f))
+            drawCircle(c.gold, this.size.minDimension * 0.09f)
+        }
     }
 }
 
+/** Shared frame for the auth flow: aurora glow behind the header and a gentle rise-in of the content. */
 @Composable
 private fun AuthScaffold(onBack: (() -> Unit)?, content: @Composable () -> Unit) {
     val c = NexusTheme.colors
-    Box(Modifier.fillMaxSize().background(c.background).systemBarsPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 480.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
-            if (onBack != null) IconCircle(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onClick = onBack)
-            else BrandMark()
-            Spacer(Modifier.height(24.dp))
+    val appear = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { appear.animateTo(1f, tween(NexusMotion.LONG + 80, easing = NexusMotion.EmphasizedDecelerate)) }
+    Box(
+        Modifier.fillMaxSize()
+            .auroraBackground(c.background, c.auroraStart.copy(alpha = 0.26f), c.auroraEnd.copy(alpha = 0.16f), c.accent.copy(alpha = 0.14f), c.auroraStart.copy(alpha = 0.5f))
+            .systemBarsPadding().imePadding(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Column(
+            Modifier.widthIn(max = 480.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)
+                .graphicsLayer { alpha = appear.value; translationY = (1f - appear.value) * 24.dp.toPx() },
+        ) {
+            if (onBack != null) {
+                IconCircle(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onClick = onBack, size = 40.dp,
+                    background = c.surface, modifier = Modifier.nexusShadow(Elevation.Low, CircleShape))
+            } else BrandMark()
+            Spacer(Modifier.height(28.dp))
             content()
         }
     }
@@ -169,9 +218,9 @@ fun SignInScreen(
         }
         Spacer(Modifier.height(12.dp))
         NexusButton(stringResource(R.string.sign_in), { vm.signIn(email, password) }, enabled = emailOk && password.length >= 6,
-            loading = st.loading, modifier = Modifier.fillMaxWidth())
+            loading = st.loading, tone = ButtonTone.Signal, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(10.dp))
-        NexusButton(stringResource(R.string.create_account), onCreateAccount, tone = ButtonTone.Secondary, modifier = Modifier.fillMaxWidth())
+        NexusButton(stringResource(R.string.create_account), onCreateAccount, tone = ButtonTone.Primary, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(26.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).height(1.dp).background(c.line))
@@ -179,7 +228,7 @@ fun SignInScreen(
             Box(Modifier.weight(1f).height(1.dp).background(c.line))
         }
         Spacer(Modifier.height(18.dp))
-        NexusButton(stringResource(R.string.continue_as_guest), vm::continueAsGuest, tone = ButtonTone.Ghost, modifier = Modifier.fillMaxWidth())
+        NexusButton(stringResource(R.string.continue_as_guest), vm::continueAsGuest, tone = ButtonTone.Secondary, modifier = Modifier.fillMaxWidth())
         Text(stringResource(R.string.guest_note), style = NexusTheme.type.caption, color = c.inkFaint, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
     }
 }
@@ -194,7 +243,7 @@ fun SignUpScreen(onBack: () -> Unit, onSignedIn: () -> Unit, onNeedsConfirmation
         vm.eventFlow.collect { e -> when (e) { AuthEvent.SignedIn -> onSignedIn(); is AuthEvent.NeedsConfirmation -> onNeedsConfirmation(e.email) } }
     }
     val c = NexusTheme.colors
-    val strength = passwordStrength(password)
+    val rules = PasswordPolicy.met(password)
     AuthScaffold(onBack) {
         Text(stringResource(R.string.signup_title), style = NexusTheme.type.display, color = c.ink)
         Spacer(Modifier.height(8.dp))
@@ -206,30 +255,51 @@ fun SignUpScreen(onBack: () -> Unit, onSignedIn: () -> Unit, onNeedsConfirmation
             error = if (email.isNotBlank() && !EMAIL.matches(email.trim())) stringResource(R.string.err_invalid_email) else null)
         Spacer(Modifier.height(14.dp))
         NexusTextField(password, { password = it; vm.clearError() }, stringResource(R.string.field_password), password = true, error = errorText(st.error))
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            repeat(4) { i ->
-                Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(
-                    if (i < strength) listOf(c.danger, c.warning, c.signal, c.success)[strength - 1] else c.line))
-            }
-        }
-        Text(stringResource(R.string.password_rule), style = NexusTheme.type.caption, color = c.inkFaint, modifier = Modifier.padding(top = 6.dp))
+        Spacer(Modifier.height(10.dp))
+        PasswordChecklist(rules)
         Spacer(Modifier.height(24.dp))
         NexusButton(stringResource(R.string.create_account), { vm.signUp(name, email, password) },
-            enabled = name.isNotBlank() && EMAIL.matches(email.trim()) && password.length >= 8, loading = st.loading, modifier = Modifier.fillMaxWidth())
+            enabled = name.isNotBlank() && EMAIL.matches(email.trim()) && PasswordPolicy.isValid(password), loading = st.loading, tone = ButtonTone.Signal,
+            modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
         Text(stringResource(R.string.terms_note), style = NexusTheme.type.caption, color = c.inkFaint)
     }
 }
 
-private fun passwordStrength(p: String): Int {
-    if (p.isEmpty()) return 0
-    var s = 0
-    if (p.length >= 8) s++
-    if (p.any { it.isUpperCase() } && p.any { it.isLowerCase() }) s++
-    if (p.any { it.isDigit() }) s++
-    if (p.any { !it.isLetterOrDigit() } || p.length >= 14) s++
-    return s.coerceIn(1, 4)
+/** The five Supabase password requirements as chips that tick themselves off while the visitor types. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun PasswordChecklist(met: Set<PasswordPolicy.Rule>) {
+    val c = NexusTheme.colors
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        PasswordPolicy.Rule.entries.forEach { rule ->
+            val ok = rule in met
+            val fg by animateColorAsState(if (ok) c.success else c.inkSoft, tween(NexusMotion.MEDIUM), label = "ruleFg")
+            val bg by animateColorAsState(if (ok) c.success.copy(alpha = 0.12f) else c.surfaceMuted, tween(NexusMotion.MEDIUM), label = "ruleBg")
+            Row(
+                Modifier.clip(NexusShapes.pill).background(bg).padding(start = 8.dp, end = 10.dp, top = 5.dp, bottom = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.animation.AnimatedContent(ok, label = "ruleIcon") { done ->
+                    Icon(
+                        if (done) androidx.compose.material.icons.Icons.Rounded.CheckCircle else androidx.compose.material.icons.Icons.Rounded.RadioButtonUnchecked,
+                        null, tint = fg, modifier = Modifier.size(14.dp),
+                    )
+                }
+                Spacer(Modifier.width(5.dp))
+                Text(
+                    stringResource(when (rule) {
+                        PasswordPolicy.Rule.LENGTH -> R.string.pw_rule_length
+                        PasswordPolicy.Rule.LOWER -> R.string.pw_rule_lower
+                        PasswordPolicy.Rule.UPPER -> R.string.pw_rule_upper
+                        PasswordPolicy.Rule.DIGIT -> R.string.pw_rule_digit
+                        PasswordPolicy.Rule.SYMBOL -> R.string.pw_rule_symbol
+                    }),
+                    style = NexusTheme.type.caption, color = fg,
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -249,7 +319,7 @@ fun VerifyEmailScreen(email: String, onBackToSignIn: () -> Unit, vm: AuthViewMod
         AnimatedVisibility(st.info) { Text(stringResource(R.string.verify_resent), style = NexusTheme.type.caption, color = c.success, modifier = Modifier.padding(top = 10.dp)) }
         errorText(st.error)?.let { Text(it, style = NexusTheme.type.caption, color = c.danger, modifier = Modifier.padding(top = 10.dp)) }
         Spacer(Modifier.height(26.dp))
-        NexusButton(stringResource(R.string.verify_done), onBackToSignIn, modifier = Modifier.fillMaxWidth())
+        NexusButton(stringResource(R.string.verify_done), onBackToSignIn, tone = ButtonTone.Signal, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(10.dp))
         NexusButton(
             if (cooldown > 0) stringResource(R.string.resend_in, cooldown) else stringResource(R.string.resend_email),
@@ -271,6 +341,7 @@ fun ForgotPasswordScreen(onBack: () -> Unit, vm: AuthViewModel = hiltViewModel()
         NexusTextField(email, { email = it; vm.clearError() }, stringResource(R.string.field_email), keyboardType = KeyboardType.Email, error = errorText(st.error))
         AnimatedVisibility(st.info) { Text(stringResource(R.string.forgot_sent), style = NexusTheme.type.caption, color = c.success, modifier = Modifier.padding(top = 10.dp)) }
         Spacer(Modifier.height(22.dp))
-        NexusButton(stringResource(R.string.send_reset), { vm.sendReset(email) }, enabled = EMAIL.matches(email.trim()), loading = st.loading, modifier = Modifier.fillMaxWidth())
+        NexusButton(stringResource(R.string.send_reset), { vm.sendReset(email) }, enabled = EMAIL.matches(email.trim()), loading = st.loading,
+            tone = ButtonTone.Signal, modifier = Modifier.fillMaxWidth())
     }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window background behind the first Compose frame in dark mode, matching NightColors.background. -->
+    <color name="nexus_paper">#FF090B12</color>
+</resources>

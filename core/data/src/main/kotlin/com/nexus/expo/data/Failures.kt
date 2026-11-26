@@ -2,6 +2,8 @@ package com.nexus.expo.data
 
 import com.nexus.expo.model.user.*
 import io.github.jan.supabase.auth.exception.AuthRestException
+import io.github.jan.supabase.auth.exception.SessionRequiredException
+import io.github.jan.supabase.auth.exception.TokenExpiredException
 import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import java.io.IOException
@@ -43,14 +45,21 @@ internal fun bookingError(code: String?, message: String?, network: Boolean) = w
     else -> BookingFailure.UNKNOWN
 }
 
+internal class VisitorSessionChanged : IllegalStateException("Please sign in again.")
+
+private fun Throwable.requiresSignIn() = this is VisitorSessionChanged ||
+    this is TokenExpiredException || this is SessionRequiredException || (this as? RestException)?.statusCode == 401
+
 internal fun Throwable.bookingFailure(): BookingResult.Failed {
     val rest = this as? PostgrestRestException
+    if (requiresSignIn()) return BookingResult.Failed(BookingFailure.UNKNOWN, "Please sign in again.")
     return BookingResult.Failed(bookingError(rest?.code, rest?.error, this is IOException), rest?.error)
 }
 
 internal fun Throwable.registrationFailure(): RegistrationResult.Failed {
     val rest = this as? PostgrestRestException
     val reason = when {
+        requiresSignIn() -> RegistrationFailure.NOT_SIGNED_IN
         this is IOException -> RegistrationFailure.OFFLINE
         rest?.code == "23505" -> RegistrationFailure.ALREADY_REGISTERED
         rest?.code == "P0001" && rest.error.contains("ended") -> RegistrationFailure.SESSION_ENDED

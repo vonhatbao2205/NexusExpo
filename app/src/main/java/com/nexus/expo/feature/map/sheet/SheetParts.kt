@@ -25,7 +25,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nexus.expo.R
 import com.nexus.expo.designsystem.component.CodeTag
-import com.nexus.expo.designsystem.component.Monogram
 import com.nexus.expo.designsystem.component.StatusPill
 import com.nexus.expo.designsystem.component.StatusTone
 import com.nexus.expo.designsystem.theme.NexusTheme

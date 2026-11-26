@@ -3,7 +3,6 @@ package com.nexus.expo.feature.map.sheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -38,6 +37,7 @@ import com.nexus.expo.designsystem.component.StatusPill
 import com.nexus.expo.designsystem.component.StatusTone
 import com.nexus.expo.designsystem.theme.NexusTheme
 import com.nexus.expo.designsystem.theme.hexColor
+import com.nexus.expo.designsystem.theme.nexusClickable
 import com.nexus.expo.feature.map.MapUiState
 import com.nexus.expo.feature.map.MapViewModel
 import com.nexus.expo.model.venue.ObjectKind
@@ -78,12 +78,12 @@ fun ExploreTab(ui: MapUiState, vm: MapViewModel) {
             item { Text(stringResource(R.string.nothing_live), style = NexusTheme.type.caption, color = NexusTheme.colors.inkSoft, modifier = Modifier.padding(horizontal = 20.dp)) }
         }
         items(liveNow, key = { "live-" + it.first }) { (objId, s) ->
-            SessionLine(ui, s.title, venue.objectById[objId]?.name.orEmpty(), "${fmtMin(s.startMin)}–${fmtMin(s.endMin)}", live = true) { vm.focus(objId) }
+            SessionLine(s.title, venue.objectById[objId]?.name.orEmpty(), fmtMin(s.startMin), fmtMin(s.endMin), live = true) { vm.focus(objId) }
         }
         if (upNext.isNotEmpty()) {
             item { SectionHeader(stringResource(R.string.up_next), Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp)) }
             items(upNext, key = { "next-" + it.id }) { s ->
-                SessionLine(ui, s.title, venue.objectById[s.objectId]?.name.orEmpty(), fmtMin(s.startMin), live = false) { vm.focus(s.objectId) }
+                SessionLine(s.title, venue.objectById[s.objectId]?.name.orEmpty(), fmtMin(s.startMin), fmtMin(s.endMin), live = false) { vm.focus(s.objectId) }
             }
         }
         item { SectionHeader(stringResource(R.string.districts), Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp)) }
@@ -123,14 +123,15 @@ fun ExploreTab(ui: MapUiState, vm: MapViewModel) {
 }
 
 @Composable
-private fun SessionLine(ui: MapUiState, title: String, place: String, time: String, live: Boolean, onClick: () -> Unit) {
+private fun SessionLine(title: String, place: String, start: String, end: String, live: Boolean, onClick: () -> Unit) {
     val c = NexusTheme.colors
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().nexusClickable(pressedScale = 0.98f, onClick = onClick).padding(horizontal = 20.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(54.dp)) {
-            Text(time, style = NexusTheme.type.code, color = if (live) c.live else c.ink, maxLines = 1)
+        Column(Modifier.width(54.dp)) {
+            Text(start, style = NexusTheme.type.code, color = if (live) c.live else c.ink, maxLines = 1)
+            Text(end, style = NexusTheme.type.caption, color = c.inkFaint, maxLines = 1)
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = NexusTheme.type.bodyStrong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)

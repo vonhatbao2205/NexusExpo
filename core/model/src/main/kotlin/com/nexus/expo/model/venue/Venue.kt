@@ -88,7 +88,7 @@ data class Zone(
 enum class ObjectKind { BOOTH, PAVILION, HALL, STAGE, MEETING_ROOM, SERVICE }
 
 @Serializable
-enum class ServiceType { INFO, FOOD, LOUNGE, RESTROOM, FIRST_AID, ENTRANCE, CHARGING, ELEVATOR, ESCALATOR }
+enum class ServiceType { INFO, FOOD, LOUNGE, RESTROOM, FIRST_AID, ENTRANCE, CHARGING, ELEVATOR, ESCALATOR, CLOAKROOM }
 
 /** Baseline operating state shipped with the data set; live data may override it. */
 @Serializable
@@ -191,7 +191,12 @@ data class Speaker(
 data class BaselineBusy(val roomId: String, val day: Int, val startMin: Int, val endMin: Int)
 
 @Serializable
-enum class DecorKind { SITE, FLOOR, WALL, CORRIDOR, PLAZA, WATER, LAWN, TREE, RING, ROOF, TRACK, SCREEN, BRIDGE }
+enum class DecorKind {
+    SITE, FLOOR, WALL, CORRIDOR, PLAZA, WATER, LAWN, TREE, RING, ROOF, TRACK, SCREEN, BRIDGE,
+
+    /** Low planter box (Main Avenue); the only greenery outside Green Future's garden. */
+    PLANTER,
+}
 
 /** Non-interactive scenery that gives the map its architecture (never hit-tested). */
 @Serializable
