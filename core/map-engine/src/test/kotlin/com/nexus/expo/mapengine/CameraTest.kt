@@ -27,6 +27,27 @@ class CameraTest {
         }
     }
 
+    @Test fun interpolationHitsBothEndsAndMovesTheAnchoredPointInAStraightLine() {
+        val from = Camera(2f, -40f, 30f)
+        val to = Camera(6.5f, -900f, -410f)
+        val ax = viewport.visibleCenterX
+        val ay = viewport.visibleCenterY
+        for (hop in listOf(0f, 0.3f)) {
+            val start = from.interpolate(to, 0f, ax, ay, hop)
+            val end = from.interpolate(to, 1f, ax, ay, hop)
+            assertEquals(from.scale, start.scale, 1e-4f)
+            assertEquals(from.offsetX, start.offsetX, 1e-2f)
+            assertEquals(to.scale, end.scale, 1e-4f)
+            assertEquals(to.offsetY, end.offsetY, 1e-2f)
+            val mid = from.interpolate(to, 0.5f, ax, ay, hop)
+            assertEquals((from.toSceneX(ax) + to.toSceneX(ax)) / 2f, mid.toSceneX(ax), 1e-3f)
+            assertEquals((from.toSceneY(ay) + to.toSceneY(ay)) / 2f, mid.toSceneY(ay), 1e-3f)
+        }
+        val plain = from.interpolate(to, 0.5f, ax, ay)
+        val hopped = from.interpolate(to, 0.5f, ax, ay, hop = 0.3f)
+        assertEquals(plain.scale * 0.7f, hopped.scale, 1e-4f)
+    }
+
     @Test fun fitCentersTallAndWideContentInsideInsetViewport() {
         val padding = 13f
         for (rect in listOf(SceneRect(-100f, 30f, 200f, 110f), SceneRect(85f, -60f, 110f, 130f))) {

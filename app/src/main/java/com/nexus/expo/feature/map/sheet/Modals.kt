@@ -42,6 +42,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nexus.expo.R
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.lerp
+import com.nexus.expo.feature.map.render.MapPalette
+import com.nexus.expo.model.venue.ServiceType
 import com.nexus.expo.designsystem.component.ButtonTone
 import com.nexus.expo.designsystem.component.FilterChip
 import com.nexus.expo.designsystem.component.NexusButton
@@ -113,7 +119,7 @@ fun statusLabel(s: StatusFilter) = when (s) {
     StatusFilter.FAVORITES -> R.string.favorites
 }
 
-/** Legend: explains every colour, symbol and state used on the canvas. */
+/** Legend: explains every colour, symbol and state used on the canvas, drawn with the canvas' own colour rules. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun LegendSheet(venue: Venue, levelId: Int, onDismiss: () -> Unit) {
@@ -123,12 +129,12 @@ fun LegendSheet(venue: Venue, levelId: Int, onDismiss: () -> Unit) {
             Text(stringResource(R.string.legend), style = NexusTheme.type.headline, color = c.ink)
             Spacer(Modifier.height(14.dp))
             SectionHeader(stringResource(R.string.legend_states))
-            val base = Color(0xFF4C6FFF)
+            val base = hexColor(venue.zones.firstOrNull { it.levelId == levelId && it.id != "CORE" }?.color ?: "#4C6FFF")
             LegendRow(stringResource(R.string.legend_open), stringResource(R.string.legend_open_d)) { Swatch(base, Swatch.Open) }
             LegendRow(stringResource(R.string.legend_limited), stringResource(R.string.legend_limited_d)) { Swatch(base, Swatch.Limited) }
             LegendRow(stringResource(R.string.legend_full), stringResource(R.string.legend_full_d)) { Swatch(base, Swatch.Full) }
             LegendRow(stringResource(R.string.legend_closed), stringResource(R.string.legend_closed_d)) { Swatch(base, Swatch.Closed) }
-            LegendRow(stringResource(R.string.legend_selected), stringResource(R.string.legend_selected_d)) { Swatch(base, Swatch.Selected) }
+            LegendRow(stringResource(R.string.legend_selected), stringResource(R.string.legend_selected_pin)) { Swatch(base, Swatch.Selected) }
             LegendRow(stringResource(R.string.legend_dimmed), stringResource(R.string.legend_dimmed_d)) { Swatch(base, Swatch.Dimmed) }
             Spacer(Modifier.height(10.dp))
             SectionHeader(stringResource(R.string.legend_markers))
@@ -136,20 +142,34 @@ fun LegendSheet(venue: Venue, levelId: Int, onDismiss: () -> Unit) {
                 Box(Modifier.size(24.dp).clip(CircleShape).background(c.signal), contentAlignment = Alignment.Center) { Text("1", style = NexusTheme.type.code, color = Color.White) }
             }
             LegendRow(stringResource(R.string.status_live), stringResource(R.string.legend_live_d)) { StatusPill("LIVE", StatusTone.Live, solid = true) }
-            LegendRow(stringResource(R.string.legend_route), stringResource(R.string.legend_route_d)) {
-                Canvas(Modifier.size(34.dp, 12.dp)) {
-                    drawLine(Color(0xFF3B4BFF), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 8f,
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 9f)))
-                }
-            }
+            LegendRow(stringResource(R.string.legend_route), stringResource(R.string.legend_route_dir)) { RouteSample(c.signal) }
             LegendRow(stringResource(R.string.legend_dots), stringResource(R.string.legend_dots_d)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.size(9.dp).clip(CircleShape).background(Color(0xFFF59E0B)))
+                    Box(Modifier.size(9.dp).clip(CircleShape).background(Color(0xFFF5A524)))
                     Box(Modifier.size(9.dp).clip(CircleShape).background(Color(0xFFE5484D)))
                     Box(Modifier.size(9.dp).clip(CircleShape).background(Color(0xFFFF5C8A)))
                 }
             }
+            Text(stringResource(R.string.legend_night), style = NexusTheme.type.caption, color = c.inkSoft, modifier = Modifier.padding(vertical = 6.dp))
             Spacer(Modifier.height(10.dp))
+            SectionHeader(stringResource(R.string.legend_services))
+            Spacer(Modifier.height(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf(
+                    ServiceType.FOOD to R.string.svc_food, ServiceType.RESTROOM to R.string.svc_restroom,
+                    ServiceType.FIRST_AID to R.string.svc_first_aid, ServiceType.INFO to R.string.svc_info,
+                    ServiceType.LOUNGE to R.string.svc_lounge, ServiceType.CHARGING to R.string.svc_charging,
+                    ServiceType.ENTRANCE to R.string.svc_entrance, ServiceType.ELEVATOR to R.string.svc_vertical,
+                    ServiceType.CLOAKROOM to R.string.svc_cloakroom,
+                ).forEach { (type, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(14.dp).clip(CircleShape).background(MapPalette.serviceAccent(type)))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(label), style = NexusTheme.type.caption, color = c.inkSoft)
+                    }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
             SectionHeader(stringResource(R.string.legend_districts))
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -172,31 +192,58 @@ fun LegendSheet(venue: Venue, levelId: Int, onDismiss: () -> Unit) {
 
 private enum class Swatch { Open, Limited, Full, Closed, Selected, Dimmed }
 
+/** A stand drawn exactly like the canvas does: pastel top over a zone-coloured side face. */
 @Composable
 private fun Swatch(base: Color, kind: Swatch) {
-    Canvas(Modifier.size(34.dp, 24.dp)) {
+    val primary = NexusTheme.colors.signal
+    Canvas(Modifier.size(36.dp, 26.dp)) {
+        val open = lerp(Color.White, base, 0.42f)
+        val dim = Color(0xFFB9BFCC)
         val top = when (kind) {
-            Swatch.Open, Swatch.Dimmed -> androidx.compose.ui.graphics.lerp(base, Color.White, 0.28f)
-            Swatch.Limited -> androidx.compose.ui.graphics.lerp(base, Color.White, 0.42f)
-            Swatch.Full -> androidx.compose.ui.graphics.lerp(androidx.compose.ui.graphics.lerp(base, Color(0xFF8E8A84), 0.62f), Color.White, 0.18f)
-            Swatch.Closed -> Color(0xFFDAD5CC)
-            Swatch.Selected -> base
+            Swatch.Open, Swatch.Limited, Swatch.Dimmed -> open
+            Swatch.Full -> lerp(open, dim, 0.55f)
+            Swatch.Closed -> Color(0xFFE6E8EE)
+            Swatch.Selected -> lerp(base, Color.White, 0.10f)
         }
-        val alpha = if (kind == Swatch.Dimmed) 0.18f else 1f
-        val r = androidx.compose.ui.geometry.CornerRadius(6f)
-        drawRoundRect(androidx.compose.ui.graphics.lerp(base, Color.Black, 0.25f), topLeft = Offset(0f, 6f), cornerRadius = r, alpha = alpha)
-        drawRoundRect(top, size = androidx.compose.ui.geometry.Size(size.width, size.height - 6f), cornerRadius = r, alpha = alpha)
+        val side = when (kind) {
+            Swatch.Closed -> Color(0xFFC9CDD6)
+            Swatch.Full -> lerp(lerp(base, Color.White, 0.1f), dim, 0.5f)
+            Swatch.Selected -> lerp(base, Color.Black, 0.18f)
+            else -> lerp(base, Color.White, 0.10f)
+        }
+        val alpha = if (kind == Swatch.Dimmed) 0.22f else 1f
+        val r = CornerRadius(5f)
+        val faceH = size.height - 7f
+        drawRoundRect(side, topLeft = Offset(0f, 7f), size = Size(size.width, faceH), cornerRadius = r, alpha = alpha)
+        drawRoundRect(top, size = Size(size.width, faceH), cornerRadius = r, alpha = alpha)
         when (kind) {
-            Swatch.Limited -> drawRoundRect(Color(0xFFF59E0B), size = androidx.compose.ui.geometry.Size(size.width, size.height - 6f), cornerRadius = r, style = Stroke(4f))
-            Swatch.Full -> { var x = -size.height; while (x < size.width) { drawLine(Color.Black.copy(alpha = 0.25f), Offset(x, size.height - 6f), Offset(x + size.height, 0f), 2f); x += 7f } }
-            Swatch.Closed -> drawRoundRect(Color.Black.copy(alpha = 0.4f), size = androidx.compose.ui.geometry.Size(size.width, size.height - 6f), cornerRadius = r,
+            Swatch.Limited -> drawRoundRect(Color(0xFFF5A524), size = Size(size.width, faceH), cornerRadius = r, style = Stroke(4f))
+            Swatch.Full -> {
+                var x = -faceH
+                while (x < size.width) { drawLine(Color(0xFF1B2240).copy(alpha = 0.22f), Offset(x, faceH), Offset(x + faceH, 0f), 2f); x += 7f }
+            }
+            Swatch.Closed -> drawRoundRect(Color(0xFF4A5367).copy(alpha = 0.55f), size = Size(size.width, faceH), cornerRadius = r,
                 style = Stroke(2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f))))
             Swatch.Selected -> {
-                drawRoundRect(Color.White, size = androidx.compose.ui.geometry.Size(size.width, size.height - 6f), cornerRadius = r, style = Stroke(7f))
-                drawRoundRect(Color(0xFF3B4BFF), size = androidx.compose.ui.geometry.Size(size.width, size.height - 6f), cornerRadius = r, style = Stroke(3.5f))
+                drawRoundRect(Color.White, size = Size(size.width, faceH), cornerRadius = r, style = Stroke(7f))
+                drawRoundRect(primary, size = Size(size.width, faceH), cornerRadius = r, style = Stroke(3.5f))
             }
             else -> Unit
         }
+    }
+}
+
+/** The route as drawn on the map: white casing, brand line and a direction chevron. */
+@Composable
+private fun RouteSample(color: Color) {
+    Canvas(Modifier.size(36.dp, 14.dp)) {
+        val y = size.height / 2
+        drawLine(Color.White, Offset(2f, y), Offset(size.width - 2f, y), size.height, cap = StrokeCap.Round)
+        drawLine(color, Offset(2f, y), Offset(size.width - 2f, y), size.height * 0.6f, cap = StrokeCap.Round)
+        val cx = size.width / 2
+        val d = size.height * 0.22f
+        drawLine(Color.White, Offset(cx - d, y - d * 1.3f), Offset(cx + d * 0.8f, y), 3f, cap = StrokeCap.Round)
+        drawLine(Color.White, Offset(cx + d * 0.8f, y), Offset(cx - d, y + d * 1.3f), 3f, cap = StrokeCap.Round)
     }
 }
 

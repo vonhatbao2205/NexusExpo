@@ -1,6 +1,5 @@
 package com.nexus.expo.mapengine
 
-import com.nexus.expo.model.venue.DecorKind
 import com.nexus.expo.model.venue.Shape
 import kotlin.math.max
 import kotlin.math.min
@@ -24,6 +23,9 @@ class ProjectedItem(
     /** Scene position of the label anchor (centre of the top face). */
     val anchorX: Float,
     val anchorY: Float,
+    /** Scene position of the centre of the footprint on the floor (where halos and ripples sit). */
+    val floorX: Float,
+    val floorY: Float,
 )
 
 /**
@@ -64,10 +66,8 @@ class ProjectedScene(
             byObject[i] = item
         }
         for (d in model.volumes) {
-            list += when (d.kind) {
-                DecorKind.TREE -> tree(d)
-                else -> extrude(-1, d, d.world, d.baseZ, d.baseZ + d.decor.height.coerceAtLeast(0.5f) - d.baseZ + 2.5f, Shape.BOX)
-            }
+            // the Ring rim: a timber fascia from its underside up to just above the deck
+            list += extrude(-1, d, d.world, d.baseZ, d.decor.height.coerceAtLeast(d.baseZ + 0.5f) + 0.6f, Shape.BOX)
         }
         list.sortBy { it.depth }
         items = list
@@ -107,9 +107,9 @@ class ProjectedScene(
         cx /= n; cy /= n
 
         if (projection.isTilted && z1 - z0 > 0.01f) {
-            // soft contact shadow cast toward the lower-right of the scene
-            if (z0 == 0f && index >= 0) {
-                val shift = (bodyTop * 0.55f).coerceAtMost(9f)
+            // soft contact shadow on the floor, cast toward the lower-right of the scene (also under the floating Ring)
+            if (z0 == 0f || decor != null) {
+                val shift = (bodyTop * 0.5f).coerceAtMost(7f)
                 val shadow = FloatArray(world.size)
                 for (k in 0 until n) {
                     shadow[k * 2] = projection.sceneX(world[k * 2], world[k * 2 + 1]) + shift * 0.6f
@@ -165,26 +165,10 @@ class ProjectedScene(
         val anchorZ = z1
         return ProjectedItem(
             objectIndex = index, decor = decor, faces = faces, hitPolygons = hit, bounds = bounds,
-            depth = projection.depth(cx, cy) + if (decor != null && decor.kind == DecorKind.RING) 0f else 0f,
+            depth = projection.depth(cx, cy),
             anchorX = projection.sceneX(cx, cy), anchorY = projection.sceneY(cx, cy, anchorZ),
+            floorX = projection.sceneX(cx, cy), floorY = projection.sceneY(cx, cy, z0),
         )
-    }
-
-    private fun tree(d: PreparedDecor): ProjectedItem {
-        val x = d.world[0]; val y = d.world[1]
-        val r = d.decor.radius
-        val h = d.decor.height
-        val canopyZ = if (projection.isTilted) h else 0f
-        val ax = projection.sceneX(x, y)
-        val ay = projection.sceneY(x, y, canopyZ)
-        val baseY = projection.sceneY(x, y, 0f)
-        // faces: [shadow ellipse centre+radii], [canopy centre+radius] encoded as tiny arrays
-        val faces = listOf(
-            Face(floatArrayOf(ax + h * 0.35f, baseY + h * 0.12f, r * 1.05f, r * projection.cosTilt * 1.05f), 0f, FaceRole.SHADOW),
-            Face(floatArrayOf(ax, ay, r), 1f, FaceRole.TOP),
-        )
-        val b = SceneRect(ax - r, ay - r, ax + r, max(baseY, ay + r))
-        return ProjectedItem(-1, d, faces, emptyList(), b, projection.depth(x, y), ax, ay)
     }
 
     companion object {
