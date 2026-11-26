@@ -7,13 +7,15 @@ import androidx.datastore.preferences.core.*
 import androidx.room.withTransaction
 import com.nexus.expo.model.repository.AuthRepository
 import com.nexus.expo.model.user.*
-import io.github.jan.supabase.SupabaseClient
+import dagger.Lazy
 import io.github.jan.supabase.auth.*
+import io.github.jan.supabase.auth.exception.NoSessionFoundException
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.*
@@ -28,34 +30,51 @@ internal fun AuthState.owner() = when (this) {
     else -> null
 }
 
+/** Local identity startup status for the app shell. */
+interface StartupAuthRepository : AuthRepository {
+    /** True when local storage could not establish the active visitor. */
+    val startupFailed: StateFlow<Boolean>
+
+    /** Reopens local storage and reconciles the current visitor again. */
+    fun retryStartup()
+}
+
 @Singleton
 internal class AccountRepository @Inject constructor(
-    private val client: SupabaseClient, private val prefs: DataStore<Preferences>, private val db: NexusDatabase,
+    private val clients: SupabaseClientHolder, private val sessions: Lazy<SessionManager>,
+    private val prefs: DataStore<Preferences>, private val db: NexusDatabase,
     private val remote: RemoteStore, private val work: SyncQueue, private val reminders: SessionReminderScheduler,
-    settings: VisitorSettings, @ApplicationScope scope: CoroutineScope,
-) : AuthRepository {
+    private val settings: VisitorSettings, @ApplicationScope private val scope: CoroutineScope,
+) : StartupAuthRepository {
     private val state = MutableStateFlow<AuthState>(AuthState.Loading)
     override val authState = state.asStateFlow()
     private val transition = Mutex()
     private val profileLock = Mutex()
     private val dao = db.visitor()
 
+    private val failed = MutableStateFlow(false)
+    override val startupFailed = failed.asStateFlow()
+    private val retry = Channel<Unit>(Channel.CONFLATED)
+
     init {
-        scope.launch {
-            val preferences = settings.persisted.map { it.remindersEnabled to it.reminderLeadMin }.distinctUntilChanged()
-            combine(state.map { it.owner() }.distinctUntilChanged(), preferences) { owner, _ -> owner }.collectLatest { owner ->
-                if (owner != null) {
-                    val seats = db.withTransaction { if (dao.owner() == owner) dao.seats().first() else emptyList() }
-                    reminders.reconcile(owner, seats, seats)
+        scope.launch(Dispatchers.IO) {
+            while (isActive) {
+                attempt {
+                    coroutineScope {
+                        launch { observeReminders() }
+                        observeIdentity()
+                    }
+                }.onFailure {
+                    state.value = AuthState.Loading
+                    failed.value = true
+                    retry.receive()
                 }
             }
         }
         scope.launch {
-            combine(client.auth.sessionStatus, prefs.data.map { it[guestKey] == true }.distinctUntilChanged()) { _, _ -> Unit }
-                .collect { refreshIdentity() }
-        }
-        scope.launch {
-            state.map { (it as? AuthState.SignedIn)?.profile?.id }.distinctUntilChanged().collectLatest { id ->
+            combine(state, clients.initialized) { auth, client ->
+                (auth as? AuthState.SignedIn)?.profile?.id?.takeIf { client != null }
+            }.distinctUntilChanged().collectLatest { id ->
                 if (id != null) {
                     var wait = 1000L
                     while (attempt { fetchProfile(id) }.isFailure) {
@@ -67,18 +86,47 @@ internal class AccountRepository @Inject constructor(
         }
     }
 
+    override fun retryStartup() {
+        if (failed.compareAndSet(true, false)) {
+            settings.retryRead()
+            retry.trySend(Unit)
+        }
+    }
+
+    private suspend fun observeReminders() {
+        val preferences = settings.settings.map { it.remindersEnabled to it.reminderLeadMin }.distinctUntilChanged()
+        combine(state.map { it.owner() }.distinctUntilChanged(), preferences) { owner, _ -> owner }.collectLatest { owner ->
+            if (owner != null) {
+                val seats = db.withTransaction { if (dao.owner() == owner) dao.seats().first() else emptyList() }
+                reminders.reconcile(owner, seats, seats)
+            }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun observeIdentity() {
+        val status = clients.initialized.flatMapLatest { it?.auth?.sessionStatus ?: flowOf(null) }
+        combine(status, settings.preferences.map { it[guestKey] }.distinctUntilChanged()) { _, _ -> Unit }
+            .collect { refreshIdentity() }
+    }
+
+    private suspend fun storedUser() = try {
+        sessions.get().loadSession().user
+    } catch (_: NoSessionFoundException) {
+        null
+    }
+
     private suspend fun refreshIdentity() = transition.withLock {
-        val status = client.auth.sessionStatus.value
-        if (status == SessionStatus.Initializing) return@withLock
+        val status = clients.initialized.value?.auth?.sessionStatus?.value
+        if (status == SessionStatus.Initializing && state.value != AuthState.Loading) return@withLock
         val user = when (status) {
+            null, SessionStatus.Initializing, is SessionStatus.RefreshFailure -> storedUser()
             is SessionStatus.Authenticated -> status.session.user
-            is SessionStatus.RefreshFailure -> client.auth.sessionManager.loadSession().user
             else -> null
         }
         val guest = prefs.data.first()[guestKey] == true
         val next = when {
-            user != null -> (state.value as? AuthState.SignedIn)?.takeIf { it.profile.id == user.id }
-                ?: AuthState.SignedIn(UserProfile(user.id, user.email.orEmpty(),
+            user != null -> AuthState.SignedIn(UserProfile(user.id, user.email.orEmpty(),
                     user.userMetadata?.get("display_name")?.jsonPrimitive?.contentOrNull ?: user.email.orEmpty().substringBefore('@')))
             guest -> AuthState.Guest
             else -> AuthState.SignedOut
@@ -91,14 +139,15 @@ internal class AccountRepository @Inject constructor(
         val owner = next.owner()
         val previous = dao.owner()
         if (previous != owner) {
-            reminders.cancelAll()
             db.switchVisitor(owner)
+            reminders.cancelAll()
         }
         val newSession = state.value == AuthState.Loading || state.value.owner() != owner
+        if (newSession && next is AuthState.SignedIn) work.schedule(next.profile.id, refresh = true)
         state.update { current ->
-            if (current is AuthState.SignedIn && next is AuthState.SignedIn && current.profile.id == owner) current else next
+            if (current is AuthState.SignedIn && next is AuthState.SignedIn && current.profile.id == owner)
+                current.copy(profile = current.profile.copy(email = next.profile.email)) else next
         }
-        if (newSession && next is AuthState.SignedIn) work.schedule(next.profile.id)
     }
 
     private suspend fun fetchProfile(id: String) = profileLock.withLock {
@@ -107,10 +156,14 @@ internal class AccountRepository @Inject constructor(
     }
 
     private fun publish(profile: UserProfile) {
-        state.update { if (it.owner() == profile.id) AuthState.SignedIn(profile) else it }
+        state.update { current ->
+            if (current is AuthState.SignedIn && current.profile.id == profile.id)
+                AuthState.SignedIn(profile.copy(email = current.profile.email)) else current
+        }
     }
 
     override suspend fun signUp(email: String, password: String, displayName: String): AuthResult = attempt {
+        val client = clients.get()
         client.auth.awaitInitialization()
         client.auth.signUpWith(Email, redirectUrl = CALLBACK) {
             this.email = email
@@ -122,42 +175,51 @@ internal class AccountRepository @Inject constructor(
     }.getOrElse { it.authFailure() }
 
     override suspend fun signIn(email: String, password: String): AuthResult = authAction {
+        val client = clients.get()
         client.auth.awaitInitialization()
         client.auth.signInWith(Email) { this.email = email; this.password = password }
         refreshIdentity()
     }
 
     override suspend fun resendConfirmation(email: String) = authAction {
-        client.auth.resendEmail(OtpType.Email.SIGNUP, email, redirectUrl = CALLBACK)
+        clients.get().auth.resendEmail(OtpType.Email.SIGNUP, email, redirectUrl = CALLBACK)
     }
 
     override suspend fun sendPasswordReset(email: String) = authAction {
-        client.auth.resetPasswordForEmail(email, redirectUrl = CALLBACK)
+        clients.get().auth.resetPasswordForEmail(email, redirectUrl = CALLBACK)
     }
 
     override suspend fun continueAsGuest() {
-        client.auth.awaitInitialization()
-        if (client.auth.currentSessionOrNull() != null || state.value is AuthState.SignedIn) signOut()
+        val auth = clients.initialized.value?.auth
+        auth?.awaitInitialization()
+        if (auth?.currentSessionOrNull() != null || auth?.sessionStatus?.value is SessionStatus.RefreshFailure ||
+            state.value is AuthState.SignedIn
+        ) signOut()
         prefs.edit { it[guestKey] = true }
         refreshIdentity()
     }
 
     override suspend fun signOut() {
-        client.auth.awaitInitialization()
-        attempt { client.auth.signOut(SignOutScope.LOCAL) }
+        val client = if (state.value is AuthState.SignedIn) clients.get() else clients.initialized.value
+        client?.auth?.let { auth ->
+            auth.awaitInitialization()
+            attempt { auth.signOut(SignOutScope.LOCAL) }
+        }
         clearLocalSession()
     }
 
     private suspend fun clearLocalSession() {
         transition.withLock {
             prefs.edit { it.remove(guestKey) }
-            client.auth.clearSession()
+            val auth = clients.initialized.value?.auth
+            if (auth != null) auth.clearSession()
+            else withContext(Dispatchers.IO) { sessions.get().deleteSession() }
             activate(AuthState.SignedOut)
         }
     }
 
     override suspend fun deleteAccount() = authAction {
-        client.postgrest.rpc("delete_my_account")
+        clients.get().postgrest.rpc("delete_my_account")
         clearLocalSession()
     }
 
@@ -177,7 +239,7 @@ internal class AccountRepository @Inject constructor(
         val link = Uri.parse(uri)
         if (link.scheme != "nexusexpo" || link.encodedAuthority != "auth" || link.path != "/callback") return false
         if (link.getQueryParameter("code") == null && link.getQueryParameter("error") == null) return false
-        client.handleDeeplinks(Intent(Intent.ACTION_VIEW, link))
+        scope.launch(Dispatchers.IO) { clients.get().handleDeeplinks(Intent(Intent.ACTION_VIEW, link)) }
         return true
     }
 

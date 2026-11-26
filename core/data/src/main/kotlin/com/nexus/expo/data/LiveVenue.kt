@@ -1,65 +1,109 @@
 package com.nexus.expo.data
 
 import androidx.lifecycle.*
+import dagger.Lazy
 import com.nexus.expo.model.repository.AuthRepository
 import com.nexus.expo.model.user.*
 import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.postgrest.from
-import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.realtime.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Refreshes snapshots on connection, reconnection and potentially coalesced row changes. */
+/** Batch bursts before reading, and retain one trailing invalidation while a read is in flight. */
+internal suspend fun Flow<Unit>.refreshOnChanges(refresh: suspend () -> Unit) = coroutineScope {
+    val pending = conflate().produceIn(this)
+    for (signal in pending) {
+        delay(250)
+        pending.tryReceive()
+        refresh()
+    }
+}
+
+/** Owns the foreground subscriptions and reconciles authoritative rows after each join. */
 @Singleton
 internal class LiveVenue @Inject constructor(
-    private val client: SupabaseClient, auth: AuthRepository, network: NetworkMonitor,
-    work: SyncQueue, @ApplicationScope scope: CoroutineScope,
+    clients: SupabaseClientHolder, auth: AuthRepository, network: Lazy<NetworkMonitor>,
+    remote: RemoteStore, db: NexusDatabase, sync: VisitorSync, @ApplicationScope scope: CoroutineScope,
 ) {
-    val counts = MutableStateFlow<Map<String, Int>>(emptyMap())
+    val counts = MutableStateFlow<Map<String, SessionLive>>(emptyMap())
     val slots = MutableStateFlow<List<BusySlot>>(emptyList())
 
     init {
         scope.launch(Dispatchers.Main.immediate) {
             ProcessLifecycleOwner.get().lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                combine(network.isOnline, auth.authState.map { it.owner() }.distinctUntilChanged()) { online, owner -> online to owner }
-                    .collectLatest { (online, owner) ->
-                        if (online) coroutineScope {
-                            launch { watch("sessions") { counts.value = pages<CountRow>("sessions").associate { it.id to it.registered } } }
-                            launch { watch("room_busy_slots") { slots.value = pages<RangeRow>("room_busy_slots").map { ExpoTime.range(it.room, it.during) } } }
-                            if (owner != null && owner != GUEST) launch { watch("registrations") { work.schedule(owner) } }
+                auth.authState.map { (it as? AuthState.SignedIn)?.profile?.id }.distinctUntilChanged().collectLatest { owner ->
+                    if (owner == null) return@collectLatest
+                    val connectivity = withContext(Dispatchers.IO) { network.get() }
+                    combine(connectivity.isOnline, db.visitor().observeAccount()) { online, visit ->
+                        visit?.takeIf { online && it.owner == owner }?.copy(hydrated = false)
+                    }.distinctUntilChanged().collectLatest visit@{ account ->
+                        if (account == null) return@visit
+                        val client = clients.get()
+                        coroutineScope {
+                            launch { client.watchTable("sessions") { counts.value = remote.counts() } }
+                            launch {
+                                client.watchTable("room_busy_slots") {
+                                    slots.value = remote.slots()
+                                    sync.pullBookings(account)
+                                }
+                            }
+                            launch { client.watchTable("registrations") { sync.pull(account) } }
                         }
                     }
+                }
             }
         }
     }
+}
 
-    private suspend inline fun <reified T : Any> pages(table: String): List<T> = buildList {
-        do {
-            val start = size.toLong()
-            val page = client.from(table).select {
-                order("id", Order.ASCENDING)
-                range(start, start + 499)
-            }.decodeList<T>()
-            addAll(page)
-        } while (page.size == 500)
-    }
-
-    private suspend fun watch(table: String, refresh: suspend () -> Unit) = withContext(Dispatchers.IO) {
-        flow {
-            val channel = client.channel("expo-$table")
-            try {
-                val changes = channel.postgresChangeFlow<PostgresAction>("public") { this.table = table }
-                val joins = channel.status.filter { it == RealtimeChannel.Status.SUBSCRIBED }
-                emitAll(merge(changes.map { Unit }, joins.map { Unit }).onStart {
-                    emit(Unit)
-                    channel.subscribe()
-                }.conflate().map { refresh() })
-            } finally {
-                withContext(NonCancellable) { client.realtime.removeChannel(channel) }
+internal suspend fun SupabaseClient.watchTable(table: String, refresh: suspend () -> Unit) = withContext(Dispatchers.IO) {
+    var backoff = 1000L
+    while (isActive) {
+        try {
+            tableChanges(table).refreshOnChanges {
+                refresh()
+                backoff = 1000L
             }
-        }.retryWhen { _, n -> delay(1000L * (n + 1).coerceAtMost(30)); true }.collect()
+        } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
+        }
+        delay(backoff)
+        backoff = (backoff * 2).coerceAtMost(30_000)
+    }
+}
+
+private fun SupabaseClient.tableChanges(table: String): Flow<Unit> = channelFlow {
+    val channel = channel("expo-$table")
+    try {
+        coroutineScope {
+            val rows = channel.postgresChangeFlow<PostgresAction>("public") { this.table = table }
+            launch { rows.collect { trySend(Unit) } }
+            launch {
+                channel.systemFlow().collect {
+                    if (it.status == "error") error("Realtime replication failed for $table")
+                    if (it.status == "ok") trySend(Unit)
+                }
+            }
+            trySend(Unit) // REST is still useful if the WebSocket is unavailable.
+            channel.subscribe()
+            channel.status.collect { status ->
+                when (status) {
+                    RealtimeChannel.Status.SUBSCRIBED -> trySend(Unit)
+                    RealtimeChannel.Status.UNSUBSCRIBED -> error("Realtime channel closed: $table")
+                    else -> Unit
+                }
+            }
+        }
+    } finally {
+        withContext(NonCancellable) {
+            // removeChannel leaves a pending SDK rejoin alive when called mid-subscribe.
+            try {
+                if (channel.status.value == RealtimeChannel.Status.SUBSCRIBING) channel.unsubscribe()
+            } finally {
+                realtime.removeChannel(channel)
+            }
+        }
     }
 }

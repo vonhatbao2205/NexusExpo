@@ -12,8 +12,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 internal suspend fun VisitorDao.guestSeat(session: Session): Seat {
-    val local = seats().first().count { it.sessionId == session.id && it.status == RegistrationStatus.REGISTERED.wire }
-    val status = if (session.registeredBase + local < session.capacity) RegistrationStatus.REGISTERED else RegistrationStatus.WAITLISTED
+    val status = if (session.registeredBase < session.capacity) RegistrationStatus.REGISTERED else RegistrationStatus.WAITLISTED
     return Seat(session.id, status.wire, System.currentTimeMillis()).also { save(it) }
 }
 
@@ -43,35 +42,38 @@ internal class SessionRegistrations @Inject constructor(
     override val live = combine(flow { emit(venue.venue().sessions) }, realtime.counts, registrations, auth.authState) { sessions, counts, mine, state ->
         sessions.associate { s ->
             val guestSeat = if (mine[s.id]?.status == RegistrationStatus.REGISTERED) 1 else 0
-            val used = if (state == AuthState.Guest) s.registeredBase + guestSeat else counts[s.id] ?: s.registeredBase
-            s.id to SessionLive(s.id, s.capacity, used)
+            val live = if (state == AuthState.Guest) SessionLive(s.id, s.capacity, s.registeredBase + guestSeat)
+                else counts[s.id] ?: SessionLive(s.id, s.capacity, s.registeredBase)
+            s.id to live
         }
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     override suspend fun register(sessionId: String): RegistrationResult = attempt {
         val owner = auth.currentOwner() ?: return RegistrationResult.Failed(RegistrationFailure.NOT_SIGNED_IN)
+        val account = dao.requireAccount(owner)
         val session = venue.venue().sessionById[sessionId] ?: return RegistrationResult.Failed(RegistrationFailure.UNKNOWN)
         gate.mutex.withLock {
-            check(dao.owner() == owner)
-            if (dao.seat(sessionId) != null) return RegistrationResult.Failed(RegistrationFailure.ALREADY_REGISTERED)
+            dao.requireCurrent(account)
+            if (owner == GUEST && dao.seat(sessionId) != null) return RegistrationResult.Failed(RegistrationFailure.ALREADY_REGISTERED)
             val server = if (owner == GUEST) null else remote.register(owner, sessionId)
             val row = db.withTransaction {
-                check(dao.owner() == owner)
+                dao.requireCurrent(account)
                 server?.also { dao.save(it) } ?: dao.guestSeat(session)
             }
-            if (row.status == RegistrationStatus.REGISTERED.wire) {
-                reminders.schedule(owner, sessionId)
-                RegistrationResult.Registered(sessionId)
-            } else RegistrationResult.Waitlisted(sessionId)
+            reminders.schedule(owner, sessionId)
+            if (row.status == RegistrationStatus.REGISTERED.wire) RegistrationResult.Registered(sessionId)
+            else RegistrationResult.Waitlisted(sessionId)
         }
     }.getOrElse { it.registrationFailure() }
 
     override suspend fun cancel(sessionId: String) = attempt {
-        val owner = checkNotNull(auth.currentOwner())
+        val owner = auth.currentOwner() ?: throw VisitorSessionChanged()
+        val account = dao.requireAccount(owner)
         gate.mutex.withLock {
+            dao.requireCurrent(account)
             if (owner != GUEST) remote.delete("registrations", "session_id", sessionId, owner)
             db.withTransaction {
-                check(dao.owner() == owner)
+                dao.requireCurrent(account)
                 dao.removeSeat(sessionId)
             }
             reminders.cancel(owner, sessionId)
@@ -99,17 +101,18 @@ internal class RoomReservations @Inject constructor(
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     override suspend fun book(roomId: String, day: Int, startMin: Int, endMin: Int, title: String): BookingResult = attempt {
-        val owner = checkNotNull(auth.currentOwner())
+        val owner = auth.currentOwner() ?: throw VisitorSessionChanged()
+        val account = dao.requireAccount(owner)
         val v = venue.venue()
         if (v.objectById[roomId]?.isBookable != true || day !in 1..3 || startMin !in 0..1439 ||
             endMin !in 1..1440 || endMin - startMin !in 1..180 || title.length > 80
         ) return BookingResult.Failed(BookingFailure.INVALID_RANGE)
         val slot = BusySlot(roomId, day, startMin, endMin, true)
         gate.mutex.withLock {
-            check(dao.owner() == owner)
+            dao.requireCurrent(account)
             val server = if (owner == GUEST) null else remote.book(owner, roomId, day, startMin, endMin, title)
             db.withTransaction {
-                check(dao.owner() == owner)
+                dao.requireCurrent(account)
                 if (server == null) {
                     val ranges = v.roomBaselineBusy.map { BusySlot(it.roomId, it.day, it.startMin, it.endMin, false) }
                     dao.guestBooking(slot, title, ranges + realtime.slots.value)
@@ -122,10 +125,12 @@ internal class RoomReservations @Inject constructor(
     }.getOrElse { it.bookingFailure() }
 
     override suspend fun cancel(bookingId: String) = attempt {
-        val owner = checkNotNull(auth.currentOwner())
+        val owner = auth.currentOwner() ?: throw VisitorSessionChanged()
+        val account = dao.requireAccount(owner)
         gate.mutex.withLock {
+            dao.requireCurrent(account)
             if (owner != GUEST) remote.delete("room_bookings", "id", bookingId, owner)
-            db.withTransaction { check(dao.owner() == owner); dao.removeBooking(bookingId) }
+            db.withTransaction { dao.requireCurrent(account); dao.removeBooking(bookingId) }
         }
     }
 }

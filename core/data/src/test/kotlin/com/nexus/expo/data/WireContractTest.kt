@@ -34,5 +34,8 @@ class WireContractTest {
         assertEquals(BookingFailure.UNKNOWN, bookingError("P0001", "different trigger", false))
         assertEquals(BookingFailure.OFFLINE, IOException().bookingFailure().reason)
         assertEquals(RegistrationFailure.OFFLINE, IOException().registrationFailure().reason)
+        val expired = io.github.jan.supabase.auth.exception.TokenExpiredException()
+        assertEquals(RegistrationFailure.NOT_SIGNED_IN, expired.registrationFailure().reason)
+        assertEquals("Please sign in again.", expired.bookingFailure().message)
     }
 }
