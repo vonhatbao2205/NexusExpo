@@ -43,6 +43,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -63,7 +64,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,34 +88,42 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nexus.expo.R
 import com.nexus.expo.designsystem.component.AvatarStack
 import com.nexus.expo.designsystem.component.ButtonTone
+import com.nexus.expo.designsystem.component.CollapsingLargeTitle
 import com.nexus.expo.designsystem.component.EmptyState
 import com.nexus.expo.designsystem.component.FilterChip
 import com.nexus.expo.designsystem.component.IconCircle
 import com.nexus.expo.designsystem.component.LiveDot
 import com.nexus.expo.designsystem.component.NexusButton
 import com.nexus.expo.designsystem.component.ProgressLine
-import com.nexus.expo.designsystem.component.ScreenHeader
 import com.nexus.expo.designsystem.component.SearchField
 import com.nexus.expo.designsystem.component.SegmentedTabs
 import com.nexus.expo.designsystem.component.StatusPill
 import com.nexus.expo.designsystem.component.StatusTone
 import com.nexus.expo.designsystem.component.TextAction
+import com.nexus.expo.designsystem.component.rememberCollapsingHeaderState
 import com.nexus.expo.designsystem.theme.Elevation
 import com.nexus.expo.designsystem.theme.LocalBottomChromeInset
+import com.nexus.expo.designsystem.theme.LocalReduceMotion
 import com.nexus.expo.designsystem.theme.NexusMotion
 import com.nexus.expo.designsystem.theme.NexusShapes
 import com.nexus.expo.designsystem.theme.NexusTheme
+import com.nexus.expo.designsystem.theme.Stagger
 import com.nexus.expo.designsystem.theme.hexColor
 import com.nexus.expo.designsystem.theme.nexusClickable
 import com.nexus.expo.designsystem.theme.nexusShadow
+import com.nexus.expo.designsystem.theme.rememberStagger
+import com.nexus.expo.designsystem.theme.staggered
 import com.nexus.expo.model.user.RegistrationStatus
 import com.nexus.expo.model.venue.ExpoDay
 import com.nexus.expo.model.venue.Session
 import com.nexus.expo.model.venue.SessionKind
+import com.nexus.expo.ui.MainTab
+import com.nexus.expo.ui.OnTabReselected
 import com.nexus.expo.ui.hhmm
 import com.nexus.expo.ui.sharedContainer
 import com.nexus.expo.ui.rememberDayParts
 import kotlinx.coroutines.launch
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 private val KINDS = listOf(SessionKind.KEYNOTE, SessionKind.TALK, SessionKind.PANEL, SessionKind.WORKSHOP, SessionKind.DEMO, SessionKind.SHOW)
 
@@ -141,10 +149,17 @@ fun AgendaScreen(onOpenSession: (String) -> Unit, vm: AgendaViewModel = hiltView
     val c = NexusTheme.colors
     var searchOpen by rememberSaveable { mutableStateOf(ui.filter.query.isNotEmpty()) }
     var showFilters by rememberSaveable { mutableStateOf(false) }
+    val header = rememberCollapsingHeaderState(locked = searchOpen || ui.groups.isEmpty())
+    val stagger = rememberStagger("agenda")
+    OnTabReselected(MainTab.Agenda) { header.expand() }
 
-    Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.statusBars)) {
-        ScreenHeader(
+    Column(
+        Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.statusBars)
+            .nestedScroll(header.nestedScrollConnection),
+    ) {
+        CollapsingLargeTitle(
             title = stringResource(R.string.agenda_title),
+            state = header,
             overline = stringResource(R.string.agenda_overline),
             actions = {
                 IconCircle(
@@ -181,8 +196,8 @@ fun AgendaScreen(onOpenSession: (String) -> Unit, vm: AgendaViewModel = hiltView
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp), clearDescription = stringResource(R.string.cd_clear_search),
             )
         }
-        Spacer(Modifier.height(14.dp))
-        DayStrip(ui) { vm.setDay(it) }
+        Spacer(Modifier.height(10.dp))
+        DayStrip(ui, stagger) { vm.setDay(it) }
         Spacer(Modifier.height(14.dp))
         SegmentedTabs(
             listOf(stringResource(R.string.agenda_all), stringResource(R.string.agenda_mine_count, ui.mineCount)),
@@ -207,7 +222,7 @@ fun AgendaScreen(onOpenSession: (String) -> Unit, vm: AgendaViewModel = hiltView
             label = "agendaDay",
             modifier = Modifier.fillMaxSize(),
         ) { dayUi ->
-            DayTimeline(dayUi, onOpenSession, vm)
+            DayTimeline(dayUi, onOpenSession, vm, stagger)
         }
     }
 
@@ -226,11 +241,11 @@ private fun daySlide(from: Int, to: Int): ContentTransform {
 }
 
 @Composable
-private fun DayStrip(ui: AgendaUiState, onSelect: (Int) -> Unit) {
+private fun DayStrip(ui: AgendaUiState, stagger: Stagger, onSelect: (Int) -> Unit) {
     Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        ui.venue.days.forEach { d ->
+        ui.venue.days.forEachIndexed { i, d ->
             DayCard(d, selected = d.index == ui.day, today = d.index == ui.nowDay, count = ui.dayCounts[d.index] ?: 0,
-                modifier = Modifier.weight(1f)) { onSelect(d.index) }
+                modifier = Modifier.weight(1f).staggered(stagger, i)) { onSelect(d.index) }
         }
     }
 }
@@ -280,15 +295,15 @@ private fun ActiveFilters(ui: AgendaUiState, vm: AgendaViewModel) {
 }
 
 @Composable
-private fun DayTimeline(ui: AgendaUiState, onOpenSession: (String) -> Unit, vm: AgendaViewModel) {
+private fun DayTimeline(ui: AgendaUiState, onOpenSession: (String) -> Unit, vm: AgendaViewModel, stagger: Stagger) {
     val c = NexusTheme.colors
     val rows = remember(ui.groups, ui.isToday, ui.nowMinute) { buildRows(ui) }
     val nowIndex = rows.indexOfFirst { it is Line.Now }
     val nextStart = remember(ui.groups, ui.nowMinute) { ui.groups.firstOrNull { it.first > ui.nowMinute }?.first }
-    val listState = rememberLazyListState()
+    // Start today's timeline one row before "now". Tab reselection always goes to the first row.
+    val firstShown = remember { (nowIndex - 1).coerceAtLeast(0) }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = firstShown)
     val scope = rememberCoroutineScope()
-    // Open the current day at "now" (one row of context above it).
-    LaunchedEffect(Unit) { if (nowIndex > 1) listState.scrollToItem(nowIndex - 1) }
 
     if (ui.groups.isEmpty()) {
         if (ui.filter.mineOnly && ui.filter.query.isEmpty() && ui.filterCount == 0) {
@@ -307,19 +322,24 @@ private fun DayTimeline(ui: AgendaUiState, onOpenSession: (String) -> Unit, vm: 
         return
     }
 
+    val reduceMotion = LocalReduceMotion.current
+    OnTabReselected(MainTab.Agenda) {
+        if (reduceMotion) listState.scrollToItem(0) else listState.animateScrollToItem(0)
+    }
     val bottomInset = LocalBottomChromeInset.current
     Box(Modifier.fillMaxSize()) {
         LazyColumn(state = listState, contentPadding = PaddingValues(start = 12.dp, end = 20.dp, top = 12.dp, bottom = bottomInset + 84.dp)) {
-            items(rows, key = { it.key }, contentType = { if (it is Line.Now) 0 else 1 }) { row ->
+            itemsIndexed(rows, key = { _, it -> it.key }, contentType = { _, it -> if (it is Line.Now) 0 else 1 }) { index, row ->
+                val entrance = Modifier.staggered(stagger, index - firstShown + 3)
                 when (row) {
-                    is Line.Now -> NowLine(row.minute, nextStart, Modifier.animateItem(placementSpec = NexusMotion.itemPlacement))
+                    is Line.Now -> NowLine(row.minute, nextStart, entrance.animateItem(placementSpec = NexusMotion.itemPlacement))
                     is Line.Item -> {
                         val s = row.session
                         val phase = phaseOf(ui, s)
                         TimelineItem(
                             ui, s, phase, row.showTime, row.lastInGroup,
                             onClick = { onOpenSession(s.id) }, onPlan = { vm.togglePlan(s.id) },
-                            modifier = Modifier.animateItem(placementSpec = NexusMotion.itemPlacement),
+                            modifier = entrance.animateItem(placementSpec = NexusMotion.itemPlacement),
                         )
                     }
                 }

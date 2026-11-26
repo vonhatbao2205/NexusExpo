@@ -54,6 +54,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,6 +78,9 @@ import com.nexus.expo.feature.agenda.AgendaScreen
 import com.nexus.expo.feature.exhibitors.ExhibitorsScreen
 import com.nexus.expo.feature.map.MapScreen
 import com.nexus.expo.feature.profile.ProfileScreen
+import com.nexus.expo.ui.LocalTabReselects
+import com.nexus.expo.ui.MainTab
+import kotlinx.coroutines.flow.MutableSharedFlow
 
 private data class Tab(val label: Int, val icon: ImageVector, val iconSelected: ImageVector)
 
@@ -99,6 +103,13 @@ fun MainShell(
     vm: MainShellViewModel = hiltViewModel(),
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // Tapping the tab that is already open scrolls that screen back to its top (Explore: re-frames the map).
+    val reselects = remember { MutableSharedFlow<MainTab>(extraBufferCapacity = 1) }
+    val selectTab: (Int) -> Unit = { i ->
+        if (i == tab) {
+            reselects.tryEmit(MainTab.entries[i])
+        } else tab = i
+    }
     // Session reminders need the notification permission (Android 13+); ask once when the shell opens.
     val permission = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
@@ -125,27 +136,27 @@ fun MainShell(
                 transitionSpec = { NexusMotion.fadeThroughIn togetherWith NexusMotion.fadeThroughOut },
                 label = "tab",
             ) { t ->
-                when (t) {
-                    1 -> AgendaScreen(onOpenSession = onOpenSession)
-                    2 -> ExhibitorsScreen(onShowOnMap = vm::showOnMap)
-                    3 -> ProfileScreen(onOpenBadge = onOpenBadge, onOpenSettings = onOpenSettings, onEditProfile = onEditProfile,
+                when (MainTab.entries[t]) {
+                    MainTab.Agenda -> AgendaScreen(onOpenSession = onOpenSession)
+                    MainTab.Exhibitors -> ExhibitorsScreen(onShowOnMap = vm::showOnMap)
+                    MainTab.You -> ProfileScreen(onOpenBadge = onOpenBadge, onOpenSettings = onOpenSettings, onEditProfile = onEditProfile,
                         onOpenSession = onOpenSession, onSignIn = onSignIn, onShowOnMap = vm::showOnMap)
-                    else -> Box(Modifier.fillMaxSize())
+                    MainTab.Explore -> Box(Modifier.fillMaxSize())
                 }
             }
         }
     }
-    CompositionLocalProvider(LocalHazeState provides haze, LocalBottomChromeInset provides chromeInset) {
+    CompositionLocalProvider(LocalHazeState provides haze, LocalBottomChromeInset provides chromeInset, LocalTabReselects provides reselects) {
         if (useRail) {
             Row(Modifier.fillMaxSize().background(NexusTheme.colors.background)) {
-                NavRail(tab) { tab = it }
+                NavRail(tab, selectTab)
                 content(Modifier.weight(1f))
             }
         } else {
             Box(Modifier.fillMaxSize().background(NexusTheme.colors.background)) {
                 content(Modifier.fillMaxSize())
                 FloatingTabBar(
-                    tab, { tab = it },
+                    tab, selectTab,
                     Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 10.dp),
                 )
             }
