@@ -1,6 +1,8 @@
 import java.util.Properties
 
 plugins {
+    alias(libs.plugins.roborazzi)
+    alias(libs.plugins.baselineprofile)
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
@@ -45,12 +47,28 @@ android {
         buildConfig = true
     }
     androidResources { generateLocaleConfig = true }
+    testOptions.unitTests.isIncludeAndroidResources = true
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1,INDEX.LIST,DEPENDENCIES}" }
+}
+
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
+    if (providers.gradleProperty("composeReports").map(String::toBoolean).getOrElse(false)) {
+        reportsDestination.set(layout.buildDirectory.dir("compose/reports"))
+        metricsDestination.set(layout.buildDirectory.dir("compose/metrics"))
+    }
 }
 
 kotlin { jvmToolchain(21) }
 
+roborazzi {
+    outputDir.set(layout.projectDirectory.dir("src/test/screenshots"))
+}
+
 dependencies {
+    baselineProfile(project(":baselineprofile"))
+    implementation(libs.profileinstaller)
+    implementation(libs.jankstats)
     implementation(project(":core:model"))
     implementation(project(":core:map-engine"))
     implementation(project(":core:designsystem"))
@@ -73,12 +91,17 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.zxing.core)
+    implementation(libs.material3.adaptive)
 
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(libs.junit)
     testImplementation(libs.truth)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.roborazzi.core)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.junit)
