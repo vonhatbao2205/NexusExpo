@@ -1,6 +1,24 @@
 package com.nexus.expo.feature.exhibitors
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -141,6 +159,22 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
         var i = 0
         ui.sections.associate { (letter, list) -> letter to i.also { i += 1 + list.size } }
     }
+    val headerStarts = remember(headerIndex) { headerIndex.entries.sortedBy { it.value }.map { it.value to it.key } }
+    // The letter the visitor jumped to stays highlighted while the list sits at its end (late letters such as W can't
+    // reach the top); any manual drag of the list hands the highlight back to the scroll position.
+    var jumped by remember { mutableStateOf<Char?>(null) }
+    LaunchedEffect(listState) {
+        listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) jumped = null }
+    }
+    val currentLetter by remember(headerStarts) {
+        derivedStateOf {
+            val top = headerStarts.lastOrNull { it.first <= listState.firstVisibleItemIndex }?.second
+            val target = jumped
+            if (target != null && !listState.canScrollForward &&
+                listState.layoutInfo.visibleItemsInfo.any { it.index == headerIndex[target] }
+            ) target else top
+        }
+    }
     Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.statusBars)) {
         ScreenHeader(
             title = stringResource(R.string.exhibitors_title),
@@ -177,10 +211,10 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
         Box(Modifier.fillMaxSize()) {
             LazyColumn(state = listState, contentPadding = PaddingValues(start = 20.dp, end = 34.dp, top = 6.dp, bottom = LocalBottomChromeInset.current + 20.dp)) {
                 ui.sections.forEach { (letter, list) ->
-                    item(key = "h$letter", contentType = "header") {
+                    stickyHeader(key = "h$letter", contentType = "header") {
                         Text(
                             letter.toString(), style = NexusTheme.type.title, color = c.signal,
-                            modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 14.dp, bottom = 8.dp).animateItem(),
+                            modifier = Modifier.fillMaxWidth().background(c.background).padding(start = 4.dp, top = 14.dp, bottom = 8.dp),
                         )
                     }
                     items(list.size, key = { list[it].id }, contentType = { "row" }) { i ->
@@ -193,8 +227,8 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
                 }
             }
             LetterRail(
-                ui.sections.map { it.first }, Modifier.align(Alignment.CenterEnd).padding(end = 4.dp),
-            ) { letter -> headerIndex[letter]?.let { scope.launch { listState.scrollToItem(it) } } }
+                ui.sections.map { it.first }, currentLetter, Modifier.align(Alignment.CenterEnd).padding(end = 4.dp),
+            ) { letter -> headerIndex[letter]?.let { jumped = letter; scope.launch { listState.scrollToItem(it) } } }
         }
     }
 }
@@ -274,38 +308,86 @@ private fun ExhibitorRow(
     }
 }
 
-/** Vertical A–Z index: tap or drag to jump; the letter under the finger is highlighted. */
+/**
+ * Vertical A–Z index. The letter of the section at the top of the list carries a brand-coloured capsule that glides
+ * from letter to letter as the list scrolls. Touching or dragging the rail jumps to a letter, shows a large preview
+ * bubble beside the finger and ticks haptically on each new letter.
+ */
 @Composable
-private fun LetterRail(letters: List<Char>, modifier: Modifier, onLetter: (Char) -> Unit) {
+private fun LetterRail(letters: List<Char>, current: Char?, modifier: Modifier, onLetter: (Char) -> Unit) {
     val c = NexusTheme.colors
     val haptics = LocalHapticFeedback.current
-    var active by remember { mutableStateOf<Char?>(null) }
-    var heightPx by remember { mutableStateOf(1) }
+    val density = LocalDensity.current
+    var scrubbing by remember { mutableStateOf<Char?>(null) }
+    var fingerY by remember { mutableFloatStateOf(0f) }
+    var heightPx by remember { mutableIntStateOf(1) }
+    val shown = scrubbing ?: current
     fun pick(y: Float) {
         if (letters.isEmpty()) return
+        fingerY = y.coerceIn(0f, heightPx.toFloat())
         val i = ((y / heightPx) * letters.size).toInt().coerceIn(0, letters.lastIndex)
         val l = letters[i]
-        if (l != active) { active = l; haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); onLetter(l) }
+        if (l != scrubbing) { scrubbing = l; haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); onLetter(l) }
     }
-    Column(
-        modifier
-            .clip(NexusShapes.pill)
-            .background(if (active != null) c.surfaceMuted else Color.Transparent)
-            .onSizeChanged { heightPx = it.height.coerceAtLeast(1) }
-            .pointerInput(letters) {
-                detectVerticalDragGestures(
-                    onDragStart = { pick(it.y) }, onDragEnd = { active = null }, onDragCancel = { active = null },
-                ) { change, _ -> pick(change.position.y) }
+    val railBg by animateColorAsState(if (scrubbing != null) c.surfaceMuted else c.surface.copy(alpha = 0f), tween(NexusMotion.SHORT), label = "railBg")
+    // capsule position: the shown letter's slot, animated with the layout spring so it glides instead of jumping
+    val slotIndex = letters.indexOf(shown).coerceAtLeast(0)
+    val slot = RAIL_SLOT
+    val capsuleY by animateDpAsState(slot * slotIndex, NexusMotion.layoutSpring(), label = "railCapsule")
+    Box(modifier) {
+        Box(Modifier.clip(NexusShapes.pill).background(railBg).padding(vertical = 6.dp, horizontal = 2.dp)) {
+            if (shown != null) {
+                Box(
+                    Modifier.offset(y = capsuleY).size(width = 22.dp, height = slot)
+                        .clip(NexusShapes.pill).background(c.signal),
+                )
             }
-            .pointerInput(letters) { detectTapGestures(onPress = { pick(it.y); tryAwaitRelease(); active = null }) }
-            .padding(vertical = 6.dp, horizontal = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        letters.forEach { l ->
-            Text(
-                l.toString(), style = NexusTheme.type.overline, color = if (l == active) c.signal else c.inkSoft,
-                modifier = Modifier.width(18.dp).padding(vertical = 1.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
+            Column(
+                Modifier
+                    .onSizeChanged { heightPx = it.height.coerceAtLeast(1) }
+                    .pointerInput(letters) {
+                        detectVerticalDragGestures(
+                            onDragStart = { pick(it.y) }, onDragEnd = { scrubbing = null }, onDragCancel = { scrubbing = null },
+                        ) { change, _ -> pick(change.position.y) }
+                    }
+                    .pointerInput(letters) { detectTapGestures(onPress = { pick(it.y); tryAwaitRelease(); scrubbing = null }) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                letters.forEach { l ->
+                    val on = l == shown
+                    val fg by animateColorAsState(if (on) c.onSignal else c.inkSoft, tween(NexusMotion.SHORT), label = "railFg")
+                    val scale by animateFloatAsState(if (on) 1.12f else 1f, NexusMotion.pressSpring(), label = "railScale")
+                    Box(Modifier.size(width = 22.dp, height = slot), contentAlignment = Alignment.Center) {
+                        Text(
+                            l.toString(), color = fg, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            style = NexusTheme.type.overline.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold),
+                            modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+                        )
+                    }
+                }
+            }
+        }
+        // preview bubble next to the finger while scrubbing
+        AnimatedVisibility(
+            visible = scrubbing != null,
+            enter = fadeIn(tween(NexusMotion.SHORT)) + scaleIn(NexusMotion.pressSpring(), initialScale = 0.6f),
+            exit = fadeOut(tween(NexusMotion.SHORT)) + scaleOut(tween(NexusMotion.SHORT), targetScale = 0.6f),
+            modifier = Modifier.offset {
+                val bubble = with(density) { BUBBLE.roundToPx() }
+                val gap = with(density) { 14.dp.roundToPx() }
+                val top = with(density) { 6.dp.roundToPx() }
+                IntOffset(-(bubble + gap), (top + fingerY - bubble / 2f).roundToInt())
+            },
+        ) {
+            Box(
+                Modifier.size(BUBBLE).nexusShadow(Elevation.High, CircleShape).clip(CircleShape).background(c.signal),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text((scrubbing ?: shown ?: ' ').toString(), style = NexusTheme.type.headline, color = c.onSignal)
+            }
         }
     }
 }
+
+private val RAIL_SLOT = 16.dp
+private val BUBBLE = 56.dp
