@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.GlassDefaults
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.hazeGlass
@@ -43,6 +44,14 @@ val GlassSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES
  * Frosted "Nexus glass": the content behind [state] is refracted and blurred (Haze 2.1 Glass), tinted with the
  * surface colour, rimmed with a light hairline and lifted by a soft shadow. Falls back to a near-opaque surface when
  * there is no backdrop or the platform cannot blur.
+ *
+ * Two Haze behaviours matter for the dark theme:
+ * - `GlassStyle.regular` picks its light or dark response from the *system* night mode (`Configuration.uiMode`), not
+ *   from the app theme. The app theme can be forced (Settings → Theme), so the appearance-dependent knobs are pinned
+ *   to [NexusColors.isDark] below. Without that, a dark app on a phone in light mode gets the light white point
+ *   (+0.55, i.e. 55 % towards white) and the chrome turns into washed-out grey.
+ * - `backgroundColor` is composited *behind* the captured backdrop, so over an opaque map or sheet it never shows.
+ *   The surface colour is carried by `tint`, which is mixed over the blurred content.
  */
 fun Modifier.nexusGlass(
     state: HazeState?,
@@ -54,10 +63,27 @@ fun Modifier.nexusGlass(
     val rim = if (c.isDark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.75f)
     val shadowed = this.nexusShadow(if (c.isDark) Elevation.None else elevation, shape)
     if (state == null || !GlassSupported) {
-        shadowed.clip(shape).background(c.surface.copy(alpha = 0.97f)).border(1.dp, if (c.isDark) c.line else c.line.copy(alpha = 0.6f), shape)
+        // surfaceRaised: the same layer as the map sheet, so chrome does not change shade when it falls back
+        shadowed.clip(shape).background(c.surfaceRaised.copy(alpha = 0.97f)).border(1.dp, if (c.isDark) c.line else c.line.copy(alpha = 0.6f), shape)
     } else {
         val style = remember(shape, c.isDark, strength) {
             GlassStyle.regular.then {
+                if (c.isDark) {
+                    // Haze's own dark response (GlassStyle.regularDark is internal)
+                    specularIntensity(0.38f)
+                    edgeShadow(Color.Black.copy(alpha = 0.32f))
+                    ambientResponse(0.08f)
+                    contrast(0.08f)
+                    whitePoint(-0.22f)
+                    chromaMultiplier(1.1f)
+                } else {
+                    specularIntensity(GlassDefaults.specularIntensity)
+                    edgeShadow(GlassDefaults.edgeShadow)
+                    ambientResponse(GlassDefaults.ambientResponse)
+                    contrast(GlassDefaults.contrast)
+                    whitePoint(GlassDefaults.whitePoint)
+                    chromaMultiplier(GlassDefaults.chromaMultiplier)
+                }
                 shape(shape)
                 // a strong blur keeps text behind the chrome from competing with its labels
                 optics { copy(blurRadius = OpticalSizeValue.Fixed(28.dp)) }
@@ -65,7 +91,11 @@ fun Modifier.nexusGlass(
                     if (c.isDark) c.surfaceRaised.copy(alpha = 0.70f + 0.2f * (1f - strength))
                     else Color.White.copy(alpha = 0.68f + 0.2f * (1f - strength)),
                 )
-                tint(if (c.isDark) Color.Black.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.30f))
+                // Dark: mostly the sheet colour, so the chrome stays dark over the light daytime map too.
+                tint(
+                    if (c.isDark) c.surfaceRaised.copy(alpha = 0.82f + 0.15f * (1f - strength))
+                    else Color.White.copy(alpha = 0.30f),
+                )
             }
         }
         shadowed
