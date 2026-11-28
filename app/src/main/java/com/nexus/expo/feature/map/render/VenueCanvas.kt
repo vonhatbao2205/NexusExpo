@@ -222,11 +222,13 @@ private class LayerInputs(
 
 @Composable
 private fun LevelLayers(frame: LevelFrame, l: LayerInputs, pinDrop: State<Float>?, layer: GraphicsLayerScope.() -> Unit) {
+    val floors = rememberZoneFloors(frame.scene, l.density, l.night)
+    val lighting = remember(frame.scene, frame.paths, frame.render) { MapLighting(frame.scene, frame.paths, frame.render) }
     Spacer(
         Modifier
             .fillMaxSize()
             .graphicsLayer(layer)
-            .drawBehind { if (l.visible) drawBase(frame, l.controller.camera, l.palette, l.night, l.strokes) },
+            .drawBehind { if (l.visible) drawBase(frame, l.controller.camera, l.palette, l.night, l.strokes, floors, lighting) },
     )
     if (pinDrop != null && l.night > 0.05f && frame.paths.route.isNotEmpty()) RouteGlow(frame, l, layer)
     Spacer(
