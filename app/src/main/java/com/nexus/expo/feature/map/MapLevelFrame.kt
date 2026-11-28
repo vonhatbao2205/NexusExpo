@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
+import com.nexus.expo.feature.map.render.BoothDressing
 import com.nexus.expo.feature.map.render.LevelFrame
 import com.nexus.expo.feature.map.render.MapLabels
 import com.nexus.expo.feature.map.render.MapRenderModel
@@ -55,6 +56,8 @@ internal fun rememberLevelFrame(ui: MapUiState, levelId: Int, tilt: Float, lift:
         }
     }
     val paths = remember(scene, routeScene) { ScenePaths(scene, pool, routeScene) }
+    val dressingPool = remember(model) { PathPool() }
+    val dressing = remember(scene) { BoothDressing(scene, dressingPool) }
     val routeMarks = remember(routeScene) { routeMarks(routeScene) }
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val labels = remember(model, measurer) { MapLabels(model, measurer, density) }
@@ -67,7 +70,9 @@ internal fun rememberLevelFrame(ui: MapUiState, levelId: Int, tilt: Float, lift:
             logoStore.load(ex, maxPx = 96)?.let { logos[i] = it }
         }
     }
-    return remember(scene, paths, render, labels, logos, routeMarks) { LevelFrame(scene, paths, render, labels, logos, routeMarks) }
+    return remember(scene, paths, render, labels, logos, routeMarks, dressing) {
+        LevelFrame(scene, paths, render, labels, logos, routeMarks, dressing)
+    }
 }
 
 /** Points every [step] scene units along each route segment with the walking direction, for the chevrons. */

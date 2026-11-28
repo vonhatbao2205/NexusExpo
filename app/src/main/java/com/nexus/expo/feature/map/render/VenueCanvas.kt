@@ -83,6 +83,8 @@ class LevelFrame(
     val logos: Map<Int, ImageBitmap>,
     /** Route direction marks in scene space: (x, y, angle in degrees) every few metres along the route. */
     val routeMarks: FloatArray,
+    /** Roof decals and fascia bands of the exhibitor stands. */
+    val dressing: BoothDressing,
 ) {
     val model: SceneModel get() = scene.model
     val hitTester = HitTester(scene)

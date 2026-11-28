@@ -32,11 +32,19 @@ class MapLabels(model: SceneModel, measurer: TextMeasurer, density: Density) {
     val code: Array<TextLayoutResult> = Array(model.objects.size) { measurer.measure(model.objects[it].code, codeStyle) }
     val name: Array<TextLayoutResult> = Array(model.objects.size) { i ->
         val o = model.objects[i]
-        val style = if (o.kind == ObjectKind.HALL || o.kind == ObjectKind.STAGE) stageStyle else nameStyle
+        val stage = o.kind == ObjectKind.HALL || o.kind == ObjectKind.STAGE
         measurer.measure(
-            o.name, style, overflow = TextOverflow.Ellipsis, maxLines = 2,
+            o.name, if (stage) stageStyle else nameStyle, overflow = TextOverflow.Ellipsis, maxLines = if (stage) 2 else 1,
             constraints = Constraints(maxWidth = nameWidth),
         )
+    }
+    private val categoryStyle = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Medium, fontSize = 9.5.sp, textAlign = TextAlign.Center)
+
+    /** What an exhibitor does ("Fleet robotics"), shown under the stand's name at detail zoom; null without exhibitor. */
+    val category: Array<TextLayoutResult?> = Array(model.objects.size) { i ->
+        model.objects[i].exhibitorId?.let { model.venue.exhibitorById[it]?.category }?.let {
+            measurer.measure(it, categoryStyle, overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = nameWidth))
+        }
     }
     val zones: List<Pair<Zone, TextLayoutResult>> = model.venue.zones.filter { it.levelId == model.levelId }
         .map { it to measurer.measure(it.name.uppercase(), zoneStyle) }

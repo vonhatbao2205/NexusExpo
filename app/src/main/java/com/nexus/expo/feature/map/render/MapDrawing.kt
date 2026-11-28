@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -54,7 +55,7 @@ class MapIcons(
  * Strokes whose width is fixed on screen. Geometry is drawn in scene units under the camera transform, so the
  * widths are divided by the zoom; they are rebuilt only when the zoom changes, never while panning.
  */
-internal class MapStrokes(private val density: Float) {
+internal class MapStrokes(val density: Float) {
     private var scale = Float.NaN
     var hair = Stroke(1f); private set
     var edge = Stroke(1f); private set
@@ -73,6 +74,17 @@ internal class MapStrokes(private val density: Float) {
     val screen = Stroke(1.1f, cap = StrokeCap.Round)
     val chevron = Stroke(1.9f * density, cap = StrokeCap.Round, join = StrokeJoin.Round)
     val ring = Stroke(1.8f * density)
+    private var haloColor = Color.Unspecified
+    private var haloShadow = Shadow()
+
+    /** Soft halo under stand names so they stay legible over roofs, walls and floors (rebuilt when [color] changes). */
+    fun halo(color: Color): Shadow {
+        if (color != haloColor) {
+            haloColor = color
+            haloShadow = Shadow(color, Offset.Zero, blurRadius = 2.6f * density)
+        }
+        return haloShadow
+    }
 
     fun update(cameraScale: Float) {
         if (cameraScale == scale) return
@@ -249,6 +261,10 @@ internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, n
             drawPath(paths.faces[idx][0], p.shadow, alpha = shadowAlpha * (if (k >= 0) r.alpha[k] else 0.8f))
         }
         val tilted = scene.projection.isTilted
+        val dressing = frame.dressing
+        // roof decals appear once they are about 12 dp wide on screen
+        val minDecal = MIN_DECAL_DP * st.density / cam.scale
+        val dayPlate = Color.White.copy(alpha = 0.9f)
         for (idx in scene.items.indices) {
             val item = scene.items[idx]
             val k = item.objectIndex
@@ -266,11 +282,16 @@ internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, n
             }
             val a = r.alpha[k]
             var top = -1
+            val bands = dressing.fascia[idx]
             for (f in item.faces.indices) {
                 val face = item.faces[f]
                 when (face.role) {
                     FaceRole.SHADOW -> Unit
-                    FaceRole.SIDE -> drawPath(fp[f], r.side[k].shade(face.shade), alpha = a)
+                    FaceRole.SIDE -> {
+                        drawPath(fp[f], r.side[k].shade(face.shade), alpha = a)
+                        val band = bands?.get(f)
+                        if (band != null && r.status[k] != ObjectStatus.CLOSED) drawPath(band, dressing.fasciaColor(k, face.shade, night), alpha = a)
+                    }
                     FaceRole.TOP -> { drawPath(fp[f], r.top[k], alpha = a); top = f }
                     FaceRole.CAP -> drawPath(fp[f], r.top[k].shade(face.shade), alpha = a)
                 }
@@ -297,9 +318,21 @@ internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, n
                 if (tilted) drawPath(topPath, p.topEdge, alpha = a, style = st.hair)
                 else drawPath(topPath, r.side[k], alpha = 0.55f * a, style = st.hair)
             }
+            if (dressing.showsDecal(k, minDecal)) {
+                val logo = frame.logos[k]
+                if (logo != null) {
+                    // by day a faint panel, by night a lit sign; on the saturated selected roof a white panel
+                    val plate = if (k == sel) Color.White.copy(alpha = 0.92f)
+                        else lerp(dayPlate, lerp(Color.White, dressing.brand[k], 0.10f).copy(alpha = 0.92f), night)
+                    dressing.drawDecal(this, k, logo, if (r.status[k] == ObjectStatus.CLOSED) a * 0.5f else a, plate)
+                }
+            }
         }
     }
 }
+
+/** Roof decals are drawn from this on-screen width (dp) up. */
+internal const val MIN_DECAL_DP = 12f
 
 // ───────────────────────────── night glow (scene space, own layer) ─────────────────────────────
 
@@ -473,52 +506,74 @@ internal fun DrawScope.drawLabels(
             else -> {
                 if (lod == Lod.OVERVIEW) continue
                 if (screenW < 16f * density) continue
-                val code = labels.code[k]
-                val showName = lod == Lod.DETAIL && screenW > 44f * density
-                var cursorY = ay
-                val logo: ImageBitmap? = if (showName) frame.logos[k] else null
-                if (logo != null) {
-                    val s = 26f * density
-                    val lx = ax - s / 2f
-                    val ly = cursorY - s - 9f * density
-                    if (rects.free(lx, ly, lx + s, ly + s)) {
-                        val corner = CornerRadius(8f * density)
-                        drawRoundRect(p.shadow, Offset(lx, ly + 1.5f * density), Size(s, s), corner, alpha = 0.16f)
-                        drawRoundRect(Color.White, Offset(lx, ly), Size(s, s), corner)
-                        val pad = (3f * density).toInt()
-                        drawImage(logo, dstOffset = IntOffset(lx.toInt() + pad, ly.toInt() + pad),
-                            dstSize = IntSize(s.toInt() - pad * 2, s.toInt() - pad * 2))
-                        rects.claim(lx, ly, lx + s, ly + s)
-                        cursorY += 5f * density
-                    }
-                }
-                if (showName) {
-                    val t = labels.name[k]
-                    val total = t.size.height + code.size.height
-                    val lx = ax - t.size.width / 2f
-                    val ly = cursorY - total / 2f
-                    if (rects.free(lx, ly, lx + t.size.width, ly + total)) {
-                        drawText(code, r.zone[k].shade(0.72f), Offset(ax - code.size.width / 2f, ly))
-                        drawText(t, p.label, Offset(lx, ly + code.size.height))
-                        rects.claim(lx, ly, lx + t.size.width, ly + total)
-                    }
-                } else {
-                    val lx = ax - code.size.width / 2f
-                    val ly = cursorY - code.size.height / 2f
-                    if (rects.free(lx, ly, lx + code.size.width, ly + code.size.height)) {
-                        drawText(code, p.label, Offset(lx, ly))
-                        rects.claim(lx, ly, lx + code.size.width, ly + code.size.height)
-                    }
-                }
-                // status and favourite marks in the upper-right corner of the stand
-                val cx = min(ax + screenW * 0.32f, ax + 24f * density)
-                val cy = ay - 9f * density
-                if (r.status[k] == ObjectStatus.FULL) drawCircle(FULL_RED, 3.6f * density, Offset(cx, cy))
-                if (r.status[k] == ObjectStatus.LIMITED) drawCircle(LIMITED, 3.6f * density, Offset(cx, cy))
-                if (r.favorite[k]) drawCircle(FAVOURITE, 3.4f * density, Offset(cx - 9f * density, cy))
+                drawStandLabel(frame, k, ax, ay, screenW, cam, p, density, st, rects, lod)
             }
         }
     }
+}
+
+/**
+ * A stand's label. With its logo on the roof, the label sits just below the logo on the front of the stand: the booth
+ * code in a pill of the brand colour, then at detail zoom the exhibitor's name and what they do (their category), with
+ * a halo so they read over roofs and floors. Without a decal it falls back to the code (and name) on the roof centre.
+ * Status and favourite dots sit at the stand's upper-right.
+ */
+@Suppress("LongParameterList")
+private fun DrawScope.drawStandLabel(
+    frame: LevelFrame,
+    k: Int,
+    ax: Float,
+    ay: Float,
+    screenW: Float,
+    cam: Camera,
+    p: MapPalette,
+    density: Float,
+    st: MapStrokes,
+    rects: LabelRects,
+    lod: Lod,
+) {
+    val r = frame.render
+    val labels = frame.labels
+    val dressing = frame.dressing
+    val code = labels.code[k]
+    val decal = dressing.showsDecal(k, MIN_DECAL_DP * density / cam.scale) && frame.logos[k] != null
+    val showName = lod == Lod.DETAIL && screenW > 44f * density
+    val cx = if (decal) cam.toScreenX(dressing.labelX[k]) else ax
+    // code pill
+    val padH = 4f * density
+    val pillW = code.size.width + padH * 2
+    val pillH = code.size.height + 2f * density
+    var top = if (decal) cam.toScreenY(dressing.labelY[k]) - pillH * 0.35f else ay - (if (showName) pillH else pillH / 2f)
+    val name = if (showName) labels.name[k] else null
+    val category = if (showName) labels.category[k] else null
+    val blockW = max(pillW, max(name?.size?.width?.toFloat() ?: 0f, category?.size?.width?.toFloat() ?: 0f))
+    val blockH = pillH + (name?.let { it.size.height + 1f * density } ?: 0f) + (category?.size?.height?.toFloat() ?: 0f)
+    val l = cx - blockW / 2f
+    val blockTop = top
+    if (!rects.free(l, blockTop, l + blockW, blockTop + blockH)) return
+    val branded = dressing.dressed[k]
+    val pillColor = if (branded) dressing.brand[k] else p.chip
+    val pl = cx - pillW / 2f
+    drawRoundRect(p.shadow, Offset(pl, top + 1f * density), Size(pillW, pillH), CornerRadius(pillH / 2f), alpha = 0.18f)
+    drawRoundRect(pillColor, Offset(pl, top), Size(pillW, pillH), CornerRadius(pillH / 2f))
+    drawText(code, if (branded) Color.White else p.label, Offset(cx - code.size.width / 2f, top + 1f * density))
+    top += pillH + 1f * density
+    val halo = st.halo(p.chip)
+    if (name != null) {
+        drawText(name, p.label, Offset(cx - name.size.width / 2f, top), shadow = halo)
+        top += name.size.height
+    }
+    if (category != null) {
+        drawText(category, if (branded) lerp(dressing.brand[k], p.label, 0.35f) else p.labelSoft,
+            Offset(cx - category.size.width / 2f, top), shadow = halo)
+    }
+    rects.claim(l, blockTop, l + blockW, blockTop + blockH)
+    // status and favourite marks in the upper-right corner of the stand
+    val mx = min(ax + screenW * 0.32f, ax + 24f * density)
+    val my = ay - 9f * density
+    if (r.status[k] == ObjectStatus.FULL) drawCircle(FULL_RED, 3.6f * density, Offset(mx, my))
+    if (r.status[k] == ObjectStatus.LIMITED) drawCircle(LIMITED, 3.6f * density, Offset(mx, my))
+    if (r.favorite[k]) drawCircle(FAVOURITE, 3.4f * density, Offset(mx - 9f * density, my))
 }
 
 /** Primary teardrop pin above the selected object with a name chip beside it; it drops in with a spring. */
