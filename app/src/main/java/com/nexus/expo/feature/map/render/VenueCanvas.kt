@@ -222,11 +222,12 @@ private class LayerInputs(
 
 @Composable
 private fun LevelLayers(frame: LevelFrame, l: LayerInputs, pinDrop: State<Float>?, layer: GraphicsLayerScope.() -> Unit) {
+    val materials = remember(frame.scene, frame.render, l.palette) { ArchitectureMaterials(frame.scene, frame.render, l.palette) }
     Spacer(
         Modifier
             .fillMaxSize()
             .graphicsLayer(layer)
-            .drawBehind { if (l.visible) drawBase(frame, l.controller.camera, l.palette, l.night, l.strokes) },
+            .drawBehind { if (l.visible) drawBase(frame, l.controller.camera, l.palette, l.night, l.strokes, materials) },
     )
     if (pinDrop != null && l.night > 0.05f && frame.paths.route.isNotEmpty()) RouteGlow(frame, l, layer)
     Spacer(

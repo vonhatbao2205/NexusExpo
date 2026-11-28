@@ -160,7 +160,7 @@ internal fun MapRenderModel.zoneColorOf(zoneId: String?): Color = zoneId?.let { 
 // ───────────────────────────── base layer (scene space) ─────────────────────────────
 
 /** Scenery, route and extruded objects in painter's order, all under the camera transform. */
-internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, night: Float, st: MapStrokes) {
+internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, night: Float, st: MapStrokes, materials: ArchitectureMaterials) {
     val scene = frame.scene
     val paths = frame.paths
     val r = frame.render
@@ -293,7 +293,11 @@ internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, n
                         if (band != null && r.status[k] != ObjectStatus.CLOSED) drawPath(band, dressing.fasciaColor(k, face.shade, night), alpha = a)
                     }
                     FaceRole.TOP -> { drawPath(fp[f], r.top[k], alpha = a); top = f }
-                    FaceRole.CAP -> drawPath(fp[f], r.top[k].shade(face.shade), alpha = a)
+                    FaceRole.CAP -> drawPath(fp[f], r.top[k], alpha = a)
+                    FaceRole.SHELL, FaceRole.GLASS -> drawPath(fp[f], requireNotNull(materials.glazing[k]), alpha = a)
+                    FaceRole.RIB -> drawPath(fp[f], p.glassGlint, alpha = 0.66f * a)
+                    FaceRole.SEAT -> drawPath(fp[f], if (face.shade < 1f) materials.seat[k] else r.top[k], alpha = a)
+                    FaceRole.AISLE -> drawPath(fp[f], materials.aisle[k], alpha = a)
                 }
             }
             if (top < 0) continue
