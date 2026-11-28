@@ -75,7 +75,7 @@ import kotlin.math.max
 
 /** Everything needed to draw one level, built by the screen whenever the level, view or state changes. */
 @Immutable
-class LevelFrame(
+class LevelFrame internal constructor(
     val scene: ProjectedScene,
     val paths: ScenePaths,
     val render: MapRenderModel,
@@ -85,9 +85,13 @@ class LevelFrame(
     val routeMarks: FloatArray,
     /** Roof decals and fascia bands of the exhibitor stands. */
     val dressing: BoothDressing,
+    val landmarks: Map<String, ImageBitmap>,
+    internal val markers: List<Landmark>,
 ) {
     val model: SceneModel get() = scene.model
     val hitTester = HitTester(scene)
+
+    internal fun markerAt(p: Offset): Int? = markers.firstOrNull { it.contains(p.x, p.y) }?.index
 }
 
 /** "Locating" ripple played where a fly-to lands: [progress] runs 0 → 1 once per [trigger]. */
@@ -162,14 +166,14 @@ fun VenueCanvas(
                 onTap = { p ->
                     val f = current
                     val r = f.render
-                    tap(f.hitTester.hitTest(p.x, p.y, controller.camera, TOUCH_SLOP_DP * density) { i ->
+                    tap(f.markerAt(p) ?: f.hitTester.hitTest(p.x, p.y, controller.camera, TOUCH_SLOP_DP * density) { i ->
                         !r.filterActive || r.matches[i] || i == r.selectedIndex
                     })
                 },
                 onLongPress = { p ->
                     val f = current
                     val r = f.render
-                    f.hitTester.hitTest(p.x, p.y, controller.camera, TOUCH_SLOP_DP * density) { i -> !r.filterActive || r.matches[i] }
+                    (f.markerAt(p) ?: f.hitTester.hitTest(p.x, p.y, controller.camera, TOUCH_SLOP_DP * density) { i -> !r.filterActive || r.matches[i] })
                         ?.let { longPress(it) }
                 },
             ),

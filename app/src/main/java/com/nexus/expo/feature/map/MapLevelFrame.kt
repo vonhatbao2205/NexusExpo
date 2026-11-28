@@ -2,12 +2,18 @@ package com.nexus.expo.feature.map
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import com.nexus.expo.core.rememberLandmarkStore
 import com.nexus.expo.feature.map.render.BoothDressing
+import com.nexus.expo.feature.map.render.Landmark
 import com.nexus.expo.feature.map.render.LevelFrame
 import com.nexus.expo.feature.map.render.MapLabels
 import com.nexus.expo.feature.map.render.MapRenderModel
@@ -70,8 +76,13 @@ internal fun rememberLevelFrame(ui: MapUiState, levelId: Int, tilt: Float, lift:
             logoStore.load(ex, maxPx = 96)?.let { logos[i] = it }
         }
     }
-    return remember(scene, paths, render, labels, logos, routeMarks, dressing) {
-        LevelFrame(scene, paths, render, labels, logos, routeMarks, dressing)
+    val landmarkStore = rememberLandmarkStore()
+    var landmarks by remember(model) { mutableStateOf(emptyMap<String, ImageBitmap>()) }
+    val landmarkPixels = with(density) { 56.dp.roundToPx() }
+    LaunchedEffect(model, landmarkStore, landmarkPixels) { landmarks = landmarkStore.forLevel(model.objects, landmarkPixels) }
+    val markers = remember(model, ui.facts, measurer, density) { Landmark.forLevel(model, ui.facts, measurer, density) }
+    return remember(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers) {
+        LevelFrame(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers)
     }
 }
 

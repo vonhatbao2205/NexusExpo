@@ -130,6 +130,7 @@ internal class LabelRects {
 
 /** Shapes drawn in screen space, built once per density. */
 internal class MapShapes(density: Float) {
+    val pictures = arrayOf(PictureSize(28f * density, density), PictureSize(44f * density, density), PictureSize(56f * density, density))
     /** Teardrop pin with its tip at (0, 0) and a head of radius 15 dp. */
     val pin = Path().apply {
         val r = 15f * density
@@ -442,6 +443,8 @@ internal fun DrawScope.drawLabels(
         }
     }
 
+    drawLandmarks(frame, cam, lod, p, icons, white, shapes.pictures[lod.ordinal], rects, density)
+
     // object labels, front-most first so nearer labels win collisions
     for (idx in scene.items.indices.reversed()) {
         val item = scene.items[idx]
@@ -453,24 +456,7 @@ internal fun DrawScope.drawLabels(
         val ay = cam.toScreenY(item.anchorY)
         if (ax < -60 || ay < -60 || ax > w + 60 || ay > h + 60) continue
         val screenW = (item.bounds.right - item.bounds.left) * cam.scale
-        val isStage = o.kind == ObjectKind.HALL || o.kind == ObjectKind.STAGE
-
-        if (r.live[k] && isStage) {
-            if (lod == Lod.OVERVIEW) {
-                drawCircle(Color.White, 6f * density, Offset(ax, ay))
-                drawCircle(LIVE_RED, 4.5f * density, Offset(ax, ay))
-            } else {
-                val t = labels.live
-                val pw = t.size.width + 14f * density
-                val ph = t.size.height + 5f * density
-                val lx = ax - pw / 2f
-                val ly = ay - ph - 14f * density
-                drawRoundRect(LIVE_RED, Offset(lx, ly), Size(pw, ph), CornerRadius(ph / 2f))
-                drawCircle(Color.White, 2.2f * density, Offset(lx + 6f * density, ly + ph / 2f))
-                drawText(t, Color.White, Offset(lx + 9.5f * density, ly + 2.5f * density))
-                rects.claim(lx, ly, lx + pw, ly + ph)
-            }
-        }
+        if (o.kind.hasPicture) continue
 
         when {
             o.kind == ObjectKind.SERVICE -> {
@@ -493,15 +479,6 @@ internal fun DrawScope.drawLabels(
                         rects.claim(lx, ly, lx + t.size.width, ly + t.size.height)
                     }
                 }
-            }
-            isStage -> {
-                if (lod == Lod.OVERVIEW && o.id != "CORE-HALL") continue
-                val t = labels.name[k]
-                val lx = ax - t.size.width / 2f
-                val ly = ay - t.size.height / 2f
-                if (!rects.free(lx, ly, lx + t.size.width, ly + t.size.height)) continue
-                drawText(t, p.label, Offset(lx, ly))
-                rects.claim(lx, ly, lx + t.size.width, ly + t.size.height)
             }
             else -> {
                 if (lod == Lod.OVERVIEW) continue
