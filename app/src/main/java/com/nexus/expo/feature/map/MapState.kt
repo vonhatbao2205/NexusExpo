@@ -73,6 +73,8 @@ data class MapSavedState(
     val cameraCenterX: Float? = null,
     val cameraCenterY: Float? = null,
     val cameraDpPerMetre: Float? = null,
+    /** The summary (plan, search or welcome) is folded into a one-line bar so the map gets the room back. */
+    val summaryCollapsed: Boolean = false,
 )
 
 data class PlanEntry(

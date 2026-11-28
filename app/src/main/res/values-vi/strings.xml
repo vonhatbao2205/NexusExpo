@@ -11,6 +11,8 @@
     <string name="cd_legend">Chú giải</string>
     <string name="cd_reset_view">Đặt lại góc nhìn</string>
     <string name="cd_deselect">Bỏ chọn</string>
+    <string name="cd_collapse_summary">Thu gọn</string>
+    <string name="cd_expand_summary">Mở rộng</string>
     <string name="cd_remove_from_plan">Bỏ khỏi lịch trình</string>
     <string name="filters">Bộ lọc</string>
     <string name="clear">Xóa</string>

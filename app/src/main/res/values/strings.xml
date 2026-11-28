@@ -11,6 +11,8 @@
     <string name="cd_legend">Legend</string>
     <string name="cd_reset_view">Reset view</string>
     <string name="cd_deselect">Deselect</string>
+    <string name="cd_collapse_summary">Collapse</string>
+    <string name="cd_expand_summary">Show more</string>
     <string name="cd_remove_from_plan">Remove from plan</string>
     <string name="filters">Filters</string>
     <string name="clear">Clear</string>
