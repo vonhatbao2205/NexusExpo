@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The Nexus N: two identical strokes meeting at the centre, drawn in the 512-unit design space of
+     docs/branding/n-colour. The second stroke is the first turned 180 degrees about (256, 256). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#00000000" android:strokeColor="#FFF4F1EA" android:strokeWidth="5"
-        android:pathData="M54,30a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z" />
-    <path android:fillColor="#00000000" android:strokeColor="#FF7C8CFF" android:strokeWidth="3"
-        android:pathData="M24,54a30,11 0,1 0,60 0a30,11 0,1 0,-60 0z" />
-    <path android:fillColor="#FFF4F1EA" android:pathData="M54,47a7,7 0,1 1,0 14a7,7 0,1 1,0 -14z" />
+    android:viewportWidth="620" android:viewportHeight="620">
+    <group android:translateX="54" android:translateY="54">
+        <path android:fillColor="#FFF3F5FA"
+            android:pathData="M119,369C133,348 140,326 140,302L140,191C140,159 158,137 184,137C204,137 221,149 239,171L283,226L242,261L204,214C199,208 193,210 193,219L193,303C193,337 170,359 119,369Z" />
+        <group android:rotation="180" android:pivotX="256" android:pivotY="256">
+            <path android:fillColor="#FF7C88FF"
+                android:pathData="M119,369C133,348 140,326 140,302L140,191C140,159 158,137 184,137C204,137 221,149 239,171L283,226L242,261L204,214C199,208 193,210 193,219L193,303C193,337 170,359 119,369Z" />
+        </group>
+    </group>
 </vector>
