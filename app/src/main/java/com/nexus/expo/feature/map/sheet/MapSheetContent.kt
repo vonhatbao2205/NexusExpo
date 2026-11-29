@@ -42,10 +42,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nexus.expo.R
 import com.nexus.expo.designsystem.component.ActionTile
 import com.nexus.expo.designsystem.component.CodeTag
@@ -68,6 +70,13 @@ import com.nexus.expo.model.venue.VenueObject
 /** Height of the sheet header (place card or summary); fixed so the peek never jumps when the selection changes. */
 val SheetHeaderHeight: Dp = 194.dp
 val SheetHeaderHeightCompact: Dp = 84.dp
+
+/**
+ * Wide layout with a place selected: the compact place card is the code line (32 dp), the title and the status row,
+ * taller than [SheetHeaderHeightCompact]. Its text lines grow with the font scale, so they are added in sp.
+ */
+@Composable
+fun sheetHeaderHeightCompactPlace(): Dp = with(LocalDensity.current) { 58.dp + 26.sp.toDp() + 16.sp.toDp() }
 /** The collapsed summary: one line with the plan (or search) at a glance. */
 val SheetHeaderHeightMini: Dp = 52.dp
 
