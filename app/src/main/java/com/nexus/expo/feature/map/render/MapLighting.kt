@@ -1,70 +1,47 @@
 package com.nexus.expo.feature.map.render
 
 import android.graphics.LinearGradient
-import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Shader
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.asAndroidPath
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import com.nexus.expo.mapengine.FaceRole
 import com.nexus.expo.mapengine.ProjectedScene
 import com.nexus.expo.mapengine.SceneRect
 import kotlin.math.abs
 import kotlin.math.hypot
-import kotlin.math.roundToInt
 
-/** Lighting follows the projected architecture. The camera only scales the already shaded faces. */
-internal class MapLighting(scene: ProjectedScene, paths: ScenePaths, render: MapRenderModel, palette: MapPalette) {
+/**
+ * Lighting follows the projected architecture: lit roofs and walls that darken toward their foot. The camera only scales
+ * the already shaded faces. Contact shadows live in [SoftShadows].
+ */
+internal class MapLighting(scene: ProjectedScene, private val render: MapRenderModel, private val palette: MapPalette) {
     // The Ring is split for depth sorting. Its roof shares one gradient across all sectors.
     private val ringRoof = scene.items.asSequence().filter { it.objectIndex < 0 }.map { it.bounds }
         .reduceOrNull(SceneRect::union)?.let { roofLight(it, palette.ring) } ?: unused
 
-    val faces: Array<Array<Brush>> = Array(scene.items.size) { i ->
-        val item = scene.items[i]
+    private val items = scene.items
+
+    /**
+     * Brushes of each face, built the first time an object is drawn: while the selected stand rises only its own
+     * faces are recorded again (see [BaseLayer]), so only its brushes are built for each frame of the lift.
+     */
+    private val faces = arrayOfNulls<Array<Brush>>(scene.items.size)
+
+    fun face(i: Int, f: Int): Brush = (faces[i] ?: build(i).also { faces[i] = it })[f]
+
+    private fun build(i: Int): Array<Brush> {
+        val item = items[i]
         val k = item.objectIndex
         val side = if (k < 0) palette.ringSide else render.side[k]
-        Array(item.faces.size) { f ->
+        return Array(item.faces.size) { f ->
             val face = item.faces[f]
             when (face.role) {
                 FaceRole.TOP -> if (k < 0) ringRoof else roofLight(ProjectedScene.boundsOf(face.points), render.top[k])
                 FaceRole.SIDE -> wallLight(face.points, side.shade(face.shade))
                 else -> unused
-            }
-        }
-    }
-
-    private class ShadowGroup(val opacity: Float, val path: Path)
-    private val shadowGroups = buildMap<Float, Path> {
-        for (i in scene.items.indices) {
-            val item = scene.items[i]
-            val shadow = item.faces.indexOfFirst { it.role == FaceRole.SHADOW }
-            if (shadow < 0) continue
-            val alpha = if (item.objectIndex >= 0) render.alpha[item.objectIndex] else 0.8f
-            getOrPut(alpha) { Path() }.addPath(paths.faces[i][shadow].asAndroidPath())
-        }
-    }.map { (alpha, path) -> ShadowGroup(alpha, path) }.toTypedArray()
-
-    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL_AND_STROKE
-        strokeJoin = Paint.Join.ROUND
-    }
-
-    /** Overlapping low-opacity silhouettes build a penumbra in metres. Batching by opacity keeps
-     * filtered objects faint and avoids an extra draw call per building for every shadow band. */
-    fun drawShadows(scope: DrawScope, color: Color, strength: Float) {
-        val canvas = scope.drawContext.canvas.nativeCanvas
-        shadowPaint.color = color.toArgb()
-        for (group in shadowGroups) {
-            for (i in shadowWidths.indices) {
-                shadowPaint.strokeWidth = shadowWidths[i]
-                shadowPaint.alpha = (255 * strength * group.opacity * shadowWeights[i]).roundToInt()
-                canvas.drawPath(group.path, shadowPaint)
             }
         }
     }
@@ -107,7 +84,5 @@ internal class MapLighting(scene: ProjectedScene, paths: ScenePaths, render: Map
     private companion object {
         val unused = SolidColor(Color.Transparent)
         val wallStops = floatArrayOf(0f, 0.36f, 1f)
-        val shadowWidths = floatArrayOf(2.8f, 2.1f, 1.5f, 0.9f, 0.4f, 0.08f)
-        val shadowWeights = floatArrayOf(0.045f, 0.09f, 0.15f, 0.2f, 0.24f, 0.28f)
     }
 }

@@ -169,21 +169,25 @@ internal fun MapRenderModel.zoneColorOf(zoneId: String?): Color = zoneId?.let { 
 
 // ───────────────────────────── base layer (scene space) ─────────────────────────────
 
-/** Scenery, route and extruded objects in painter's order, all under the camera transform. */
-internal fun DrawScope.drawBase(
-    frame: LevelFrame, cam: Camera, p: MapPalette, night: Float, st: MapStrokes,
+/**
+ * Scenery, route and extruded objects in painter's order, in scene space. Nothing here depends on the camera except
+ * through [refScale] (screen-constant stroke widths, the size from which roof decals show), so the result is recorded
+ * once into a [BaseLayer] and replayed under the camera transform while the map pans and zooms.
+ *
+ * [ground] draws the floor, route, selection halo and shadows; [items] limits the objects to a range of the painter's
+ * order, so the base layer can record the selected object apart from the ones behind and in front of it.
+ */
+internal fun DrawScope.drawBaseScene(
+    frame: LevelFrame, refScale: Float, p: MapPalette, night: Float, st: MapStrokes,
     materials: ArchitectureMaterials, floors: ZoneFloors,
+    ground: Boolean = true, items: IntRange = frame.scene.items.indices,
 ) {
     val scene = frame.scene
     val paths = frame.paths
     val lighting = frame.lighting
     val r = frame.render
-    st.update(cam.scale)
-    drawRect(p.backdrop)
-    withTransform({
-        translate(cam.offsetX, cam.offsetY)
-        scale(cam.scale, cam.scale, Offset.Zero)
-    }) {
+    st.update(refScale)
+    if (ground) {
         for (i in paths.ghost.indices) {
             val path = paths.ghost[i]
             if (scene.ghost[i].first.kind == DecorKind.SITE) drawPath(path, p.site, alpha = 0.75f)
@@ -258,16 +262,16 @@ internal fun DrawScope.drawBase(
                 drawOval(p.primary, Offset(cx - rx, cy - ry), Size(rx * 2f, ry * 2f), alpha = 0.14f)
             }
         }
-        lighting.drawShadows(this, p.shadow, 0.14f + 0.23f * night)
+        frame.shadows?.draw(this, p.shadow, 0.14f + 0.23f * night)
+    }
+    run {
+        val sel = r.selectedIndex
         val tilted = scene.projection.isTilted
         val dressing = frame.dressing
         // roof decals appear once they are about 12 dp wide on screen
-        val minDecal = MIN_DECAL_DP * st.density / cam.scale
+        val minDecal = MIN_DECAL_DP * st.density / refScale
         val dayPlate = Color.White.copy(alpha = 0.9f)
-        // visible part of the scene: decals off screen are skipped (paths are cheap, bitmap draws are not)
-        val viewL = cam.toSceneX(0f); val viewR = cam.toSceneX(size.width)
-        val viewT = cam.toSceneY(0f); val viewB = cam.toSceneY(size.height)
-        for (idx in scene.items.indices) {
+        for (idx in items) {
             val item = scene.items[idx]
             val k = item.objectIndex
             val fp = paths.faces[idx]
@@ -275,7 +279,7 @@ internal fun DrawScope.drawBase(
                 for (f in item.faces.indices) {
                     val face = item.faces[f]
                     when (face.role) {
-                        FaceRole.SIDE, FaceRole.TOP -> drawPath(fp[f], lighting.faces[idx][f])
+                        FaceRole.SIDE, FaceRole.TOP -> drawPath(fp[f], lighting.face(idx, f))
                         else -> Unit
                     }
                 }
@@ -289,11 +293,11 @@ internal fun DrawScope.drawBase(
                 when (face.role) {
                     FaceRole.SHADOW -> Unit
                     FaceRole.SIDE -> {
-                        drawPath(fp[f], lighting.faces[idx][f], alpha = a)
+                        drawPath(fp[f], lighting.face(idx, f), alpha = a)
                         val band = bands?.get(f)
                         if (band != null && r.status[k] != ObjectStatus.CLOSED) drawPath(band, dressing.fasciaColor(k, face.shade, night), alpha = a)
                     }
-                    FaceRole.TOP -> { drawPath(fp[f], lighting.faces[idx][f], alpha = a); top = f }
+                    FaceRole.TOP -> { drawPath(fp[f], lighting.face(idx, f), alpha = a); top = f }
                     FaceRole.CAP -> drawPath(fp[f], r.top[k], alpha = a)
                     FaceRole.SHELL, FaceRole.GLASS -> drawPath(fp[f], requireNotNull(materials.glazing[k]), alpha = a)
                     FaceRole.RIB -> drawPath(fp[f], p.glassGlint, alpha = 0.66f * a)
@@ -323,8 +327,7 @@ internal fun DrawScope.drawBase(
                 if (tilted) drawPath(topPath, p.topEdge, alpha = a, style = st.hair)
                 else drawPath(topPath, r.side[k], alpha = 0.55f * a, style = st.hair)
             }
-            val ib = item.bounds
-            if (dressing.showsDecal(k, minDecal) && ib.right > viewL && ib.left < viewR && ib.bottom > viewT && ib.top < viewB) {
+            if (dressing.showsDecal(k, minDecal)) {
                 val logo = frame.logos[k]
                 if (logo != null) {
                     // by day a faint panel, by night a lit sign; on the saturated selected roof a white panel

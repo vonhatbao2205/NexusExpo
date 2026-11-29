@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
@@ -88,6 +89,8 @@ class LevelFrame internal constructor(
     val landmarks: Map<String, ImageBitmap>,
     internal val markers: List<Landmark>,
     internal val lighting: MapLighting,
+    /** Soft contact shadows, null while they are being rasterised or in the flat plan. */
+    internal val shadows: SoftShadows?,
 ) {
     val model: SceneModel get() = scene.model
     val hitTester = HitTester(scene)
@@ -231,11 +234,17 @@ private class LayerInputs(
 private fun LevelLayers(frame: LevelFrame, l: LayerInputs, pinDrop: State<Float>?, layer: GraphicsLayerScope.() -> Unit) {
     val floors = rememberZoneFloors(frame.scene, l.floorTiles)
     val materials = remember(frame.scene, frame.render, l.palette) { ArchitectureMaterials(frame.scene, frame.render, l.palette) }
+    val back = rememberGraphicsLayer()
+    val hot = rememberGraphicsLayer()
+    val front = rememberGraphicsLayer()
+    val base = remember(back, hot, front, l.density) { BaseLayer(back, hot, front, l.density) }
     Spacer(
         Modifier
             .fillMaxSize()
             .graphicsLayer(layer)
-            .drawBehind { if (l.visible) drawBase(frame, l.controller.camera, l.palette, l.night, l.strokes, materials, floors) },
+            .drawBehind {
+                if (l.visible) with(base) { draw(frame, l.controller.camera, l.palette, l.night, materials, floors) }
+            },
     )
     if (pinDrop != null && l.night > 0.05f && frame.paths.route.isNotEmpty()) RouteGlow(frame, l, layer)
     Spacer(

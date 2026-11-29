@@ -13,6 +13,9 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.nexus.expo.core.rememberLandmarkStore
 import com.nexus.expo.feature.map.render.BoothDressing
+import com.nexus.expo.feature.map.render.SoftShadows
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.nexus.expo.feature.map.render.Landmark
 import com.nexus.expo.feature.map.render.LevelFrame
 import com.nexus.expo.feature.map.render.MapLabels
@@ -78,14 +81,25 @@ internal fun rememberLevelFrame(ui: MapUiState, levelId: Int, tilt: Float, lift:
             logoStore.load(ex, maxPx = 96)?.let { logos[i] = it }
         }
     }
-    val lighting = remember(scene, paths, render) { MapLighting(scene, paths, render, MapPalette.blend(nightStep)) }
+    val lighting = remember(scene, render) { MapLighting(scene, render, MapPalette.blend(nightStep)) }
+    // Soft shadows are rasterised in the background once the view stops tilting; they ignore the selection's lift,
+    // so selecting a stand does not rasterise them again on every frame of the lift.
+    var shadows by remember(model) { mutableStateOf<SoftShadows?>(null) }
+    val settledTilt = tilt <= 0f || tilt >= 1f
+    LaunchedEffect(model, render.heightFactor.contentHashCode(), render.alpha.contentHashCode(), tilt, settledTilt) {
+        if (!settledTilt) { shadows = null; return@LaunchedEffect }
+        shadows = withContext(Dispatchers.Default) {
+            val flat = ProjectedScene(model, Projection.blend(tilt, model.pivotX, model.pivotY), heightScaleOf = { render.heightFactor[it] })
+            SoftShadows.build(flat, render.alpha)
+        }
+    }
     val landmarkStore = rememberLandmarkStore()
     var landmarks by remember(model) { mutableStateOf(emptyMap<String, ImageBitmap>()) }
     val landmarkPixels = with(density) { 56.dp.roundToPx() }
     LaunchedEffect(model, landmarkStore, landmarkPixels) { landmarks = landmarkStore.forLevel(model.objects, landmarkPixels) }
     val markers = remember(model, ui.facts, measurer, density) { Landmark.forLevel(model, ui.facts, measurer, density) }
-    return remember(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers, lighting) {
-        LevelFrame(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers, lighting)
+    return remember(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers, lighting, shadows) {
+        LevelFrame(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers, lighting, shadows)
     }
 }
 
