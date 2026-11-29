@@ -1,0 +1,127 @@
+{
+ "v01": {
+  "take": 0,
+  "dur": 6.032,
+  "text": "Đây là Nexus Expo: sơ đồ tương tác cho một triển lãm công nghệ ba ngày, hai tầng, hai trăm bảy mươi tám đối tượng."
+ },
+ "v02": {
+  "take": 0,
+  "dur": 9.385,
+  "text": "Toàn bộ sơ đồ được vẽ trên một Canvas duy nhất. Không có Button hay View riêng cho từng gian. Mỗi khu có màu, lối đi và nhãn riêng, để nhận ra bố cục ngay từ cái nhìn đầu tiên."
+ },
+ "v03": {
+  "take": 0,
+  "dur": 1.832,
+  "text": "Kéo một ngón tay để di chuyển sơ đồ."
+ },
+ "v04": {
+  "take": 0,
+  "dur": 6.506,
+  "text": "Phạm vi kéo có giới hạn. Kéo mạnh đến đâu, tâm khung nhìn vẫn nằm trên bản đồ, nên sơ đồ không bao giờ trôi khỏi màn hình."
+ },
+ "v05": {
+  "take": 0,
+  "dur": 4.917,
+  "text": "Chụm hai ngón để phóng to và thu nhỏ. Điểm nằm giữa hai ngón tay đứng yên trong suốt cử chỉ."
+ },
+ "v06": {
+  "take": 0,
+  "dur": 5.369,
+  "text": "Tỷ lệ được giới hạn ở cả hai đầu. Khi phóng gần, mỗi gian hiện logo, tên đơn vị và lĩnh vực trưng bày."
+ },
+ "v07": {
+  "take": 0,
+  "dur": 7.861,
+  "text": "Chạm vào một gian để chọn: gian nâng lên, viền xanh và hiện ghim tên. Chạm lại để bỏ chọn, gian trở về đúng trạng thái cũ, các gian khác không đổi."
+ },
+ "v08": {
+  "take": 0,
+  "dur": 8.662,
+  "text": "Sau khi kéo và phóng to, chạm sát mép vẫn trúng đúng đối tượng. Mỗi điểm chạm được đổi từ tọa độ màn hình sang tọa độ bản đồ, có tính đến tỷ lệ và độ dời của camera."
+ },
+ "v09": {
+  "take": 0,
+  "dur": 5.583,
+  "text": "Mỗi đối tượng có nhiều trạng thái: còn chỗ, sắp đầy với viền vàng, hết chỗ gạch chéo, và tạm đóng nét đứt."
+ },
+ "v10": {
+  "take": 1,
+  "dur": 6.797,
+  "text": "Kéo đồng hồ mô phỏng, trạng thái thay đổi theo giờ. Bảng chú giải giải thích mọi màu và ký hiệu, mở ra mà không che khuất bản đồ."
+ },
+ "v11": {
+  "take": 1,
+  "dur": 8.462,
+  "text": "Tìm theo mã gian, tên đơn vị hay sản phẩm. Đối tượng không khớp được làm mờ, số kết quả hiện ngay trên ô tìm kiếm. Chạm một kết quả, camera bay tới đúng gian."
+ },
+ "v12": {
+  "take": 0,
+  "dur": 9.076,
+  "text": "Bộ lọc theo khu, loại và trạng thái có thể kết hợp với nhau. Điều kiện đang áp dụng luôn hiển thị, xóa một chạm là trở về đầy đủ. Khi không có kết quả, ứng dụng báo rõ ràng."
+ },
+ "v13": {
+  "take": 0,
+  "dur": 8.212,
+  "text": "Bottom Sheet thu gọn hiển thị tóm tắt: mã, tên và trạng thái của đối tượng đang chọn. Kéo lên để xem chi tiết, nội dung cuộn được và vẫn chừa lại bản đồ."
+ },
+ "v14": {
+  "take": 0,
+  "dur": 10.177,
+  "text": "Nhấn giữ một gian để thêm vào lịch trình, số thứ tự hiện ngay trên Canvas. Chọn một dòng trong danh sách, camera định vị đúng gian. Xóa một dòng, bản đồ cập nhật tức thì. Đồng bộ hai chiều."
+ },
+ "v15": {
+  "take": 1,
+  "dur": 6.346,
+  "text": "Reset View đưa camera về vị trí và tỷ lệ mặc định bằng một chuyển động mượt, giữ nguyên bộ lọc và đối tượng đang chọn."
+ },
+ "v16": {
+  "take": 1,
+  "dur": 7.47,
+  "text": "Xoay ngang thiết bị: đối tượng đang chọn, bộ lọc, lịch trình và cả góc nhìn camera đều được giữ nguyên. Giao diện chuyển sang bố cục ngang."
+ },
+ "v17": {
+  "take": 0,
+  "dur": 1.55,
+  "text": "Và còn nhiều hơn thế."
+ },
+ "v18": {
+  "take": 0,
+  "dur": 8.363,
+  "text": "Chuyển giữa mặt bằng hai chiều và mô hình hai phẩy năm chiều. Đổi tầng với hiệu ứng trượt. Tầng trên là Summit Level, với hội trường và mười hai phòng họp."
+ },
+ "v19": {
+  "take": 0,
+  "dur": 6.557,
+  "text": "Lịch trình tính đường đi bộ qua từng tầng. Nút Tối ưu thứ tự gọi lõi Rust, giữ đúng giờ các phiên và rút ngắn quãng đường."
+ },
+ "v20": {
+  "take": 0,
+  "dur": 7.96,
+  "text": "Khi đêm xuống, bản đồ chuyển sang bảng màu đêm, tuyến đường phát sáng. Mô hình ba chiều dựng bằng Filament, có thể xoay quanh và tách rời hai tầng."
+ },
+ "v21": {
+  "take": 0,
+  "dur": 7.788,
+  "text": "Lịch chương trình theo từng giờ, đăng ký phiên hoặc vào danh sách chờ. Danh bạ hai trăm mười sáu đơn vị, lọc theo khu và tìm nhanh bằng dải chữ cái."
+ },
+ "v22": {
+  "take": 1,
+  "dur": 5.649,
+  "text": "Thẻ vào cổng mang hiệu ứng hologram, đổi màu theo độ nghiêng của điện thoại, còn mã QR luôn rõ nét để quét."
+ },
+ "v23": {
+  "take": 0,
+  "dur": 4.558,
+  "text": "Tài khoản đồng bộ qua Supabase, giao diện tiếng Anh và tiếng Việt, chủ đề sáng và tối."
+ },
+ "v24": {
+  "take": 1,
+  "dur": 9.169,
+  "text": "Bên dưới, dữ liệu, trạng thái và lớp vẽ được tách riêng. Hơn bốn nghìn lần chạm được kiểm thử tự động, và mỗi khung hình khi kéo bản đồ chỉ mất khoảng mười một mili giây."
+ },
+ "v25": {
+  "take": 0,
+  "dur": 2.53,
+  "text": "Nexus Expo. Cả một triển lãm, trong một Canvas."
+ }
+}
