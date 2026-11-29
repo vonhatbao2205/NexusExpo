@@ -87,6 +87,7 @@ class LevelFrame internal constructor(
     val dressing: BoothDressing,
     val landmarks: Map<String, ImageBitmap>,
     internal val markers: List<Landmark>,
+    internal val lighting: MapLighting,
 ) {
     val model: SceneModel get() = scene.model
     val hitTester = HitTester(scene)
@@ -138,6 +139,7 @@ fun VenueCanvas(
 ) {
     val density = LocalDensity.current.density
     val palette = remember(night) { MapPalette.blend(night) }
+    val floorTiles = rememberFloorTiles(density, night)
     val icons = rememberMapIcons()
     val white = remember { ColorFilter.tint(Color.White) }
     val strokes = remember(density) { MapStrokes(density) }
@@ -178,7 +180,7 @@ fun VenueCanvas(
                 },
             ),
     ) {
-        val layers = LayerInputs(controller, palette, night, density, icons, white, strokes, shapes, rects, visible)
+        val layers = LayerInputs(controller, palette, night, density, icons, white, strokes, shapes, rects, visible, floorTiles)
         if (outgoing != null) {
             LevelLayers(outgoing, layers, pinDrop = null) {
                 val t = levelShift.value
@@ -222,16 +224,18 @@ private class LayerInputs(
     val shapes: MapShapes,
     val rects: LabelRects,
     val visible: Boolean,
+    val floorTiles: FloorTiles,
 )
 
 @Composable
 private fun LevelLayers(frame: LevelFrame, l: LayerInputs, pinDrop: State<Float>?, layer: GraphicsLayerScope.() -> Unit) {
+    val floors = rememberZoneFloors(frame.scene, l.floorTiles)
     val materials = remember(frame.scene, frame.render, l.palette) { ArchitectureMaterials(frame.scene, frame.render, l.palette) }
     Spacer(
         Modifier
             .fillMaxSize()
             .graphicsLayer(layer)
-            .drawBehind { if (l.visible) drawBase(frame, l.controller.camera, l.palette, l.night, l.strokes, materials) },
+            .drawBehind { if (l.visible) drawBase(frame, l.controller.camera, l.palette, l.night, l.strokes, materials, floors) },
     )
     if (pinDrop != null && l.night > 0.05f && frame.paths.route.isNotEmpty()) RouteGlow(frame, l, layer)
     Spacer(

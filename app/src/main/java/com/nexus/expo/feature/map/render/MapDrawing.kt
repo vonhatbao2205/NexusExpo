@@ -170,9 +170,13 @@ internal fun MapRenderModel.zoneColorOf(zoneId: String?): Color = zoneId?.let { 
 // ───────────────────────────── base layer (scene space) ─────────────────────────────
 
 /** Scenery, route and extruded objects in painter's order, all under the camera transform. */
-internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, night: Float, st: MapStrokes, materials: ArchitectureMaterials) {
+internal fun DrawScope.drawBase(
+    frame: LevelFrame, cam: Camera, p: MapPalette, night: Float, st: MapStrokes,
+    materials: ArchitectureMaterials, floors: ZoneFloors,
+) {
     val scene = frame.scene
     val paths = frame.paths
+    val lighting = frame.lighting
     val r = frame.render
     st.update(cam.scale)
     drawRect(p.backdrop)
@@ -190,7 +194,7 @@ internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, n
         }
         for (i in paths.ground.indices) {
             val d = scene.ground[i].first.decor
-            val path = paths.ground[i]
+            val path = floors.outline(i, paths.ground[i])
             val zone = d.zoneId
             when (d.kind) {
                 DecorKind.SITE -> {
@@ -199,26 +203,17 @@ internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, n
                 }
                 DecorKind.FLOOR -> {
                     val zc = r.zoneColorOf(zone)
-                    val fill = when (zone) {
-                        "GAMING" -> p.gamingFloor
-                        "CONFERENCE" -> p.deck
-                        else -> lerp(p.floor, zc, 0.05f + 0.06f * night)
-                    }
-                    drawPath(path, fill)
+                    floors.fill(this, i, path, p.floor)
                     if (d.levelId == 1 && zone != null) drawPath(path, zc, alpha = 0.6f, style = st.zoneEdge)
                     else drawPath(path, p.outline, style = st.hair)
                 }
                 DecorKind.CORRIDOR -> {
-                    drawPath(path, p.walkway)
+                    floors.fill(this, i, path, p.walkway)
                     drawPath(path, p.walkwayEdge, style = st.hair)
                 }
-                DecorKind.PLAZA -> drawPath(path, when (zone) {
-                    null -> p.plaza
-                    "GAMING" -> lerp(p.gamingFloor, Color.White, 0.08f)
-                    else -> lerp(p.floor, r.zoneColorOf(zone), 0.12f)
-                })
+                DecorKind.PLAZA -> floors.fill(this, i, path, p.plaza)
                 DecorKind.BRIDGE -> {
-                    drawPath(path, p.bridge)
+                    floors.fill(this, i, path, p.bridge)
                     drawPath(path, p.ringSide, alpha = 0.35f, style = st.hair)
                 }
                 DecorKind.LAWN -> drawPath(path, p.lawn)
@@ -263,13 +258,7 @@ internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, n
                 drawOval(p.primary, Offset(cx - rx, cy - ry), Size(rx * 2f, ry * 2f), alpha = 0.14f)
             }
         }
-        val shadowAlpha = 0.11f + 0.25f * night
-        for (idx in scene.items.indices) {
-            val item = scene.items[idx]
-            if (item.faces.isEmpty() || item.faces[0].role != FaceRole.SHADOW) continue
-            val k = item.objectIndex
-            drawPath(paths.faces[idx][0], p.shadow, alpha = shadowAlpha * (if (k >= 0) r.alpha[k] else 0.8f))
-        }
+        lighting.drawShadows(this, p.shadow, 0.14f + 0.23f * night)
         val tilted = scene.projection.isTilted
         val dressing = frame.dressing
         // roof decals appear once they are about 12 dp wide on screen
@@ -286,8 +275,7 @@ internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, n
                 for (f in item.faces.indices) {
                     val face = item.faces[f]
                     when (face.role) {
-                        FaceRole.SIDE -> drawPath(fp[f], p.ringSide.shade(face.shade))
-                        FaceRole.TOP -> drawPath(fp[f], p.ring)
+                        FaceRole.SIDE, FaceRole.TOP -> drawPath(fp[f], lighting.faces[idx][f])
                         else -> Unit
                     }
                 }
@@ -301,11 +289,11 @@ internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, n
                 when (face.role) {
                     FaceRole.SHADOW -> Unit
                     FaceRole.SIDE -> {
-                        drawPath(fp[f], r.side[k].shade(face.shade), alpha = a)
+                        drawPath(fp[f], lighting.faces[idx][f], alpha = a)
                         val band = bands?.get(f)
                         if (band != null && r.status[k] != ObjectStatus.CLOSED) drawPath(band, dressing.fasciaColor(k, face.shade, night), alpha = a)
                     }
-                    FaceRole.TOP -> { drawPath(fp[f], r.top[k], alpha = a); top = f }
+                    FaceRole.TOP -> { drawPath(fp[f], lighting.faces[idx][f], alpha = a); top = f }
                     FaceRole.CAP -> drawPath(fp[f], r.top[k], alpha = a)
                     FaceRole.SHELL, FaceRole.GLASS -> drawPath(fp[f], requireNotNull(materials.glazing[k]), alpha = a)
                     FaceRole.RIB -> drawPath(fp[f], p.glassGlint, alpha = 0.66f * a)

@@ -76,9 +76,11 @@ class MapPreviewTest {
     @Test fun districtRobotics() = shot("l1-district-robotics", focus = venue.zoneById.getValue("ROBOTICS").labelAnchor.let { it.x to it.y }, dpPerMetre = 3.0f)
     @Test fun districtSpace() = shot("l1-district-space", focus = venue.zoneById.getValue("SPACE").labelAnchor.let { it.x to it.y }, dpPerMetre = 3.0f)
     @Test fun districtGaming() = shot("l1-district-gaming", focus = venue.zoneById.getValue("GAMING").labelAnchor.let { it.x to it.y }, dpPerMetre = 3.0f)
+    @Test fun districtGamingNight() = shot("l1-district-gaming-night", focus = venue.zoneById.getValue("GAMING").labelAnchor.let { it.x to it.y }, dpPerMetre = 3.0f, minute = NIGHT)
     @Test fun districtGreen() = shot("l1-district-green", focus = venue.zoneById.getValue("GREEN").labelAnchor.let { it.x to it.y }, dpPerMetre = 3.0f)
     @Test fun detailRobotics() = shot("l1-detail-robotics", focus = 262f to 300f, dpPerMetre = 6.5f)
     @Test fun detailArts() = shot("l1-detail-arts", focus = venue.zoneById.getValue("DIGITAL_ARTS").labelAnchor.let { it.x to it.y }, dpPerMetre = 6.5f)
+    @Test fun detailMobility() = shot("l1-detail-mobility", focus = venue.zoneById.getValue("MOBILITY").labelAnchor.let { it.x to it.y }, dpPerMetre = 6.5f)
     @Test fun detailSpacePavilion() = shot("l1-detail-space-pavilion", focus = venue.objectById.getValue("SPC-31").center.let { it.x to it.y }, dpPerMetre = 11f)
     @Test fun detailMobilityPavilions() = shot("l1-detail-mobility-pavilions", focus = venue.objectById.getValue("MOB-21").center.let { it.x to it.y }, dpPerMetre = 11f)
     @Test fun detailGreen() = shot("l1-detail-green", focus = venue.objectById.getValue("GRN-10").center.let { it.x to it.y }, dpPerMetre = 9f)
@@ -87,6 +89,10 @@ class MapPreviewTest {
     @Test fun detailRoboticsNight() = shot("l1-detail-robotics-night", focus = 262f to 300f, dpPerMetre = 6.5f, minute = NIGHT)
     @Test fun detailRoboticsDark() = shot("l1-detail-robotics-dark", focus = 262f to 300f, dpPerMetre = 6.5f, dark = true)
     @Test fun detailSelected() = shot("l1-detail-selected", focus = 262f to 300f, dpPerMetre = 6.5f, selected = "ROB-05")
+    @Test fun detailFiltered() = shot(
+        "l1-detail-filtered", focus = 262f to 300f, dpPerMetre = 6.5f,
+        filter = MapFilter(statuses = setOf(StatusFilter.LIMITED, StatusFilter.FULL, StatusFilter.CLOSED)),
+    )
 
     @Test fun robotArenaLive() = shot("l1-detail-robot-arena-live", focus = 269f to 327f, dpPerMetre = 6.5f, minute = 685)
 
@@ -95,6 +101,8 @@ class MapPreviewTest {
 
     // ── Level 2 ──
     @Test fun level2Overview() = shot("l2-overview", level = 2)
+    @Test fun level2Conference() = shot("l2-conference", level = 2, focus = 212f to 180f, dpPerMetre = 4.8f)
+    @Test fun level2ConferenceNight() = shot("l2-conference-night", level = 2, focus = 212f to 180f, dpPerMetre = 4.8f, minute = NIGHT)
     @Test fun level2Detail() = shot("l2-detail", level = 2, focus = venue.zoneById.getValue("LAUNCHPAD").labelAnchor.let { it.x to it.y }, dpPerMetre = 5f)
 
     @Test fun studioLive() = shot("l2-detail-studio-live", level = 2, focus = 248f to 214f, dpPerMetre = 7f)
@@ -108,10 +116,11 @@ class MapPreviewTest {
         minute: Int = MORNING,
         dark: Boolean = false,
         selected: String? = null,
+        filter: MapFilter = MapFilter(),
     ) {
         clock.setSimulated(1, minute)
         val saved = MapSavedState(
-            levelId = level, selectedId = selected, viewMode = view,
+            levelId = level, selectedId = selected, viewMode = view, filter = filter,
             cameraCenterX = focus?.first, cameraCenterY = focus?.second, cameraDpPerMetre = dpPerMetre,
             summaryCollapsed = true,
         )

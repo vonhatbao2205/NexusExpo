@@ -16,6 +16,8 @@ import com.nexus.expo.feature.map.render.BoothDressing
 import com.nexus.expo.feature.map.render.Landmark
 import com.nexus.expo.feature.map.render.LevelFrame
 import com.nexus.expo.feature.map.render.MapLabels
+import com.nexus.expo.feature.map.render.MapLighting
+import com.nexus.expo.feature.map.render.MapPalette
 import com.nexus.expo.feature.map.render.MapRenderModel
 import com.nexus.expo.feature.map.render.PathPool
 import com.nexus.expo.feature.map.render.ScenePaths
@@ -76,13 +78,14 @@ internal fun rememberLevelFrame(ui: MapUiState, levelId: Int, tilt: Float, lift:
             logoStore.load(ex, maxPx = 96)?.let { logos[i] = it }
         }
     }
+    val lighting = remember(scene, paths, render) { MapLighting(scene, paths, render, MapPalette.blend(nightStep)) }
     val landmarkStore = rememberLandmarkStore()
     var landmarks by remember(model) { mutableStateOf(emptyMap<String, ImageBitmap>()) }
     val landmarkPixels = with(density) { 56.dp.roundToPx() }
     LaunchedEffect(model, landmarkStore, landmarkPixels) { landmarks = landmarkStore.forLevel(model.objects, landmarkPixels) }
     val markers = remember(model, ui.facts, measurer, density) { Landmark.forLevel(model, ui.facts, measurer, density) }
-    return remember(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers) {
-        LevelFrame(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers)
+    return remember(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers, lighting) {
+        LevelFrame(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers, lighting)
     }
 }
 
