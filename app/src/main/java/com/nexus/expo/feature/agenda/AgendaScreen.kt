@@ -124,6 +124,8 @@ import com.nexus.expo.ui.sharedContainer
 import com.nexus.expo.ui.rememberDayParts
 import kotlinx.coroutines.launch
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.window.core.layout.WindowSizeClass
 
 private val KINDS = listOf(SessionKind.KEYNOTE, SessionKind.TALK, SessionKind.PANEL, SessionKind.WORKSHOP, SessionKind.DEMO, SessionKind.SHOW)
 
@@ -150,6 +152,10 @@ fun AgendaScreen(onOpenSession: (String) -> Unit, vm: AgendaViewModel = hiltView
     var searchOpen by rememberSaveable { mutableStateOf(ui.filter.query.isNotEmpty()) }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     val header = rememberCollapsingHeaderState(locked = searchOpen || ui.groups.isEmpty())
+    // A short window (a phone in landscape) puts the days and the scope switch on one row inside the collapsing
+    // header, so scrolling the timeline folds everything above it into the 52 dp bar.
+    val shortWindow = !currentWindowAdaptiveInfo().windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
+    val scopes = listOf(stringResource(R.string.agenda_all), stringResource(R.string.agenda_mine_count, ui.mineCount))
     val stagger = rememberStagger("agenda")
     OnTabReselected(MainTab.Agenda) { header.expand() }
 
@@ -185,6 +191,22 @@ fun AgendaScreen(onOpenSession: (String) -> Unit, vm: AgendaViewModel = hiltView
                     }
                 }
             },
+            collapsingContent = {
+                if (shortWindow) {
+                    Row(
+                        Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ui.venue.days.forEachIndexed { i, d ->
+                            DayPill(d, selected = d.index == ui.day, today = d.index == ui.nowDay, count = ui.dayCounts[d.index] ?: 0,
+                                modifier = Modifier.weight(1f).staggered(stagger, i)) { vm.setDay(d.index) }
+                        }
+                        SegmentedTabs(scopes, selected = if (ui.filter.mineOnly) 1 else 0, onSelect = { vm.setMineOnly(it == 1) },
+                            modifier = Modifier.weight(1.6f))
+                    }
+                }
+            },
         )
         AnimatedVisibility(
             searchOpen,
@@ -196,15 +218,17 @@ fun AgendaScreen(onOpenSession: (String) -> Unit, vm: AgendaViewModel = hiltView
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp), clearDescription = stringResource(R.string.cd_clear_search),
             )
         }
-        Spacer(Modifier.height(10.dp))
-        DayStrip(ui, stagger) { vm.setDay(it) }
-        Spacer(Modifier.height(14.dp))
-        SegmentedTabs(
-            listOf(stringResource(R.string.agenda_all), stringResource(R.string.agenda_mine_count, ui.mineCount)),
-            selected = if (ui.filter.mineOnly) 1 else 0,
-            onSelect = { vm.setMineOnly(it == 1) },
-            modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
-        )
+        if (!shortWindow) {
+            Spacer(Modifier.height(10.dp))
+            DayStrip(ui, stagger) { vm.setDay(it) }
+            Spacer(Modifier.height(14.dp))
+            SegmentedTabs(
+                scopes,
+                selected = if (ui.filter.mineOnly) 1 else 0,
+                onSelect = { vm.setMineOnly(it == 1) },
+                modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
+            )
+        }
         AnimatedVisibility(
             ui.filterCount > 0,
             enter = fadeIn(tween(NexusMotion.MEDIUM)) + expandVertically(NexusMotion.layoutSpring()),
@@ -247,6 +271,34 @@ private fun DayStrip(ui: AgendaUiState, stagger: Stagger, onSelect: (Int) -> Uni
             DayCard(d, selected = d.index == ui.day, today = d.index == ui.nowDay, count = ui.dayCounts[d.index] ?: 0,
                 modifier = Modifier.weight(1f).staggered(stagger, i)) { onSelect(d.index) }
         }
+    }
+}
+
+/** One-line day chip for short windows: weekday and date, then "Today" or the session count. */
+@Composable
+private fun DayPill(day: ExpoDay, selected: Boolean, today: Boolean, count: Int, modifier: Modifier, onClick: () -> Unit) {
+    val c = NexusTheme.colors
+    val parts = rememberDayParts(day)
+    val bg by animateColorAsState(if (selected) c.signal else c.surface, tween(NexusMotion.MEDIUM), label = "dayPillBg")
+    val fg by animateColorAsState(if (selected) c.onSignal else c.ink, tween(NexusMotion.MEDIUM), label = "dayPillFg")
+    val sub by animateColorAsState(if (selected) c.onSignal.copy(alpha = 0.78f) else c.inkFaint, tween(NexusMotion.MEDIUM), label = "dayPillSub")
+    Row(
+        modifier
+            .height(42.dp)
+            .nexusShadow(if (selected) Elevation.Medium else Elevation.Low, NexusShapes.pill)
+            .clip(NexusShapes.pill)
+            .background(bg)
+            .nexusClickable(pressedScale = 0.95f, haptic = !selected, onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text("${parts.weekday} ${parts.dayOfMonth}", style = NexusTheme.type.label, color = fg, maxLines = 1)
+        Text(
+            if (today) stringResource(R.string.agenda_today) else stringResource(R.string.agenda_sessions_count, count),
+            style = NexusTheme.type.caption, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+        )
+        if (today) LiveDot(if (selected) c.onSignal else c.live)
     }
 }
 
