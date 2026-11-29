@@ -18,7 +18,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
+import kotlin.math.ceil
 import kotlin.math.roundToInt
+import androidx.window.core.layout.WindowSizeClass
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,6 +29,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -194,6 +199,8 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
             if (reduceMotion) listState.scrollToItem(0) else listState.animateScrollToItem(0)
         }
     }
+    // A short window (a phone in landscape) gets one-line district chips so the list keeps more of the height.
+    val shortWindow = !currentWindowAdaptiveInfo().windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
     Column(
         Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.statusBars)
             .nestedScroll(header.nestedScrollConnection),
@@ -215,15 +222,14 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
                 ui.query, vm::setQuery, stringResource(R.string.exhibitors_search_hint),
                 modifier = Modifier.onFocusChanged { searchFocused = it.hasFocus }.padding(start = 20.dp, end = 20.dp, top = 6.dp), clearDescription = stringResource(R.string.cd_clear_search),
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(if (shortWindow) 10.dp else 14.dp))
             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 item(key = "all") {
-                    ZoneCard(null, stringResource(R.string.exhibitors_all), ui.venue.exhibitors.size, ui.zone == null, Modifier.staggered(stagger, 0)) {
-                        ui.zone?.let(vm::setZone)
-                    }
+                    ZoneCard(null, stringResource(R.string.exhibitors_all), ui.venue.exhibitors.size, ui.zone == null, shortWindow,
+                        Modifier.staggered(stagger, 0)) { ui.zone?.let(vm::setZone) }
                 }
                 itemsIndexed(zones, key = { _, z -> z.id }) { i, z ->
-                    ZoneCard(z, z.shortName, zoneCounts[z.id] ?: 0, ui.zone == z.id, Modifier.staggered(stagger, i + 1)) { vm.setZone(z.id) }
+                    ZoneCard(z, z.shortName, zoneCounts[z.id] ?: 0, ui.zone == z.id, shortWindow, Modifier.staggered(stagger, i + 1)) { vm.setZone(z.id) }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -260,15 +266,16 @@ fun ExhibitorsScreen(onShowOnMap: (String) -> Unit, vm: ExhibitorsViewModel = hi
 
 private val FAV = Color(0xFFFF4F7B)
 
+/** District filter card; [compact] is a one-line chip (name and count) for short windows. */
 @Composable
-private fun ZoneCard(zone: Zone?, label: String, count: Int, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun ZoneCard(zone: Zone?, label: String, count: Int, selected: Boolean, compact: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = NexusTheme.colors
     val zc = zone?.let { hexColor(it.color) } ?: c.signal
     val stroke by animateColorAsState(if (selected) zc else Color.Transparent, tween(NexusMotion.MEDIUM), label = "zoneStroke")
     val brush = if (zone == null) c.aurora else Brush.linearGradient(listOf(zc, lerp(zc, Color.Black, 0.3f)))
     Box(
         modifier
-            .size(width = 124.dp, height = 82.dp)
+            .size(width = 124.dp, height = if (compact) 46.dp else 82.dp)
             .nexusShadow(if (selected) Elevation.Medium else Elevation.Low, NexusShapes.cardSmall)
             .border(2.5.dp, stroke, NexusShapes.cardSmall)
             .padding(3.dp)
@@ -279,13 +286,20 @@ private fun ZoneCard(zone: Zone?, label: String, count: Int, selected: Boolean, 
                 for (i in 1..3) drawCircle(Color.White.copy(alpha = 0.10f), radius = size.height * 0.45f * i, center = center, style = Stroke(1.dp.toPx()))
             }
             .nexusClickable(pressedScale = 0.95f, haptic = true, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = if (compact) 0.dp else 10.dp),
     ) {
-        if (zone == null) Icon(Icons.Rounded.Apps, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(18.dp))
-        Column(Modifier.align(Alignment.BottomStart)) {
-            Text(label, style = NexusTheme.type.label.copy(fontWeight = NexusTheme.type.titleSmall.fontWeight), color = Color.White,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("$count", style = NexusTheme.type.caption, color = Color.White.copy(alpha = 0.8f))
+        val name = NexusTheme.type.label.copy(fontWeight = NexusTheme.type.titleSmall.fontWeight)
+        if (compact) {
+            Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(label, style = name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text("$count", style = NexusTheme.type.caption, color = Color.White.copy(alpha = 0.8f))
+            }
+        } else {
+            if (zone == null) Icon(Icons.Rounded.Apps, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(18.dp))
+            Column(Modifier.align(Alignment.BottomStart)) {
+                Text(label, style = name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("$count", style = NexusTheme.type.caption, color = Color.White.copy(alpha = 0.8f))
+            }
         }
     }
 }
@@ -357,13 +371,18 @@ private fun LetterRail(letters: List<Char>, current: Char?, modifier: Modifier, 
     val railBg by animateColorAsState(if (scrubbing != null) c.surfaceMuted else c.surface.copy(alpha = 0f), tween(NexusMotion.SHORT), label = "railBg")
     // capsule position: the shown letter's slot, animated with the layout spring so it glides instead of jumping
     val slotIndex = letters.indexOf(shown).coerceAtLeast(0)
-    val slot = RAIL_SLOT
-    val capsuleY by animateDpAsState(slot * slotIndex, NexusMotion.layoutSpring(), label = "railCapsule")
-    Box(modifier) {
+    BoxWithConstraints(modifier) {
+        // Each letter gets up to RAIL_SLOT; in a short list (landscape) the slots shrink to fit and, below LABEL_SLOT,
+        // only every n-th letter is written with dots between, while dragging still reaches every letter.
+        val slot = if (letters.isEmpty()) RAIL_SLOT else ((maxHeight - 12.dp) / letters.size).coerceIn(2.dp, RAIL_SLOT)
+        val every = if (slot >= LABEL_SLOT) 1 else ceil(LABEL_SLOT / slot).toInt()
+        // the highlight stays readable when slots are thin: at least LABEL_SLOT + 2 dp tall, centred on the letter
+        val capsule = maxOf(slot, LABEL_SLOT + 2.dp)
+        val capsuleY by animateDpAsState(slot * slotIndex - (capsule - slot) / 2, NexusMotion.layoutSpring(), label = "railCapsule")
         Box(Modifier.clip(NexusShapes.pill).background(railBg).padding(vertical = 6.dp, horizontal = 2.dp)) {
             if (shown != null) {
                 Box(
-                    Modifier.offset(y = capsuleY).size(width = 22.dp, height = slot)
+                    Modifier.offset(y = capsuleY).size(width = 22.dp, height = capsule)
                         .clip(NexusShapes.pill).background(c.signal),
                 )
             }
@@ -378,15 +397,17 @@ private fun LetterRail(letters: List<Char>, current: Char?, modifier: Modifier, 
                     .pointerInput(letters) { detectTapGestures(onPress = { pick(it.y); tryAwaitRelease(); scrubbing = null }) },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                letters.forEach { l ->
+                letters.forEachIndexed { i, l ->
                     val on = l == shown
                     val fg by animateColorAsState(if (on) c.onSignal else c.inkSoft, tween(NexusMotion.SHORT), label = "railFg")
                     val scale by animateFloatAsState(if (on) 1.12f else 1f, NexusMotion.pressSpring(), label = "railScale")
                     Box(Modifier.size(width = 22.dp, height = slot), contentAlignment = Alignment.Center) {
-                        Text(
+                        if (!on && i % every != 0) {
+                            if (i % every == every / 2) Box(Modifier.size(3.dp).clip(CircleShape).background(c.inkFaint))
+                        } else Text(
                             l.toString(), color = fg, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             style = NexusTheme.type.overline.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold),
-                            modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+                            modifier = Modifier.wrapContentSize(unbounded = true).graphicsLayer { scaleX = scale; scaleY = scale },
                         )
                     }
                 }
@@ -415,4 +436,5 @@ private fun LetterRail(letters: List<Char>, current: Char?, modifier: Modifier, 
 }
 
 private val RAIL_SLOT = 16.dp
+private val LABEL_SLOT = 12.dp
 private val BUBBLE = 56.dp
