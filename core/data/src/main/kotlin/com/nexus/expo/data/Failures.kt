@@ -25,6 +25,7 @@ internal fun authError(code: String?, status: Int?, network: Boolean) = when {
         "email_not_confirmed" -> AuthError.EMAIL_NOT_CONFIRMED
         "email_exists", "user_already_exists" -> AuthError.EMAIL_TAKEN
         "weak_password" -> AuthError.WEAK_PASSWORD
+        "same_password" -> AuthError.SAME_PASSWORD
         "email_address_invalid", "validation_failed" -> AuthError.INVALID_EMAIL
         // the project cannot send confirmation mail to this address (default SMTP) or sign-ups are off
         "email_address_not_authorized", "signup_disabled", "email_provider_disabled" -> AuthError.SIGNUP_UNAVAILABLE

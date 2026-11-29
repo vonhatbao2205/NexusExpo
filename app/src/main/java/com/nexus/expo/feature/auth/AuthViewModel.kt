@@ -5,10 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.nexus.expo.model.repository.AuthRepository
 import com.nexus.expo.model.user.AuthError
 import com.nexus.expo.model.user.AuthResult
+import com.nexus.expo.model.user.AuthState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -32,6 +34,10 @@ class AuthViewModel @Inject constructor(private val auth: AuthRepository) : View
     fun continueAsGuest() = viewModelScope.launch { auth.continueAsGuest(); events.send(AuthEvent.SignedIn) }
     fun resend(email: String) = run { simple(auth.resendConfirmation(email.trim())) }
     fun sendReset(email: String) = run { simple(auth.sendPasswordReset(email.trim())) }
+    val authState: StateFlow<AuthState> = auth.authState
+    /** Success leaves `info` set, which the new-password screen shows as its done state. */
+    fun updatePassword(password: String) = run { simple(auth.updatePassword(password)) }
+    fun cancelPasswordRecovery() = viewModelScope.launch { auth.cancelPasswordRecovery() }
     fun clearError() { _state.value = _state.value.copy(error = null) }
 
     private fun run(block: suspend () -> Unit) = viewModelScope.launch {

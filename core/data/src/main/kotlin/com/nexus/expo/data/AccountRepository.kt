@@ -1,6 +1,5 @@
 package com.nexus.expo.data
 
-import android.content.Intent
 import android.net.Uri
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
@@ -11,6 +10,7 @@ import dagger.Lazy
 import io.github.jan.supabase.auth.*
 import io.github.jan.supabase.auth.exception.NoSessionFoundException
 import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.auth.status.SessionSource
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.*
@@ -54,6 +54,12 @@ internal class AccountRepository @Inject constructor(
 
     private val failed = MutableStateFlow(false)
     override val startupFailed = failed.asStateFlow()
+
+    override val passwordRecovery: StateFlow<Boolean> = combine(state, prefs.data.map { it[recoveryKey] }) { auth, id ->
+        id != null && auth is AuthState.SignedIn && auth.profile.id == id
+    }.stateIn(scope, SharingStarted.Eagerly, false)
+    private val linkFailed = MutableStateFlow(false)
+    override val authLinkFailed = linkFailed.asStateFlow()
     private val retry = Channel<Unit>(Channel.CONFLATED)
 
     init {
@@ -189,6 +195,15 @@ internal class AccountRepository @Inject constructor(
         clients.get().auth.resetPasswordForEmail(email, redirectUrl = CALLBACK)
     }
 
+    override suspend fun updatePassword(password: String) = authAction {
+        clients.get().auth.updateUser { this.password = password }
+        prefs.edit { it.remove(recoveryKey) }
+    }
+
+    override suspend fun cancelPasswordRecovery() = signOut()
+
+    override fun dismissAuthLinkFailure() { linkFailed.value = false }
+
     override suspend fun continueAsGuest() {
         val auth = clients.initialized.value?.auth
         auth?.awaitInitialization()
@@ -210,7 +225,7 @@ internal class AccountRepository @Inject constructor(
 
     private suspend fun clearLocalSession() {
         transition.withLock {
-            prefs.edit { it.remove(guestKey) }
+            prefs.edit { it.remove(guestKey); it.remove(recoveryKey) }
             val auth = clients.initialized.value?.auth
             if (auth != null) auth.clearSession()
             else withContext(Dispatchers.IO) { sessions.get().deleteSession() }
@@ -235,11 +250,30 @@ internal class AccountRepository @Inject constructor(
         }
     }
 
+    /**
+     * Exchanges the `code` of a confirmation or reset link for a session. A reset link is remembered before the
+     * session is imported, so the app goes straight to the new-password screen instead of passing through the map.
+     * An expired or already used link comes back with an `error` instead; a link opened on another device fails the
+     * exchange because the PKCE verifier stays on the device that asked for it. Both raise [authLinkFailed].
+     */
     override fun handleDeepLink(uri: String): Boolean {
         val link = Uri.parse(uri)
         if (link.scheme != "nexusexpo" || link.encodedAuthority != "auth" || link.path != "/callback") return false
-        if (link.getQueryParameter("code") == null && link.getQueryParameter("error") == null) return false
-        scope.launch(Dispatchers.IO) { clients.get().handleDeeplinks(Intent(Intent.ACTION_VIEW, link)) }
+        val code = link.getQueryParameter("code")
+        if (code == null) {
+            if (link.getQueryParameter("error") == null && link.encodedFragment?.contains("error=") != true) return false
+            linkFailed.value = true
+            return true
+        }
+        scope.launch(Dispatchers.IO) {
+            attempt {
+                val auth = clients.get().auth
+                auth.awaitInitialization()
+                val session = auth.exchangeCodeForSession(code, saveSession = false)
+                recoveryUserId(session.accessToken)?.let { id -> prefs.edit { it[recoveryKey] = id } }
+                auth.importSession(session, source = SessionSource.External)
+            }.onFailure { linkFailed.value = true }
+        }
         return true
     }
 

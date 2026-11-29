@@ -45,6 +45,8 @@ class AssetVenueRepository internal constructor(openAsset: () -> InputStream) : 
 }
 
 internal val guestKey = booleanPreferencesKey("guest")
+/** Id of the visitor a password-reset link signed in, kept until they choose a new password. */
+internal val recoveryKey = stringPreferencesKey("password_recovery_user")
 
 @Singleton
 internal class VisitorSettings @Inject constructor(

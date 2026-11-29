@@ -27,6 +27,15 @@ interface AuthRepository {
     suspend fun signIn(email: String, password: String): AuthResult
     suspend fun resendConfirmation(email: String): AuthResult
     suspend fun sendPasswordReset(email: String): AuthResult
+    /** True while a password-reset link has signed the visitor in and the new password is still to be chosen. */
+    val passwordRecovery: StateFlow<Boolean>
+    /** True after an auth link could not be used: expired, already used, or opened on another device than the request. */
+    val authLinkFailed: StateFlow<Boolean>
+    fun dismissAuthLinkFailure()
+    /** Sets the password of the signed-in visitor and ends a pending password reset. */
+    suspend fun updatePassword(password: String): AuthResult
+    /** Leaves a pending password reset without a new password, by signing out. */
+    suspend fun cancelPasswordRecovery()
     suspend fun continueAsGuest()
     suspend fun signOut()
     suspend fun deleteAccount(): AuthResult
