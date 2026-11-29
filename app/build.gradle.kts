@@ -26,8 +26,8 @@ android {
         applicationId = "com.nexus.expo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "2.1.2"
+        versionCode = 9
+        versionName = "2.1.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "SUPABASE_URL", "\"${prop("supabase.url", "https://uncssojxbyaxejlxcdyw.supabase.co")}\"")
         buildConfigField("String", "SUPABASE_KEY", "\"${prop("supabase.key", "sb_publishable_97jh2cx9Fqjcm9SYhbT0cA_ElgClmyh")}\"")
