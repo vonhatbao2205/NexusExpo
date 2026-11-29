@@ -99,21 +99,25 @@ class BuildingFacesTest {
         }
     }
 
-    @Test fun frontSeatingLeavesTheSelectedStageOutlineExposed() {
+    @Test fun seatingAndSkylightsLeaveTheSelectedTopOutlineExposed() {
         val model = SceneModel(venue, 1)
-        val scene = ProjectedScene(model, Projection.blend(1f, model.pivotX, model.pivotY), liftOf = { 2.8f })
-        for ((i, obj) in model.objects.withIndex()) {
-            if (obj.shape != Shape.ARENA) continue
-            val faces = requireNotNull(scene.objectItems[i]).faces
-            val stage = faces.indexOfFirst { it.role == FaceRole.TOP }
-            val points = faces[stage].points
-            val seatsAndRim = faces.drop(stage + 1)
-            for (k in points.indices step 2) {
-                val j = (k + 2) % points.size
-                for (t in listOf(0f, 0.5f)) {
-                    val x = points[k] + t * (points[j] - points[k])
-                    val y = points[k + 1] + t * (points[j + 1] - points[k + 1])
-                    assertTrue(obj.id, seatsAndRim.none { HitTester.contains(it.points, x, y) })
+        for (angle in listOf(Projection.ISO_ROTATION_DEG, 82f, 170f)) {
+            val scene = ProjectedScene(model, Projection(52f, angle, model.pivotX, model.pivotY), liftOf = { 2.8f })
+            for ((i, obj) in model.objects.withIndex()) {
+                if (obj.shape != Shape.ARENA && obj.shape != Shape.GALLERY) continue
+                val faces = requireNotNull(scene.objectItems[i]).faces
+                val top = faces.indexOfFirst { it.role == FaceRole.TOP }
+                val points = faces[top].points
+                val foreground = faces.drop(top + 1)
+                for (k in points.indices step 2) {
+                    val j = (k + 2) % points.size
+                    for (t in listOf(0f, 0.5f)) {
+                        val x = points[k] + t * (points[j] - points[k])
+                        val y = points[k + 1] + t * (points[j + 1] - points[k + 1])
+                        assertTrue("${obj.id} at $angle", foreground.none {
+                            HitTester.contains(it.points, x, y) && HitTester.distanceToEdges(it.points, x, y) > 0.001f
+                        })
+                    }
                 }
             }
         }

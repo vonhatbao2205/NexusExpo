@@ -80,6 +80,7 @@ class MapPreviewTest {
     @Test fun detailArts() = shot("l1-detail-arts", focus = venue.zoneById.getValue("DIGITAL_ARTS").labelAnchor.let { it.x to it.y }, dpPerMetre = 6.5f)
     @Test fun detailSpacePavilion() = shot("l1-detail-space-pavilion", focus = venue.objectById.getValue("SPC-31").center.let { it.x to it.y }, dpPerMetre = 11f)
     @Test fun detailMobilityPavilions() = shot("l1-detail-mobility-pavilions", focus = venue.objectById.getValue("MOB-21").center.let { it.x to it.y }, dpPerMetre = 11f)
+    @Test fun detailGreen() = shot("l1-detail-green", focus = venue.objectById.getValue("GRN-10").center.let { it.x to it.y }, dpPerMetre = 9f)
     @Test fun detailArena() = shot("l1-detail-arena", focus = venue.objectById.getValue("GAM-STAGE").center.let { it.x to it.y }, dpPerMetre = 7f)
     @Test fun detailCoreNight() = shot("l1-detail-core-night", focus = venue.objectById.getValue("CORE-HALL").center.let { it.x to it.y }, dpPerMetre = 6f, minute = NIGHT)
     @Test fun detailRoboticsNight() = shot("l1-detail-robotics-night", focus = 262f to 300f, dpPerMetre = 6.5f, minute = NIGHT)

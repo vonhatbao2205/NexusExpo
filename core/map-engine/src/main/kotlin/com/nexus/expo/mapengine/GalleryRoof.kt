@@ -18,7 +18,8 @@ internal class GalleryRoof(
 
     fun build() {
         val slopes = ArrayList<Slope>(9)
-        val bays = floatArrayOf(0f, 0.18f, 0.82f, 1f)
+        // The broad south bay leaves its full roof exposed for the decal and the status outline.
+        val bays = floatArrayOf(0f, 0.18f, 0.36f, 1f)
         for (i in 0..2) {
             val start = north + depth * bays[i]
             val end = north + depth * bays[i + 1]
@@ -27,7 +28,7 @@ internal class GalleryRoof(
             val seam = roof - rise * (flashing - peak) / (end - peak)
             slopes += Slope(start, peak, eave, roof, FaceRole.GLASS)
             slopes += Slope(peak, flashing, roof, seam, FaceRole.GLASS)
-            slopes += Slope(flashing, end, seam, eave, if (i == 1) FaceRole.TOP else FaceRole.CAP)
+            slopes += Slope(flashing, end, seam, eave, if (i == 2) FaceRole.TOP else FaceRole.CAP)
         }
         // Along a viewing ray world Y is monotonic, even for a rotated footprint.
         for (i in slopes.indices) {
