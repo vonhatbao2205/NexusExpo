@@ -54,6 +54,8 @@ internal class BaseLayer(
     private var originY = 0f
     private var layerSize = IntSize(1, 1)
     private var lastScale = 0f
+    /** Scene index of the selected object in the last [draw], -1 without a selection. */
+    private var hotIndexDrawn = -1
 
     /** The whole base, used without a selection. */
     private val wholeTexture = PanTexture(whole)
@@ -112,6 +114,7 @@ internal class BaseLayer(
                 }
             }
         }
+        hotIndexDrawn = h
         val zooming = cam.scale != lastScale
         lastScale = cam.scale
         if (sceneChanged || zooming) {
@@ -139,6 +142,26 @@ internal class BaseLayer(
         }
     }
 
+    /** True when the textures of the last [draw] are still valid, so [drawFrozen] can show the base without replaying. */
+    val canFreeze: Boolean
+        get() = sceneKey != null && if (hotIndexDrawn < 0) wholeTexture.ready else behindTexture.ready && aheadTexture.ready
+
+    /**
+     * Draws the base as it was last drawn, from its textures moved and scaled to [cam]. Used for the outgoing level
+     * of a level switch: it only fades and slides away while the camera glides, so a slightly resampled texture is
+     * fine and saves replaying the whole venue on every frame. Call only when [canFreeze].
+     */
+    fun DrawScope.drawFrozen(cam: Camera, p: MapPalette) {
+        drawRect(p.backdrop)
+        if (hotIndexDrawn < 0) {
+            with(wholeTexture) { drawScaled(cam) }
+        } else {
+            with(behindTexture) { drawScaled(cam) }
+            drawRecording(cam, hot)
+            with(aheadTexture) { drawScaled(cam) }
+        }
+    }
+
     /** Replays [layer] under the camera; [shift] moves it into a texture that starts [shift] px before the view. */
     private fun DrawScope.drawRecording(cam: Camera, layer: GraphicsLayer, shift: Float = 0f) {
         withTransform({
@@ -160,6 +183,22 @@ internal class BaseLayer(
         private var extent = IntSize.Zero
 
         fun invalidate() { valid = false }
+
+        /** Rendered and not invalidated since. */
+        val ready: Boolean get() = valid && extent != TINY
+
+        /**
+         * Draws the texture under [cam] although it was rendered for another camera: a point at texture pixel u was
+         * at screen u − margin, scene (u − margin − offset) / scale, and lands at that scene point times the new scale
+         * plus the new offset.
+         */
+        fun DrawScope.drawScaled(cam: Camera) {
+            val k = cam.scale / scale
+            withTransform({
+                translate(cam.offsetX - k * (offsetX + margin), cam.offsetY - k * (offsetY + margin))
+                scale(k, k, Offset.Zero)
+            }) { drawLayer(layer) }
+        }
 
         /** Frees the texture while it is not used (a 1 × 1 recording). */
         fun DrawScope.release() {
