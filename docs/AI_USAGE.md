@@ -74,7 +74,7 @@ Tổng cộng có 4 phiên Claude Code và 23 phiên Codex làm việc trên d�
 
 ## Các lựa chọn từ bản đánh giá công nghệ
 
-Dự án dùng Haze 2.1 cho kính mờ, AGSL cho nền cực quang và hiệu ứng trên vé, chuyển cảnh Compose cho hai màn hình có chung thẻ. Mô hình do Blender xuất sang GLB được nạp bằng SceneView và Filament. [Bản đánh giá công nghệ](../Đánh%20giá%20công%20nghệ%20Nexus.pdf) · [Hệ thống giao diện](ARCHITECTURE.md#hệ-thống-giao-diện) · [Mô hình 3D](ARCHITECTURE.md#mô-hình-3d-từ-mặt-bằng)
+Dự án dùng Haze 2.1 cho kính mờ, AGSL cho nền cực quang và hiệu ứng trên vé, chuyển cảnh Compose cho hai màn hình có chung thẻ. Mô hình do Blender xuất sang GLB được nạp bằng SceneView và Filament. [Hệ thống giao diện](ARCHITECTURE.md#hệ-thống-giao-diện) · [Mô hình 3D](ARCHITECTURE.md#mô-hình-3d-từ-mặt-bằng)
 
 Dự án chưa có công cụ biên soạn tệp hoạt ảnh `.riv` cho Rive hay `.json` cho Lottie. Dấu xác nhận giữ chỗ được vẽ trực tiếp bằng Compose trong `SuccessBurst`, còn hiệu ứng ánh sáng dùng AGSL. [Quyết định v2](agents/TASK_DOCS_V2.md) · [Dấu xác nhận](../core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/component/Celebrate.kt) · [Shader](../core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/theme/Shaders.kt)
 
