@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
@@ -124,6 +125,10 @@ class LocateRipple {
  * During a level switch the [outgoing] level is drawn under the new one; [levelShift] runs 0 → 1 and is only read
  * in the layer phase, so the cross-fade and the elevator-style slide never recompose. When [visible] is false
  * (another tab covers the map) nothing is drawn and nothing animates.
+ *
+ * The layers draw past the canvas on purpose (the panning texture keeps a margin around the viewport, the venue
+ * extends beyond the screen), so the canvas clips to its own bounds: beside the navigation rail in landscape the map
+ * must stop at the rail instead of painting over it.
  */
 @Composable
 fun VenueCanvas(
@@ -165,6 +170,7 @@ fun VenueCanvas(
     Box(
         modifier
             .fillMaxSize()
+            .clipToBounds()
             .semantics { this.contentDescription = contentDescription }
             .mapGestures(
                 controller,

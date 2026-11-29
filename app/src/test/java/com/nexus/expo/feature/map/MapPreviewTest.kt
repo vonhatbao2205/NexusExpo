@@ -1,8 +1,17 @@
 package com.nexus.expo.feature.map
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -106,6 +115,9 @@ class MapPreviewTest {
     @Test @Config(qualifiers = "en-rUS-w891dp-h411dp-land-xhdpi") fun landscapeOverview() = shot("land-l1-overview")
     @Test @Config(qualifiers = "en-rUS-w891dp-h411dp-land-xhdpi")
     fun landscapeSelected() = shot("land-l1-detail-selected", focus = 262f to 300f, dpPerMetre = 6.5f, selected = "ROB-05")
+    /** The map sits right of the navigation rail and must not draw over it, panned or not. */
+    @Test @Config(qualifiers = "en-rUS-w891dp-h411dp-land-xhdpi")
+    fun landscapeBesideRail() = shot("land-l1-beside-rail", focus = 190f to 250f, dpPerMetre = 6.5f, besideRail = true)
 
     // ── The legend sheet (a separate window, so the whole screen is captured) ──
     @Test fun legend() {
@@ -137,6 +149,7 @@ class MapPreviewTest {
         dark: Boolean = false,
         selected: String? = null,
         filter: MapFilter = MapFilter(),
+        besideRail: Boolean = false,
     ) {
         clock.setSimulated(1, minute)
         val saved = MapSavedState(
@@ -162,7 +175,19 @@ class MapPreviewTest {
         // The night plan animates forever (glow, live pulses), so the clock is stepped by hand instead of waiting for
         // idle; the short sleeps let the background logo decode land between frames.
         compose.mainClock.autoAdvance = false
-        compose.setContent { NexusTheme(darkTheme = dark) { MapScreen(onOpenImmersive = { _, _ -> }, onOpenSession = {}, viewModel = vm) } }
+        compose.setContent {
+            NexusTheme(darkTheme = dark) {
+                if (besideRail) {
+                    // Stand-in for MainShell's navigation rail, drawn first like the real one.
+                    Row(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxHeight().width(96.dp).background(Color(0xFFFF2E63)))
+                        Box(Modifier.weight(1f)) { MapScreen(onOpenImmersive = { _, _ -> }, onOpenSession = {}, viewModel = vm) }
+                    }
+                } else {
+                    MapScreen(onOpenImmersive = { _, _ -> }, onOpenSession = {}, viewModel = vm)
+                }
+            }
+        }
         repeat(12) {
             compose.mainClock.advanceTimeBy(250)
             Thread.sleep(40)
