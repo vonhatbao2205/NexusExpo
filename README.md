@@ -285,7 +285,7 @@ Lớp được tách để mỗi loại thay đổi chỉ vẽ lại phần củ
 | 3.3 | Tách dữ liệu, trạng thái, lớp vẽ; giữ trạng thái khi xoay | `MapSavedState` trong `SavedStateHandle`; giao diện dọc và ngang | [Quản lý trạng thái](#trang-thai) |
 | 3.4 | Không tạo lại đối tượng nặng khi vẽ, chỉ vẽ lại khi cần | `PathPool`, nét vẽ và chữ tính sẵn, lớp nền ghi thành display list | [Hiệu năng](#hieu-nang) |
 | 5.3 | Video 1 đến 5 phút | 4 phút 48 giây, có mốc thời gian cho từng thao tác | [Video](#video) |
-| 5.4, 5.5 | README và nhật ký sử dụng AI Agent | Tài liệu này và nhật ký riêng | [Nhật ký AI](docs/AI_USAGE.md) |
+| 5.4, 5.5 | README và nhật ký sử dụng AI Agent | Tài liệu này, có tóm tắt nhật ký AI ở cuối và nhật ký đầy đủ riêng | [Nhật ký AI](#nhat-ky-ai) · [Bản đầy đủ](docs/AI_USAGE.md) |
 
 <a id="ung-dung"></a>
 
@@ -491,7 +491,7 @@ flowchart LR
     V --> S
 ```
 
-Phần giao diện dùng Jetpack Compose, Material 3 Adaptive và Haze 2.1. Android 13 trở lên dùng AGSL cho cực quang và thẻ vào cổng, các phiên bản cũ dùng dải màu chuyển sắc. Cảnh 3D dùng SceneView và Filament. Module `:baselineprofile` chạy hành trình khách trên `:app` để sinh profile cho bản release. [Thư viện](gradle/libs.versions.toml) · [Shader và phần vẽ dự phòng](core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/theme/Shaders.kt) · [Module đo](baselineprofile/build.gradle.kts) · [Cấu hình nhận profile](app/build.gradle.kts)
+Phần giao diện dùng Jetpack Compose, Material 3 Adaptive và Haze 2.1. Android 13 trở lên dùng AGSL cho cực quang và thẻ vào cổng, các phiên bản cũ dùng dải màu chuyển sắc. Cảnh 3D dùng SceneView và Filament. Module `:baselineprofile` chạy hành trình khách trên `:app` để sinh profile cho bản release. Tệp `app/src/release/generated/baselineProfiles/baseline-prof.txt` do module này sinh ra được commit, để bản release có profile mà không phải chạy lại trên thiết bị. [Thư viện](gradle/libs.versions.toml) · [Shader và phần vẽ dự phòng](core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/theme/Shaders.kt) · [Module đo](baselineprofile/build.gradle.kts) · [Cấu hình nhận profile](app/build.gradle.kts)
 
 | Lớp | Package và trách nhiệm |
 |---|---|
@@ -567,8 +567,30 @@ Máy phát triển có 15 GB RAM dùng chung cho IDE, emulator và các agent, n
 
 <a id="nhat-ky-ai"></a>
 
-## Video và nhật ký AI
+## Nhật ký sử dụng AI Agent
 
-Video trình diễn: [xem trên Google Drive](https://drive.google.com/file/d/1hWbxb-hthZVRs2qAgveWzWYzKQulKeNg/view?usp=sharing). Mốc thời gian của từng thao tác nằm ở mục [Video showcase](#video).
+Claude Code (Anthropic, mô hình Claude Opus 5.5) là agent chính: phân tích đề, chọn kiến trúc, viết phần lớn ứng dụng, ghép phần việc của các agent khác và chạy thử trên emulator. Các agent OpenAI Codex CLI (mô hình `gpt-6.2-astra`) nhận những phần việc tách riêng, mỗi phần có một brief trong [docs/agents](docs/agents); từ đợt v2, mỗi agent Codex làm trong một worktree riêng do Orca tạo. Claude Code còn dùng Mobbin, Supabase và Blender qua MCP. Dự án có 6 phiên Claude Code và 25 phiên Codex, mỗi phiên ghi thời gian, yêu cầu và kết quả trong nhật ký đầy đủ.
 
-Claude Code (Anthropic) đóng vai agent chính và tích hợp; các agent OpenAI Codex CLI nhận những phần việc tách riêng theo brief trong `docs/agents`. Nhật ký ghi lại từng agent làm gì, lỗi đã phát hiện và cách kiểm tra, cùng phần dành cho sinh viên tự xác nhận. [Nhật ký sử dụng AI Agent](docs/AI_USAGE.md)
+| Nhiệm vụ giao cho agent | Agent | Mã được sinh hoặc sửa |
+|---|---|---|
+| Kiến trúc module, engine hình học, bản đồ Compose, bảng kéo, các màn hình, màn hình 3D | Claude Code | [map-engine](core/map-engine/src/main/kotlin/com/nexus/expo/mapengine) · [feature/map](app/src/main/java/com/nexus/expo/feature/map) · [venue3d](feature/venue3d) |
+| Lõi định tuyến Rust và bindings UniFFI | Codex | [rust/nexus-core](rust/nexus-core) · [core/routing](core/routing/src) |
+| Danh mục nội dung; `:core:data` với Room, DataStore, Supabase, đồng bộ và nhắc lịch | Codex | [content](tools/venuegen/content) · [core/data](core/data/src/main/kotlin/com/nexus/expo/data) |
+| Test engine và dữ liệu, seed SQL, CI | Codex | [test engine](core/map-engine/src/test) · [CI](.github/workflows/android.yml) |
+| Bản dịch tiếng Việt, test ViewModel, 216 logo đơn vị | Codex | [values-vi](app/src/main/res/values-vi/strings.xml) · [MapViewModelTest](app/src/test/java/com/nexus/expo/feature/map/MapViewModelTest.kt) · [logos](app/src/main/assets/logos) |
+| Đợt v2: bảo mật backend, đo hiệu năng bản release, khởi động, ảnh chuẩn Roborazzi | Codex | [migration](supabase/migrations/20261126120000_hardening.sql) · [baselineprofile](baselineprofile) · [ảnh chuẩn](docs/perf/SCREENSHOTS.md) |
+| Đợt v3: sàn và ánh sáng, ảnh địa danh, hình khối công trình; Claude Code ghép và tối ưu | 3 agent Codex, Claude Code | [ZoneFloors](app/src/main/java/com/nexus/expo/feature/map/render/ZoneFloors.kt) · [LandmarkMarkers](app/src/main/java/com/nexus/expo/feature/map/render/LandmarkMarkers.kt) · [BuildingFaces](core/map-engine/src/main/kotlin/com/nexus/expo/mapengine/BuildingFaces.kt) |
+| Video showcase, README này, sửa lỗi ô tìm kiếm | Claude Code | [tools/showcase](tools/showcase/README.md) · [QueryField](core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/component/QueryField.kt) |
+
+Kết quả của AI có lỗi, và phần lớn được bắt bằng test, bằng cách đo hoặc khi sinh viên dùng thử:
+
+- Chú thích giới hạn kéo bản đồ ghi sai bất biến. Test kéo tới bốn góc của agent kiểm thử thất bại; chú thích và test được sửa theo bất biến đúng (tâm vùng nhìn thấy luôn nằm trên bản đồ).
+- Nút "Tối ưu thứ tự" không đổi gì vì bản đồ luôn gọi bộ định tuyến với `optimizeOrder = false`. Agent tài liệu phát hiện khi đọc mã.
+- Sau khi ghép đợt v3, bản đồ trên điện thoại mất 46 đến 53 ms mỗi khung. Đo bằng `dumpsys gfxinfo`, tối ưu lại các lớp vẽ, còn trung vị 11 ms.
+- AI chỉ kiểm tra màn hình ngang bằng ảnh dựng ở 891 × 411 dp. Sinh viên xoay điện thoại (800 × 360 dp) và phát hiện bản đồ đè thanh điều hướng, nút chồng nhau, thẻ QR bị cắt; các lỗi được sửa ở 2.1.1 và 2.1.2.
+- Ô tìm kiếm làm con trỏ nhảy về cuối khi đang gõ, phát hiện lúc quay video; sửa ở 2.1.3 kèm 4 test.
+- Còn mở: link quên mật khẩu chưa có màn hình đặt mật khẩu mới; một test khôi phục trạng thái bản đồ từng lỗi một lần trên CI và chưa tái hiện được.
+
+Sinh viên tự kiểm tra trên điện thoại vivo V2338A (Android 16) mọi chức năng đề yêu cầu, cả khi xoay ngang, và đối chiếu một lượt đăng ký phiên với dữ liệu Supabase: phiên WS-3113 tăng từ 61 lên 62 trên 80 ghế, kèm dòng tương ứng trong bảng `registrations`. Những kết quả AI bị thay: logo ứng dụng dùng mẫu chữ N của sinh viên thay cho các concept do AI vẽ; luật mật khẩu tối thiểu thay cho tính năng chặn mật khẩu bị lộ chỉ có ở gói Pro; video được dựng lại theo góp ý của sinh viên về giọng đọc, cách trình bày, nhạc nền và cảnh 3D bị nhấp nháy.
+
+[Nhật ký sử dụng AI Agent đầy đủ](docs/AI_USAGE.md): từng phiên, phân công, lỗi và cách xử lý, các lần kiểm tra đã chạy, phần kiểm tra của sinh viên.
