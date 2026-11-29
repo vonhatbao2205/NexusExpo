@@ -31,7 +31,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.nexus.expo.designsystem.theme.NexusMotion
 import com.nexus.expo.designsystem.theme.NexusTheme
+import com.nexus.expo.feature.auth.AuthLinkFailedDialog
 import com.nexus.expo.feature.auth.ForgotPasswordScreen
+import com.nexus.expo.feature.auth.ResetPasswordScreen
 import com.nexus.expo.feature.auth.SignInScreen
 import com.nexus.expo.feature.auth.SignUpScreen
 import com.nexus.expo.feature.auth.VerifyEmailScreen
@@ -51,6 +53,8 @@ fun NexusApp(vm: AppViewModel = hiltViewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val start by vm.start.collectAsStateWithLifecycle()
     val auth by vm.authState.collectAsStateWithLifecycle()
+    val recovery by vm.passwordRecovery.collectAsStateWithLifecycle()
+    val linkFailed by vm.authLinkFailed.collectAsStateWithLifecycle()
     val dark = when (settings.themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
@@ -62,6 +66,7 @@ fun NexusApp(vm: AppViewModel = hiltViewModel()) {
             val nav = rememberNavController()
             val startRoute: Any = remember {
                 when (start) {
+                    StartDestination.ResetPassword -> ResetPasswordRoute
                     StartDestination.Onboarding -> OnboardingRoute
                     StartDestination.Auth -> SignInRoute
                     else -> MainRoute
@@ -76,6 +81,14 @@ fun NexusApp(vm: AppViewModel = hiltViewModel()) {
                     nav.navigate(SignInRoute) { popUpTo(0) { inclusive = true } }
                 }
             }
+            // A reset link opened while the app is running: the new password comes first, wherever the visitor was.
+            LaunchedEffect(recovery) {
+                val dest = nav.currentDestination ?: return@LaunchedEffect
+                if (recovery && !dest.hasRoute<ResetPasswordRoute>()) {
+                    nav.navigate(ResetPasswordRoute) { popUpTo(0) { inclusive = true } }
+                }
+            }
+            if (linkFailed) AuthLinkFailedDialog(onDismiss = vm::dismissAuthLinkFailure)
             SharedTransitionLayout {
                 CompositionLocalProvider(LocalSharedTransitionScope provides this) {
                     NexusNavHost(nav, startRoute, vm)
@@ -136,6 +149,7 @@ private fun NexusNavHost(nav: NavHostController, start: Any, vm: AppViewModel) {
             })
         }
         screen<ForgotPasswordRoute> { ForgotPasswordScreen(onBack = { nav.popBackStack() }) }
+        screen<ResetPasswordRoute> { ResetPasswordScreen(onDone = ::toMain) }
         screen<MainRoute> {
             MainShell(
                 onOpenSession = { nav.navigate(SessionRoute(it)) },

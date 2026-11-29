@@ -39,6 +39,25 @@ class AppViewModelTest : ViewModelFixture() {
         assertEquals(StartDestination.Onboarding, vm.start.value)
     }
 
+    @Test fun resetLinkSendsTheVisitorToTheNewPasswordScreenBeforeAnythingElse() = runTest {
+        val account = StartupAccount()
+        val preferences = object : SettingsRepository {
+            override val settings = MutableStateFlow(AppSettings(onboardingDone = false))
+            override suspend fun update(transform: (AppSettings) -> AppSettings) { settings.value = transform(settings.value) }
+        }
+        val vm = track(AppViewModel(account, preferences))
+        account.authState.value = AuthState.SignedIn(UserProfile("u1", "a@b.co", "A"))
+        account.passwordRecovery.value = true
+        runCurrent()
+        assertEquals(StartDestination.ResetPassword, vm.start.value)
+        account.passwordRecovery.value = false
+        runCurrent()
+        assertEquals(StartDestination.Onboarding, vm.start.value)
+        preferences.update { it.copy(onboardingDone = true) }
+        runCurrent()
+        assertEquals(StartDestination.Main, vm.start.value)
+    }
+
     private class StartupAccount : StartupAuthRepository {
         override val authState = MutableStateFlow<AuthState>(AuthState.Loading)
         override val startupFailed = MutableStateFlow(false)
@@ -47,6 +66,11 @@ class AppViewModelTest : ViewModelFixture() {
         override suspend fun signIn(email: String, password: String) = error("unexpected sign-in")
         override suspend fun resendConfirmation(email: String) = error("unexpected email")
         override suspend fun sendPasswordReset(email: String) = error("unexpected reset")
+        override val passwordRecovery = MutableStateFlow(false)
+        override val authLinkFailed = MutableStateFlow(false)
+        override fun dismissAuthLinkFailure() { authLinkFailed.value = false }
+        override suspend fun updatePassword(password: String) = error("unexpected password update")
+        override suspend fun cancelPasswordRecovery() = error("unexpected recovery cancel")
         override suspend fun continueAsGuest() = error("unexpected guest transition")
         override suspend fun signOut() = error("unexpected sign-out")
         override suspend fun deleteAccount() = error("unexpected deletion")

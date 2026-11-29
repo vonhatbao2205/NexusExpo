@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <a href="#yeu-cau">Tám yêu cầu của đề</a> ·
+  <a href="#tuong-tac">Tương tác trên bản đồ</a> ·
   <a href="#mot-canvas">Một Canvas</a> ·
   <a href="#doi-chieu">Đối chiếu</a> ·
   <a href="#ung-dung">Các phần khác</a> ·
@@ -98,11 +98,9 @@ Video dài 4 phút 48 giây, 2560×1440, 60 khung hình mỗi giây, có thuyế
 | 2:24 | Reset View | 4:15 | Kiến trúc, kiểm thử |
 | 2:33 | Xoay màn hình | 4:30 | Kết |
 
-<a id="yeu-cau"></a>
+<a id="tuong-tac"></a>
 
-## Tám yêu cầu của đề
-
-Clip cắt từ video showcase, xếp theo thứ tự các thao tác mà mục 5.3 của đề yêu cầu quay.
+## Tương tác trên bản đồ
 
 <table>
 <tr>
@@ -237,7 +235,7 @@ Một chạm đưa camera về khung nhìn toàn tầng bằng chuyển động 
 
 ## Một Canvas cho toàn bộ sơ đồ
 
-Mục 3.1 của đề yêu cầu toàn bộ sơ đồ được vẽ trên một bề mặt Canvas duy nhất, không tạo 50 đến 250 Button, View hay Widget riêng cho các đối tượng, và chấp nhận Custom View/Canvas trên Android hoặc công nghệ tương đương. Trong ứng dụng, bề mặt đó là `VenueCanvas`. Nó có đúng một bộ nhận cử chỉ, một camera (`MapCameraController`), một `HitTester` và một mô tả trợ năng ("Venue map, 213 objects on Expo Floor"). Gian hàng, phòng, sân khấu và ảnh địa danh là hình vẽ lấy từ cùng một `LevelFrame`: hình học nằm trong `ProjectedScene`, màu và trạng thái trong `MapRenderModel`. Không đối tượng nào có Button, View hay composable riêng, nên cũng không đối tượng nào tự nhận chạm.
+Toàn bộ sơ đồ được vẽ trên một bề mặt Canvas duy nhất, `VenueCanvas`. Nó có đúng một bộ nhận cử chỉ, một camera (`MapCameraController`), một `HitTester` và một mô tả trợ năng ("Venue map, 213 objects on Expo Floor"). Gian hàng, phòng, sân khấu và ảnh địa danh là hình vẽ lấy từ cùng một `LevelFrame`: hình học nằm trong `ProjectedScene`, màu và trạng thái trong `MapRenderModel`. Không đối tượng nào có Button, View hay composable riêng, nên cũng không đối tượng nào tự nhận chạm.
 
 `Box` bọc ngoài không vẽ gì; nó chỉ cắt theo biên, gắn mô tả trợ năng và nhận cử chỉ. Bên trong, mỗi tầng được vẽ thành vài lớp chồng lên nhau, cùng hệ tọa độ và cùng camera:
 
@@ -361,7 +359,7 @@ Còn có:
 
 Ứng dụng giúp khách tìm gian hàng, xem phiên nào đang diễn ra, lên lịch tham quan và đặt phòng họp tại một triển lãm công nghệ giả lập ở TP.HCM, diễn ra từ 10 đến 12 tháng 12 năm 2026.
 
-Bản đồ có 278 đối tượng tương tác chia trên hai tầng, mỗi tầng đều nằm trong giới hạn 50 đến 250 đối tượng của đề. Số liệu dưới đây lấy từ mảng `objects` theo `levelId` và `kind`. Sân, lối đi, bồn cây và chi tiết kiến trúc nằm trong mảng `decor` và không tính là đối tượng. [Dữ liệu đóng gói trong APK](app/src/main/assets/venue/nexus_expo_2026.json)
+Bản đồ có 278 đối tượng tương tác chia trên hai tầng. Số liệu dưới đây lấy từ mảng `objects` theo `levelId` và `kind`. Sân, lối đi, bồn cây và chi tiết kiến trúc nằm trong mảng `decor` và không tính là đối tượng. [Dữ liệu đóng gói trong APK](app/src/main/assets/venue/nexus_expo_2026.json)
 
 | Tầng | Gian hàng | Pavilion | Hội trường | Sân khấu | Phòng họp | Dịch vụ | Tổng |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -589,7 +587,7 @@ Kết quả của AI có lỗi, và phần lớn được bắt bằng test, b�
 - Sau khi ghép đợt v3, bản đồ trên điện thoại mất 46 đến 53 ms mỗi khung. Đo bằng `dumpsys gfxinfo`, tối ưu lại các lớp vẽ, còn trung vị 11 ms.
 - AI chỉ kiểm tra màn hình ngang bằng ảnh dựng ở 891 × 411 dp. Sinh viên xoay điện thoại (800 × 360 dp) và phát hiện bản đồ đè thanh điều hướng, nút chồng nhau, thẻ QR bị cắt; các lỗi được sửa ở 2.1.1 và 2.1.2.
 - Ô tìm kiếm làm con trỏ nhảy về cuối khi đang gõ, phát hiện lúc quay video; sửa ở 2.1.3 kèm 4 test.
-- Còn mở: link quên mật khẩu chưa có màn hình đặt mật khẩu mới; một test khôi phục trạng thái bản đồ từng lỗi một lần trên CI và chưa tái hiện được.
+- Link quên mật khẩu đăng nhập nhưng không cho đặt mật khẩu mới; sửa ở 2.1.4 và thử trọn luồng với Supabase thật. Một test khôi phục trạng thái bản đồ thỉnh thoảng lỗi trên CI vì ViewModel ghi `SavedStateHandle` bất đồng bộ; 2.1.4 ghi ngay khi trạng thái đổi.
 
 Sinh viên tự kiểm tra trên điện thoại vivo V2338A (Android 16) mọi chức năng đề yêu cầu, cả khi xoay ngang, và đối chiếu một lượt đăng ký phiên với dữ liệu Supabase: phiên WS-3113 tăng từ 61 lên 62 trên 80 ghế, kèm dòng tương ứng trong bảng `registrations`. Những kết quả AI bị thay: logo ứng dụng dùng mẫu chữ N của sinh viên thay cho các concept do AI vẽ; luật mật khẩu tối thiểu thay cho tính năng chặn mật khẩu bị lộ chỉ có ở gói Pro; video được dựng lại theo góp ý của sinh viên về giọng đọc, cách trình bày, nhạc nền và cảnh 3D bị nhấp nháy.
 

@@ -40,12 +40,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.LinkOff
+import androidx.compose.material.icons.rounded.LockReset
 import androidx.compose.material.icons.rounded.MarkEmailRead
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,6 +74,7 @@ import com.nexus.expo.designsystem.component.IconCircle
 import com.nexus.expo.designsystem.component.NexusButton
 import com.nexus.expo.designsystem.theme.NexusTheme
 import com.nexus.expo.model.user.AuthError
+import com.nexus.expo.model.user.AuthState
 import com.nexus.expo.ui.NexusMark
 import kotlinx.coroutines.delay
 
@@ -173,6 +178,7 @@ fun errorText(e: AuthError?): String? = e?.let {
         AuthError.EMAIL_NOT_CONFIRMED -> R.string.err_not_confirmed
         AuthError.EMAIL_TAKEN -> R.string.err_email_taken
         AuthError.WEAK_PASSWORD -> R.string.err_weak_password
+        AuthError.SAME_PASSWORD -> R.string.err_same_password
         AuthError.INVALID_EMAIL -> R.string.err_invalid_email
         AuthError.RATE_LIMITED -> R.string.err_rate_limited
         AuthError.SIGNUP_UNAVAILABLE -> R.string.err_signup_unavailable
@@ -336,4 +342,68 @@ fun ForgotPasswordScreen(onBack: () -> Unit, vm: AuthViewModel = hiltViewModel()
         NexusButton(stringResource(R.string.send_reset), { vm.sendReset(email) }, enabled = EMAIL.matches(email.trim()), loading = st.loading,
             tone = ButtonTone.Signal, modifier = Modifier.fillMaxWidth())
     }
+}
+
+/**
+ * Reached from a password-reset link, which has already signed the visitor in. They choose the new password here
+ * (same rules as sign-up, typed twice) or cancel, which signs them out again. After saving, the screen confirms
+ * the change and continues to the app.
+ */
+@Composable
+fun ResetPasswordScreen(onDone: () -> Unit, vm: AuthViewModel = hiltViewModel()) {
+    val st by vm.state.collectAsStateWithLifecycle()
+    val auth by vm.authState.collectAsStateWithLifecycle()
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirm by rememberSaveable { mutableStateOf("") }
+    val c = NexusTheme.colors
+    val email = (auth as? AuthState.SignedIn)?.profile?.email.orEmpty()
+    AuthScaffold(null) {
+        if (st.info) {
+            Box(Modifier.size(64.dp).clip(CircleShape).background(c.success.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.CheckCircle, null, tint = c.success, modifier = Modifier.size(30.dp))
+            }
+            Spacer(Modifier.height(20.dp))
+            Text(stringResource(R.string.reset_done_title), style = NexusTheme.type.display, color = c.ink)
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.reset_done_body), style = NexusTheme.type.body, color = c.inkSoft)
+            Spacer(Modifier.height(26.dp))
+            NexusButton(stringResource(R.string.reset_continue), onDone, tone = ButtonTone.Signal, modifier = Modifier.fillMaxWidth())
+        } else {
+            Box(Modifier.size(64.dp).clip(CircleShape).background(c.signalSoft), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.LockReset, null, tint = c.signal, modifier = Modifier.size(30.dp))
+            }
+            Spacer(Modifier.height(20.dp))
+            Text(stringResource(R.string.reset_title), style = NexusTheme.type.display, color = c.ink)
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.reset_body, email), style = NexusTheme.type.body, color = c.inkSoft)
+            Spacer(Modifier.height(26.dp))
+            NexusTextField(password, { password = it; vm.clearError() }, stringResource(R.string.field_new_password), password = true, error = errorText(st.error))
+            Spacer(Modifier.height(10.dp))
+            PasswordChecklist(PasswordPolicy.met(password))
+            Spacer(Modifier.height(14.dp))
+            NexusTextField(confirm, { confirm = it; vm.clearError() }, stringResource(R.string.field_confirm_password), password = true,
+                error = if (confirm.isNotEmpty() && confirm != password) stringResource(R.string.err_password_mismatch) else null)
+            Spacer(Modifier.height(24.dp))
+            NexusButton(stringResource(R.string.reset_save), { vm.updatePassword(password) },
+                enabled = PasswordPolicy.isValid(password) && confirm == password, loading = st.loading, tone = ButtonTone.Signal,
+                modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(10.dp))
+            NexusButton(stringResource(R.string.reset_cancel), { vm.cancelPasswordRecovery() }, tone = ButtonTone.Secondary, modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/** A confirmation or reset link that could not be used, shown over whatever screen is open. */
+@Composable
+fun AuthLinkFailedDialog(onDismiss: () -> Unit) {
+    val c = NexusTheme.colors
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.surface,
+        shape = NexusShapes.card,
+        icon = { Icon(Icons.Rounded.LinkOff, null, tint = c.danger) },
+        title = { Text(stringResource(R.string.link_failed_title), style = NexusTheme.type.title, color = c.ink) },
+        text = { Text(stringResource(R.string.link_failed_body), style = NexusTheme.type.body, color = c.inkSoft) },
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.link_failed_ok), color = c.signal) } },
+    )
 }

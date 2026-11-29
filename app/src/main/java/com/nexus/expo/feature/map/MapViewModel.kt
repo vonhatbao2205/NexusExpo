@@ -75,6 +75,16 @@ class MapViewModel @Inject constructor(
             ?: MapSavedState(),
     )
     private val venueFlow = MutableStateFlow<Venue?>(null)
+
+    /**
+     * Every change of the saved controls goes through here and reaches the [SavedStateHandle] before the call
+     * returns. Writing from a collector instead left a window in which the model could be destroyed after the screen
+     * showed a change but before the handle held it, so a recreated model came back with older controls.
+     */
+    private inline fun updateSaved(transform: (MapSavedState) -> MapSavedState) {
+        saved.update(transform)
+        savedStateHandle[KEY] = json.encodeToString(MapSavedState.serializer(), saved.value)
+    }
     private val events = Channel<MapEvent>(Channel.BUFFERED)
     val eventFlow: Flow<MapEvent> = events.receiveAsFlow()
 
@@ -84,9 +94,6 @@ class MapViewModel @Inject constructor(
             routeEngine.load(venue.nav)
             clock.attach(venue.days)
             venueFlow.value = venue
-        }
-        viewModelScope.launch {
-            saved.collect { savedStateHandle[KEY] = json.encodeToString(MapSavedState.serializer(), it) }
         }
         viewModelScope.launch {
             combine(focusBus.request, venueFlow) { id, v -> if (v != null) id else null }.collect { id ->
@@ -130,7 +137,7 @@ class MapViewModel @Inject constructor(
     // ───────────────────────── actions ─────────────────────────
 
     /** Tap on the canvas: select, or deselect when tapping the selected object / empty space. */
-    fun onCanvasTap(objectId: String?) = saved.update { s ->
+    fun onCanvasTap(objectId: String?) = updateSaved { s ->
         when {
             objectId == null -> s.copy(selectedId = null, sheetTab = if (s.sheetTab == SheetTab.DETAILS) SheetTab.EXPLORE else s.sheetTab)
             objectId == s.selectedId -> s.copy(selectedId = null, sheetTab = SheetTab.EXPLORE)
@@ -148,7 +155,7 @@ class MapViewModel @Inject constructor(
     fun focus(objectId: String, openDetails: Boolean = true) {
         val venue = venueFlow.value ?: return
         val obj = venue.objectById[objectId] ?: return
-        saved.update {
+        updateSaved {
             val sameLevel = it.levelId == obj.levelId
             it.copy(selectedId = objectId, levelId = obj.levelId, sheetTab = if (openDetails) SheetTab.DETAILS else it.sheetTab,
                 cameraCenterX = if (sameLevel) it.cameraCenterX else null, cameraCenterY = if (sameLevel) it.cameraCenterY else null,
@@ -157,9 +164,9 @@ class MapViewModel @Inject constructor(
         events.trySend(MapEvent.FlyTo(objectId))
     }
 
-    fun clearSelection() = saved.update { it.copy(selectedId = null, sheetTab = SheetTab.EXPLORE) }
+    fun clearSelection() = updateSaved { it.copy(selectedId = null, sheetTab = SheetTab.EXPLORE) }
 
-    fun setLevel(levelId: Int) = saved.update { s ->
+    fun setLevel(levelId: Int) = updateSaved { s ->
         val keep = s.selectedId?.let { venueFlow.value?.objectById?.get(it)?.levelId == levelId } ?: false
         // a different level starts from its own "fit whole level" view, so the saved camera is dropped
         s.copy(levelId = levelId, selectedId = if (keep) s.selectedId else null,
@@ -169,21 +176,21 @@ class MapViewModel @Inject constructor(
             cameraDpPerMetre = if (levelId == s.levelId) s.cameraDpPerMetre else null)
     }
 
-    fun setViewMode(mode: ViewMode) = saved.update { it.copy(viewMode = mode) }
-    fun setSheetTab(tab: SheetTab) = saved.update { it.copy(sheetTab = tab) }
-    fun setSummaryCollapsed(collapsed: Boolean) = saved.update { it.copy(summaryCollapsed = collapsed) }
-    fun setShowRoute(show: Boolean) = saved.update { it.copy(showRoute = show) }
+    fun setViewMode(mode: ViewMode) = updateSaved { it.copy(viewMode = mode) }
+    fun setSheetTab(tab: SheetTab) = updateSaved { it.copy(sheetTab = tab) }
+    fun setSummaryCollapsed(collapsed: Boolean) = updateSaved { it.copy(summaryCollapsed = collapsed) }
+    fun setShowRoute(show: Boolean) = updateSaved { it.copy(showRoute = show) }
     fun resetView() { events.trySend(MapEvent.ResetView) }
 
-    fun setQuery(q: String) = saved.update { it.copy(filter = it.filter.copy(query = q), sheetTab = SheetTab.EXPLORE) }
+    fun setQuery(q: String) = updateSaved { it.copy(filter = it.filter.copy(query = q), sheetTab = SheetTab.EXPLORE) }
     fun toggleZone(id: String) = updateFilter { it.copy(zones = it.zones.toggle(id)) }
     fun toggleKind(k: KindFilter) = updateFilter { it.copy(kinds = it.kinds.toggle(k)) }
     fun toggleStatus(st: StatusFilter) = updateFilter { it.copy(statuses = it.statuses.toggle(st)) }
-    fun clearFilter() = saved.update { it.copy(filter = MapFilter()) }
-    private fun updateFilter(f: (MapFilter) -> MapFilter) = saved.update { it.copy(filter = f(it.filter), sheetTab = SheetTab.EXPLORE) }
+    fun clearFilter() = updateSaved { it.copy(filter = MapFilter()) }
+    private fun updateFilter(f: (MapFilter) -> MapFilter) = updateSaved { it.copy(filter = f(it.filter), sheetTab = SheetTab.EXPLORE) }
 
     fun saveCamera(centerX: Float, centerY: Float, dpPerMetre: Float) =
-        saved.update { it.copy(cameraCenterX = centerX, cameraCenterY = centerY, cameraDpPerMetre = dpPerMetre) }
+        updateSaved { it.copy(cameraCenterX = centerX, cameraCenterY = centerY, cameraDpPerMetre = dpPerMetre) }
 
     fun setTime(day: Int, minute: Int) = clock.setSimulated(day, minute)
     fun resumeLiveClock() = clock.resumeLive()

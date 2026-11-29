@@ -90,6 +90,38 @@ class AccountStartupTest {
         }
     }
 
+    @Test fun pendingResetFollowsTheVisitorItWasOpenedFor() = runBlocking {
+        VisitorFixture().use { f ->
+            WorkManagerTestInitHelper.initializeTestWorkManager(f.context, Configuration.Builder().build())
+            try {
+                val owner = "reset-owner"
+                val session = UserSession(accessToken = "fixture", refreshToken = "", expiresIn = 3600,
+                    tokenType = "bearer", user = UserInfo(aud = "authenticated", id = owner))
+                f.prefs.edit { it[recoveryKey] = owner }
+                val account = f.account(sessions = MemorySessionManager(session))
+                withTimeout(5000) { account.passwordRecovery.first { it } }
+                f.prefs.edit { it[recoveryKey] = "someone-else" }
+                withTimeout(5000) { account.passwordRecovery.first { !it } }
+                assertEquals(0, builds.get())
+            } finally { WorkManagerTestInitHelper.closeWorkDatabase() }
+        }
+    }
+
+    @Test fun expiredLinkIsReportedWithoutTouchingTheSession() = runBlocking {
+        VisitorFixture().use { f ->
+            val account = f.account()
+            withTimeout(5000) { account.authState.first { it == AuthState.SignedOut } }
+            assertFalse(account.handleDeepLink("nexusexpo://auth/elsewhere?code=1"))
+            assertFalse(account.handleDeepLink("nexusexpo://auth/callback"))
+            assertTrue(account.handleDeepLink("nexusexpo://auth/callback?error=access_denied&error_code=otp_expired"))
+            assertTrue(account.authLinkFailed.value)
+            account.dismissAuthLinkFailure()
+            assertFalse(account.authLinkFailed.value)
+            assertEquals(AuthState.SignedOut, account.authState.value)
+            assertEquals(0, builds.get())
+        }
+    }
+
     @Test fun retryReadsPreferencesAgainBeforeExposingGuestData() = runBlocking {
         VisitorFixture().use { f ->
             f.prefs.edit { it[guestKey] = true }
