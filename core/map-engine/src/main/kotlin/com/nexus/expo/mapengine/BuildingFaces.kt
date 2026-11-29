@@ -2,6 +2,7 @@ package com.nexus.expo.mapengine
 
 import com.nexus.expo.model.venue.Pt
 import com.nexus.expo.model.venue.Shape
+import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -137,13 +138,22 @@ internal class BuildingFaces(
 
     private fun arena() {
         val outline = if (world.size == 8) cutCorners(world, 0.13f) else world
+        val radius = (outline.indices step 2).minOf { i ->
+            val j = (i + 2) % outline.size
+            val dx = outline[j] - outline[i]
+            val dy = outline[j + 1] - outline[i + 1]
+            abs(dx * (cy - outline[i + 1]) - dy * (cx - outline[i])) / hypot(dx, dy).coerceAtLeast(0.001f)
+        }
+        // Limit the rake on narrow footprints so even a lifted arena has sightlines over the near bank.
+        val bowlDepth = minOf((roof - base) * 0.58f, radius * 0.40f)
         var inner = scaled(outline, 0.43f)
-        var z = height(0.42f)
-        faces += Face(projection.projectPolygon(inner, z), 1f, FaceRole.TOP)
+        var z = roof - bowlDepth
+        faces += Face(projection.projectPolygon(inner, z), 1f, FaceRole.CAP)
         // Ascending rows occlude the lower ones. The near exterior wall closes the bowl last.
         for (row in 1..4) {
-            val nextZ = height(0.42f + row * 0.145f)
+            val nextZ = roof - (4 - row) * bowlDepth / 4f
             walls(inner, z, nextZ, inward = true)
+            if (row == 1) storey(scaled(outline, 0.355f), z, nextZ, FaceRole.TOP)
             val outer = scaled(outline, 0.43f + row * 0.1425f)
             val outerRing = projection.projectPolygon(outer, nextZ)
             val innerRing = projection.projectPolygon(inner, nextZ)

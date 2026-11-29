@@ -47,9 +47,9 @@ class BuildingFacesTest {
                     Shape.ARENA -> {
                         assertEquals(obj.id, 3, count(FaceRole.SEAT))
                         assertEquals(obj.id, 12, count(FaceRole.AISLE))
-                        assertEquals(obj.id, 1, count(FaceRole.CAP))
+                        assertEquals(obj.id, 2, count(FaceRole.CAP))
                         val center = faces.single { it.role == FaceRole.TOP }.points
-                        val back = faces.single { it.role == FaceRole.CAP }.points
+                        val back = faces.last { it.role == FaceRole.CAP }.points
                         val hole = back.copyOfRange(back.size / 2, back.size)
                         assertTrue(obj.id, ProjectedScene.boundsOf(hole).width > ProjectedScene.boundsOf(center).width)
                     }
@@ -84,6 +84,7 @@ class BuildingFacesTest {
                 assertEquals(obj.id, p.sceneX(x, y), item.anchorX, 0.001f)
                 assertEquals(obj.id, p.sceneY(x, y, z), item.anchorY, 0.001f)
                 assertTrue(obj.id, item.anchorY <= item.floorY)
+                assertTrue(obj.id, item.anchorY <= ProjectedScene.boundsOf(top.points).bottom)
                 assertTrue(obj.id, item.hitPolygons.contains(top.points))
                 for (face in item.faces) {
                     assertTrue(obj.id, face.shade.isFinite())
@@ -93,6 +94,26 @@ class BuildingFacesTest {
                         val sy = face.points[k + 1]
                         assertTrue(obj.id, sx.isFinite() && sy.isFinite() && item.bounds.contains(sx, sy))
                     }
+                }
+            }
+        }
+    }
+
+    @Test fun frontSeatingLeavesTheSelectedStageOutlineExposed() {
+        val model = SceneModel(venue, 1)
+        val scene = ProjectedScene(model, Projection.blend(1f, model.pivotX, model.pivotY), liftOf = { 2.8f })
+        for ((i, obj) in model.objects.withIndex()) {
+            if (obj.shape != Shape.ARENA) continue
+            val faces = requireNotNull(scene.objectItems[i]).faces
+            val stage = faces.indexOfFirst { it.role == FaceRole.TOP }
+            val points = faces[stage].points
+            val seatsAndRim = faces.drop(stage + 1)
+            for (k in points.indices step 2) {
+                val j = (k + 2) % points.size
+                for (t in listOf(0f, 0.5f)) {
+                    val x = points[k] + t * (points[j] - points[k])
+                    val y = points[k + 1] + t * (points[j + 1] - points[k + 1])
+                    assertTrue(obj.id, seatsAndRim.none { HitTester.contains(it.points, x, y) })
                 }
             }
         }
