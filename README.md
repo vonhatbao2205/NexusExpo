@@ -100,6 +100,12 @@ blender -b --factory-startup --python tools/venue3d/build_glb.py -- \
   --out app/src/main/assets/venue3d/nexus_venue.glb
 ```
 
+Chạy lệnh sau để dựng lại ảnh thu nhỏ trên bản đồ cho các pavilion, sân khấu, hội trường và phòng họp từ cùng mô hình 3D.
+
+```sh
+blender -b -t 2 --factory-startup --python-exit-code 1 --python tools/venue3d/render_landmarks.py
+```
+
 ## Kiến trúc mã nguồn
 
 Mũi tên chỉ từ module dùng sang module được tham chiếu. `:core:model` chứa model và hợp đồng chung. `:core:model` và `:core:map-engine` là module JVM thuần, nên phần hình học được kiểm thử trực tiếp trên dữ liệu thật của APK mà không cần Android. [Danh sách module](settings.gradle.kts) · [Phụ thuộc của app](app/build.gradle.kts) · [Data](core/data/build.gradle.kts) · [Routing](core/routing/build.gradle.kts) · [Map engine](core/map-engine/build.gradle.kts) · [3D](feature/venue3d/build.gradle.kts)

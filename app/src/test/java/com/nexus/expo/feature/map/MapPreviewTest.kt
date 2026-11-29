@@ -9,6 +9,7 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.RoborazziTaskType
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.nexus.expo.core.ExpoClock
+import com.nexus.expo.core.LandmarkStoreEntryPoint
 import com.nexus.expo.core.MapFocusBus
 import com.nexus.expo.designsystem.theme.NexusTheme
 import com.nexus.expo.model.user.AppSettings
@@ -87,12 +88,16 @@ class MapPreviewTest {
     @Test fun detailRoboticsDark() = shot("l1-detail-robotics-dark", focus = 262f to 300f, dpPerMetre = 6.5f, dark = true)
     @Test fun detailSelected() = shot("l1-detail-selected", focus = 262f to 300f, dpPerMetre = 6.5f, selected = "ROB-05")
 
+    @Test fun robotArenaLive() = shot("l1-detail-robot-arena-live", focus = 269f to 327f, dpPerMetre = 6.5f, minute = 685)
+
     // ── Level 1, flat plan ──
     @Test fun planDistrict() = shot("l1-plan-district", focus = 210f to 260f, dpPerMetre = 3.0f, view = ViewMode.PLAN)
 
     // ── Level 2 ──
     @Test fun level2Overview() = shot("l2-overview", level = 2)
     @Test fun level2Detail() = shot("l2-detail", level = 2, focus = venue.zoneById.getValue("LAUNCHPAD").labelAnchor.let { it.x to it.y }, dpPerMetre = 5f)
+
+    @Test fun studioLive() = shot("l2-detail-studio-live", level = 2, focus = 248f to 214f, dpPerMetre = 7f)
 
     private fun shot(
         name: String,
@@ -112,11 +117,13 @@ class MapPreviewTest {
         )
         val handle = SavedStateHandle(mapOf("map_state" to Json.encodeToString(MapSavedState.serializer(), saved)))
         val logos = EntryPointAccessors.fromApplication(compose.activity, LogoStoreEntryPoint::class.java).logoStore()
+        val pictures = EntryPointAccessors.fromApplication(compose.activity, LandmarkStoreEntryPoint::class.java).landmarkStore()
         val vm = runBlocking {
             listOf("ROB-05", "ROB-14", "ROB-STAGE").forEach { plan.add(it, if (it.endsWith("STAGE")) PlanItemKind.HALL else PlanItemKind.BOOTH) }
             favorites.toggle("ROB-07")
             // the canvas decodes logos in the background; warm the store so every shot has them
             venue.exhibitors.forEach { logos.load(it.id, maxPx = 96) }
+            pictures.forLevel(venue.objectsOnLevel(level), maxPx = 112)
             MapViewModel(handle, VenueFixture, plan, favorites, MemoryRegistrations(), BaselineRooms(), KotlinRouteEngine(), clock,
                 MapFocusBus(), PreviewSettings()).also { m ->
                 withContext(Dispatchers.Default) { withTimeout(10_000) { m.state.filterNotNull().first { it.minute == minute } } }
