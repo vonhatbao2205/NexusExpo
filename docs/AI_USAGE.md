@@ -1,6 +1,43 @@
 # Nhật ký sử dụng AI Agent
 
-Claude Code (Anthropic) là agent chính: phân tích đề, chọn kiến trúc, viết bản đồ, giao diện, phần tích hợp và chạy thử trên emulator. Các agent OpenAI Codex CLI (mô hình `gpt-6.2-astra`, mức suy luận cao, tối đa hai agent chạy cùng lúc) nhận những phần việc tách riêng, mỗi phần có một brief trong `docs/agents`. Claude Code còn dùng ba công cụ qua MCP: Mobbin để tham khảo mẫu giao diện, Supabase để tạo schema, nạp dữ liệu và tạo tài khoản demo, và các lệnh `adb` để chụp màn hình kiểm tra. [Quy tắc chung cho agent](agents/AGENT_RULES.md)
+Claude Code (Anthropic, mô hình Claude Opus 5.5) là agent chính: phân tích đề, chọn kiến trúc, viết bản đồ, giao diện, phần tích hợp, chạy thử trên emulator và điện thoại, và điều phối các agent khác. Các agent OpenAI Codex CLI (mô hình `gpt-6.2-astra`, mức suy luận cao, riêng đợt v3 dùng mức rất cao `xhigh`) nhận những phần việc tách riêng, mỗi phần có một brief trong `docs/agents`. Ở đợt đầu, Claude Code chạy Codex bằng `codex exec` trong checkout chính; từ đợt v2, mỗi agent Codex làm trong một worktree riêng do Orca tạo và gửi báo cáo về qua hộp thư của Orca. Claude Code còn dùng các công cụ qua MCP: Mobbin để tham khảo mẫu giao diện, Supabase để tạo schema, nạp dữ liệu, kiểm tra advisor và log, cùng các lệnh `adb` để chụp màn hình và đo khung hình, Blender (chạy không giao diện) để dựng mô hình 3D và ảnh địa danh. [Quy tắc chung cho agent](agents/AGENT_RULES.md)
+
+Tổng cộng có 4 phiên Claude Code và 23 phiên Codex làm việc trên dự án, liệt kê ở mục [Các phiên làm việc](#các-phiên-làm-việc). Giờ ghi theo giờ Việt Nam (UTC+7).
+
+## Các phiên làm việc
+
+| Phiên Claude Code | Thời gian | Yêu cầu của sinh viên | Kết quả |
+|---|---|---|---|
+| `ed4b7878-3b95-448a-92de-de6f060e07fa` | 25/11, 18:22 → 22:27 | Đọc đề, chọn đề tài 4 (hội nghị/triển lãm) với ý tưởng NEXUS EXPO, dựng ứng dụng; tạo repo GitHub và đẩy mã lên. | Dựng toàn bộ bản đầu (môi trường Nix, schema Supabase, bộ sinh mặt bằng, engine hình học, bản đồ Compose, các màn hình, màn hình 3D). Giao 7 lượt Codex (định tuyến, nội dung và dữ liệu hai lượt, kiểm thử, bản địa hóa, tài liệu, logo). Khoảng 20 commit từ `chore: Nix dev shell…` tới `chore(seed): regenerate Supabase seed…`. |
+| `1603ade5-fd5d-403c-a9da-a18f1a2719d9` | 26/11, 17:01 → 27/11, 00:52 | Nâng cấp giao diện toàn app (màu sắc, animation, Agenda…); áp dụng migration Supabase và cách bật chặn mật khẩu bị lộ; làm nổi chữ cái đang xem trên thanh A–Z; ba tính năng đề xuất thêm; phát hành 2.0.0 → 2.0.2. | Giao diện v2, một subagent Claude thiết kế lại bản đồ ([brief](agents/TASK_MAP_REDESIGN.md)), sáu việc giao cho Codex (bảng dưới), áp dụng migration hardening lên dự án demo, phát hành 2.0.0 và 2.0.1. Phiên chạm hạn mức trước khi xong 2.0.2; bản này do một phiên Codex hoàn tất. |
+| `6721dc5c-66a3-4aed-85cd-4b6bcd67f537` | 27/11, 13:38 → 13:50 | Sửa lỗi ở chế độ tối một số khối giao diện mất màu, trở nên trong suốt; merge, phát hành 2.0.3. | Kính mờ giữ màu tối khi chủ đề của app khác chủ đề hệ thống (`074a543`), phát hành 2.0.3 (`1a76afc`). |
+| `cc202767-5d23-4ede-b804-95a0dbbad417` | 28/11, 16:30 → 29/11 | Thu gọn được thẻ "Your plan"; hiệu ứng hiện dần mỗi lần đổi tab; màn hình 3D theo chế độ tối; nâng cấp hình ảnh bản đồ cùng ba agent Codex; thử trên điện thoại; rà cấu hình Supabase; đối chiếu đề thi và cập nhật nhật ký này. | Đợt v3 (bảng phân công v3 bên dưới), đo và tối ưu hiệu năng trên điện thoại thật, kiểm tra dự án Supabase và hướng dẫn cấu hình SMTP, bổ sung bảng chú thích. |
+
+| Phiên Codex | Thời gian | Cách khởi chạy | Việc được giao | Kết quả |
+|---|---|---|---|---|
+| Định tuyến | 25/11, 21:03 | `codex exec`, mức cao | [TASK_RUST_ROUTING](agents/TASK_RUST_ROUTING.md) | Lõi Rust, bindings UniFFI, thư viện `arm64-v8a` và `x86_64`; app chọn `RustRouteEngine` trên emulator API 36. |
+| Nội dung và dữ liệu, lượt 1 | 25/11, 21:03 | `codex exec`, mức cao | [TASK_CONTENT_AND_DATA](agents/TASK_CONTENT_AND_DATA.md) | Dừng giữa chừng khi máy hết RAM, sau khi đã viết xong danh mục đơn vị triển lãm. |
+| Nội dung và dữ liệu, lượt 2 | 25/11, 21:19 | `codex exec`, mức cao | [TASK_CONTENT_AND_DATA](agents/TASK_CONTENT_AND_DATA.md) | Hoàn tất danh mục và `:core:data`; 16 test đạt. |
+| Kiểm thử engine, seed và CI | 25/11, 21:19 | `codex exec`, mức cao | [TASK_ENGINE_TESTS_SEED_CI](agents/TASK_ENGINE_TESTS_SEED_CI.md) | 22/23 test mới đạt; test còn lại cho thấy chú thích về giới hạn kéo bản đồ ghi sai, chú thích và test được sửa (xem mục lỗi). |
+| Bản địa hóa và test ViewModel | 25/11, 21:57 | `codex exec`, mức cao | [TASK_I18N_VM_TESTS](agents/TASK_I18N_VM_TESTS.md) | 264 chuỗi tiếng Việt, 11 test JVM. |
+| Tài liệu | 25/11, 21:57 | `codex exec`, mức cao | [TASK_DOCS](agents/TASK_DOCS.md) | Bản nháp README, kiến trúc và nhật ký này. |
+| Logo | 25/11, 22:03 | `codex exec`, mức cao | [TASK_LOGOS](agents/TASK_LOGOS.md) | 216 logo WebP 192 px, tổng 447 KB. |
+| Lệnh bật emulator | 26/11, 17:03 | Sinh viên tự mở trong Orca | Hướng dẫn bật emulator | Tắt Gradle, Kotlin daemon và ADB thừa; RAM trống tăng từ 6,0 lên 8,7 GiB. |
+| Backend, lượt `codex exec` | 26/11, 17:30 | `codex exec` trong worktree | [TASK_BACKEND_HARDENING](agents/TASK_BACKEND_HARDENING.md) | Dừng sau 2 phút để chuyển sang worktree của Orca; phần đã làm được chuyển sang lượt sau. |
+| Hiệu năng, lượt `codex exec` | 26/11, 17:30 | `codex exec` trong worktree | [TASK_PERF_RELEASE](agents/TASK_PERF_RELEASE.md) | Như trên. |
+| Backend hardening | 26/11, 17:52 | Worktree Orca `codex-backend-hardening` | [TASK_BACKEND_HARDENING](agents/TASK_BACKEND_HARDENING.md) | Sửa outbox, realtime và nhắc lịch; migration `20261126120000_hardening.sql`. |
+| Hiệu năng và bản release | 26/11, 17:52 | Worktree Orca `codex-perf-release` | [TASK_PERF_RELEASE](agents/TASK_PERF_RELEASE.md) | Định tuyến Kotlin nhanh hơn 23–47 % trên JVM; JankStats, Baseline Profile, Macrobenchmark. |
+| Khởi động và dữ liệu | 26/11, 18:16 | Terminal Orca trong checkout chính | [TASK_STARTUP_DATA](agents/TASK_STARTUP_DATA.md) | Khởi tạo Supabase khi cần lần đầu; đường thử lại khi đọc dữ liệu cục bộ lỗi. [Báo cáo](agents/REPORT_startup.md) |
+| Kiểm thử màn hình | 26/11, 18:16 | Terminal Orca trong checkout chính | [TASK_SCREEN_TESTS](agents/TASK_SCREEN_TESTS.md) | 20 ảnh chuẩn Roborazzi, test lịch. [Báo cáo](agents/REPORT_tests.md) |
+| Đo trên thiết bị | 26/11, 20:23 | Terminal Orca | [TASK_BENCH_RUN](agents/TASK_BENCH_RUN.md) | 5 macrobenchmark và smoke test bản rút gọn đạt; Baseline Profile 29.219 luật. [Báo cáo](agents/REPORT_bench.md) |
+| Tài liệu v2 | 26/11, 20:23 | Terminal Orca | [TASK_DOCS_V2](agents/TASK_DOCS_V2.md) | Đối chiếu README và kiến trúc với mã. [Báo cáo](agents/REPORT_docs.md) |
+| Tiếp nối bản 2.0.2 | 26/11, 21:23 | Sinh viên mở trong Orca, mức `xhigh`, tiếp nối phiên Claude `1603ade5` | Hoàn tất phần còn lại của 2.0.2 | Phát hành 2.0.2 và merge vào `main`. |
+| Sàn và ánh sáng (A) | 28/11, 17:17 | Worktree Orca `map-v3-floors`, mức `xhigh` | [TASK_MAP_V3_FLOORS](agents/TASK_MAP_V3_FLOORS.md) | Commit `3263b3d`, rồi dừng vì hết hạn mức Codex. |
+| Ảnh địa danh (B) | 28/11, 17:17 | Worktree Orca `map-v3-landmarks`, mức `xhigh` | [TASK_MAP_V3_LANDMARKS](agents/TASK_MAP_V3_LANDMARKS.md) | Commit `8fc0d21`; ảnh render chưa kịp commit thì hết hạn mức. |
+| Kiến trúc (C) | 28/11, 17:17 | Worktree Orca `map-v3-architecture`, mức `xhigh` | [TASK_MAP_V3_ARCHITECTURE](agents/TASK_MAP_V3_ARCHITECTURE.md) | Commit `18cea17`, rồi dừng vì hết hạn mức. |
+| Sàn và ánh sáng (A), khởi động lại | 29/11, 09:42 | Cùng worktree, brief tiếp nối | [TASK_MAP_V3](agents/TASK_MAP_V3.md) | Sẵn sàng merge ở `07b23be`. [Báo cáo](agents/REPORT_map_v3.md) |
+| Ảnh địa danh (B), khởi động lại | 29/11, 09:43 | Cùng worktree, brief tiếp nối | [TASK_MAP_V3](agents/TASK_MAP_V3.md) | Commit ảnh và script Blender, sẵn sàng merge ở `a45a0d2`. [Báo cáo](agents/REPORT_map_v3.md) |
+| Kiến trúc (C), khởi động lại | 29/11, 09:43 | Cùng worktree, brief tiếp nối | [TASK_MAP_V3](agents/TASK_MAP_V3.md) | Sẵn sàng merge ở `c0e4554`. [Báo cáo](agents/REPORT_map_v3.md) |
 
 ## Phân công và sản phẩm
 
@@ -24,9 +61,20 @@ Claude Code (Anthropic) là agent chính: phân tích đề, chọn kiến trúc
 | Codex · kiểm thử màn hình | Mở rộng bộ ảnh chuẩn thành 10 ảnh thành phần và 10 ảnh màn hình, gồm lịch tiếng Việt ở cả hai chủ đề. Thêm test đếm phiên và xóa bộ lọc trong lịch. [Brief](agents/TASK_SCREEN_TESTS.md) · [Ảnh và cách kiểm tra](perf/SCREENSHOTS.md) · [Kết quả và điều kiện chạy](agents/REPORT_tests.md) |
 | Codex · tài liệu v2 | Đối chiếu README và sơ đồ kiến trúc với mã, cập nhật nhật ký phân công và kiểm tra liên kết. [Brief](agents/TASK_DOCS_V2.md) · [Báo cáo](agents/REPORT_docs.md) |
 
+| Phụ trách trong đợt v3 | Sản phẩm có thể đối chiếu |
+|---|---|
+| Claude Code · bảng kéo, chuyển tab, 3D | Thẻ tóm tắt thu được thành một dòng bằng nút mũi tên hoặc vuốt xuống, giữ khi xoay máy (`7ee99e6`). Hiệu ứng hiện dần chạy lại mỗi lần mở tab (`499abc5`). Màn hình 3D theo chủ đề tối (`5ec27ba`). [Bảng kéo](../app/src/main/java/com/nexus/expo/feature/map/sheet/MapSheetContent.kt) · [MapScreen](../app/src/main/java/com/nexus/expo/feature/map/MapScreen.kt) · [Stagger](../core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/theme/Stagger.kt) · [Màn hình 3D](../app/src/main/java/com/nexus/expo/feature/immersive/ImmersiveScreen.kt) |
+| Claude Code · điều phối và gian hàng | Tham khảo Mobbin (marker ảnh của Polarsteps và Luma, biểu tượng theo loại của Viator, Mindtrip, Fly Delta, sơ đồ cửa hàng Walmart). Bộ chụp xem trước bản đồ chạy trên JVM `-PmapPreview` (`b4b3100`). Gian hàng mang thương hiệu: logo trên mái, mái và dải biển hiệu theo màu thương hiệu, mã gian trong pill, tên và lĩnh vực (`014396d`, `442017b`, `cad5a3f`). Bản đồ 2D dùng bảng màu đêm với chủ đề tối. Viết brief, trả lời câu hỏi, merge ba nhánh. [Brief chung](agents/TASK_MAP_V3.md) · [BoothDressing](../app/src/main/java/com/nexus/expo/feature/map/render/BoothDressing.kt) · [MapPreviewTest](../app/src/test/java/com/nexus/expo/feature/map/MapPreviewTest.kt) |
+| Codex A · sàn và ánh sáng | Chín mặt sàn theo khu, mái sáng dần về góc trên bên trái, tường tối dần về chân, bóng mềm (`3263b3d`, `f8e4fc8`, `07b23be`). [Brief](agents/TASK_MAP_V3_FLOORS.md) · [ZoneFloors](../app/src/main/java/com/nexus/expo/feature/map/render/ZoneFloors.kt) · [MapLighting](../app/src/main/java/com/nexus/expo/feature/map/render/MapLighting.kt) |
+| Codex B · ảnh địa danh | Script Blender dựng ảnh 256 px cho pavilion, sân khấu, hội trường và phòng họp từ cùng mô hình 3D; marker ảnh có nhãn LIVE; chạm vào ảnh để chọn nơi đó (`8fc0d21`, `8505f13`, `7d15783`). [Brief](agents/TASK_MAP_V3_LANDMARKS.md) · [Script](../tools/venue3d/render_landmarks.py) · [Ảnh](../app/src/main/assets/landmarks) · [LandmarkMarkers](../app/src/main/java/com/nexus/expo/feature/map/render/LandmarkMarkers.kt) |
+| Codex C · kiến trúc | Mái vòm có sườn, đấu trường hình lòng chảo, khán đài bậc thang, mái răng cưa của Digital Arts Gallery, khối trụ (`18cea17`, `7e4d1b5`, `c0e4554`), 21 test engine. [Brief](agents/TASK_MAP_V3_ARCHITECTURE.md) · [BuildingFaces](../core/map-engine/src/main/kotlin/com/nexus/expo/mapengine/BuildingFaces.kt) · [Báo cáo bàn giao](agents/REPORT_map_v3.md) |
+| Claude Code · hiệu năng | Đo trên emulator và điện thoại vivo V2338A. Lớp nền ghi một lần thành display list, bóng mềm raster sẵn ở luồng nền, khi kéo chỉ dịch texture (`dbb53a2`, `d9863a4`). [BaseLayer](../app/src/main/java/com/nexus/expo/feature/map/render/BaseLayer.kt) · [SoftShadows](../app/src/main/java/com/nexus/expo/feature/map/render/SoftShadows.kt) |
+| Claude Code · đối chiếu đề thi | Bảng chú thích giải thích thêm gian mang thương hiệu, mã gian, ảnh địa danh và hình khối công trình (`30fb7f9`); cập nhật nhật ký này. [Bảng chú thích](../app/src/main/java/com/nexus/expo/feature/map/sheet/Modals.kt) |
+| Claude Code · Supabase | Rà dự án demo qua MCP: migration đã áp dụng, advisor, bảng realtime, mã băm danh sách phiên trong seed so với app, hàm xóa tài khoản. Hướng dẫn sinh viên cấu hình SMTP riêng và Redirect URL trong Dashboard. Không sửa gì trên dự án. |
+
 ## Các lựa chọn từ bản đánh giá công nghệ
 
-Dự án dùng Haze 2.1 cho kính mờ, AGSL cho nền cực quang và hiệu ứng trên vé, chuyển cảnh Compose cho hai màn hình có chung thẻ. Mô hình do Blender xuất sang GLB được nạp bằng SceneView và Filament. [Bản đánh giá công nghệ](../Đánh%20giá%20công%20nghệ%20Nexus.pdf) · [Hệ thống giao diện](ARCHITECTURE.md#hệ-thống-giao-diện) · [Mô hình 3D](ARCHITECTURE.md#mô-hình-3d-từ-mặt-bằng)
+Dự án dùng Haze 2.1 cho kính mờ, AGSL cho nền cực quang và hiệu ứng trên vé, chuyển cảnh Compose cho hai màn hình có chung thẻ. Mô hình do Blender xuất sang GLB được nạp bằng SceneView và Filament. [Hệ thống giao diện](ARCHITECTURE.md#hệ-thống-giao-diện) · [Mô hình 3D](ARCHITECTURE.md#mô-hình-3d-từ-mặt-bằng)
 
 Dự án chưa có công cụ biên soạn tệp hoạt ảnh `.riv` cho Rive hay `.json` cho Lottie. Dấu xác nhận giữ chỗ được vẽ trực tiếp bằng Compose trong `SuccessBurst`, còn hiệu ứng ánh sáng dùng AGSL. [Quyết định v2](agents/TASK_DOCS_V2.md) · [Dấu xác nhận](../core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/component/Celebrate.kt) · [Shader](../core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/theme/Shaders.kt)
 
@@ -52,6 +100,19 @@ Dự án giữ kiểu biểu tượng Material Symbols Rounded cho tab đang ch�
 | Hai agent dùng chung emulator | Cài bản mới có thể thay bản mà agent kia đang chụp. Agent bản đồ chụp ngay sau khi cài bản của mình, còn lượt đo benchmark được dành riêng emulator đang chạy. [Brief bản đồ](agents/TASK_MAP_REDESIGN.md) · [Brief benchmark](agents/TASK_BENCH_RUN.md) |
 | JSON có giá trị dịch vụ `CLOAKROOM` mà enum cũ chưa có | Giá trị của quầy gửi đồ trong bộ sinh phải khớp với `ServiceType` để Kotlin giải mã được địa điểm. Enum hiện có `CLOAKROOM`. [Quầy gửi đồ trong bộ sinh](../tools/venuegen/generate.py) · [ServiceType](../core/model/src/main/kotlin/com/nexus/expo/model/venue/Venue.kt) |
 
+| Vấn đề trong đợt v3 | Cách phát hiện và cách xử lý |
+|---|---|
+| Vuốt xuống để thu gọn làm bảng kéo kẹt giữa hai điểm dừng | Quay màn hình emulator và ghi log vị trí bảng kéo. Material3 đổi điểm dừng trong lúc ngón tay hoặc cú fling còn kéo bảng, nên bảng dừng ở vị trí "ẩn" trong khi trạng thái vẫn ghi là đang mở một phần. Cách làm cuối: bảng trượt khuất, đổi sang thanh một dòng khi không còn gì kéo nó, rồi trượt lên. Đã thử hơn 20 cử chỉ, mọi lần đều dừng đúng điểm. [MapScreen](../app/src/main/java/com/nexus/expo/feature/map/MapScreen.kt) |
+| Codex hết hạn mức giữa chừng | Cả ba agent dừng sau khoảng 10 phút, mỗi nhánh có một commit; ảnh của agent B chưa kịp commit. Theo yêu cầu của sinh viên, Claude Code mở lại ba phiên với brief tiếp nối ghi rõ phần đã có và phần còn dở. [Brief tiếp nối](agents/TASK_MAP_V3.md) |
+| Logo trên mái lệch khỏi mái gallery, podium và mái vòm | Agent C hỏi qua hộp thư Orca: logo đang tính từ nền móng trong khi mái thật nhỏ hơn hoặc lệch. Claude Code tính lại logo trên chính đa giác mái (`442017b`). |
+| Bản đồ giật mạnh sau khi ghép | Đo bằng `dumpsys gfxinfo` và `framestats`. Trên emulator mỗi khung mất khoảng 125 ms (trước đó 40–50 ms); trên điện thoại 46–53 ms (trước đó 23 ms). Tắt lần lượt từng tính năng cho thấy không có thủ phạm duy nhất; bóng mềm vẽ sáu lượt nét mỗi khung là phần đắt nhất trên emulator. Đã ghi lớp nền một lần, raster bóng trước và dịch texture khi kéo. Trên điện thoại còn 11 ms mỗi khung và 1,9 % khung giật khi kéo. [Báo cáo](agents/REPORT_map_v3.md) |
+| Một APK đo sai | Build Kotlin tăng dần thất bại nhưng file APK cũ vẫn còn, nên một lượt đo thực chất đo lại bản gốc. Phát hiện khi so mã băm hai file APK; build lại với `-Pkotlin.incremental=false` rồi đo lại. |
+| Cài APK qua Wi‑Fi bị treo trên điện thoại | `adb install` dạng streamed không kết thúc trên máy vivo có thêm user phụ. Đổi sang `adb push` rồi `pm install --user 0`. |
+| Pill mã gian che logo nhỏ | Sinh viên hỏi về khối Cork Altarpiece (A16) ở Digital Arts Gallery. Hình dạng xéo và mái răng cưa là thiết kế của khu; lỗi thật là pill che logo trên mái dốc. Pill được đặt ngay dưới logo (`cad5a3f`). |
+| Bảng chú thích chưa nói về các hình ảnh mới | Đối chiếu với mục 2.2 của đề. Đã thêm mục gian hàng và địa danh, sửa mô tả trạng thái mở và ô mẫu "Đầy" bị tràn (`30fb7f9`). |
+| Ảnh xem trước ban đêm không chụp được | Bản đồ ban đêm luôn có hiệu ứng chuyển động nên Compose không bao giờ rảnh. Bộ chụp tự bước đồng hồ thay vì chờ rảnh. |
+| Link quên mật khẩu không cho đặt mật khẩu mới | Phát hiện khi rà Supabase: app mở link và đăng nhập nhưng không có màn hình đặt mật khẩu mới. Chưa sửa, đã báo sinh viên. |
+
 ## Kiểm tra đã chạy
 
 - Mặt bằng v2 có 213 đối tượng trên L1 và 65 trên L2. Bài test trọng tâm kiểm tra 4.170 lượt chạm trên hai tầng. [Dữ liệu trong APK](../app/src/main/assets/venue/nexus_expo_2026.json) · [Test trọng tâm](../core/map-engine/src/test/kotlin/com/nexus/expo/mapengine/VenueCentroidTest.kt)
@@ -59,6 +120,11 @@ Dự án giữ kiểu biểu tượng Material Symbols Rounded cho tab đang ch�
 - Trong đợt v2, lượt kiểm tra khởi động ghi nhận 41 test `:core:data` và 24 test `:app` đạt. Lượt kiểm tra giao diện sau đó ghi nhận 34 test đạt khi dùng các lớp ứng dụng đã biên dịch, gồm cả 20 ảnh chuẩn. [Báo cáo khởi động](agents/REPORT_startup.md) · [Báo cáo kiểm thử màn hình](agents/REPORT_tests.md)
 - Sau khi ghép bản đồ v2, agent bản đồ chạy lại các bộ test và ghi nhận 9/9 test model, 16/16 test engine, 14/14 test routing, 41/41 test dữ liệu và 27/27 test ứng dụng đạt. [Kết quả tích hợp](agents/REPORT_map.md)
 - Chạy thử trên emulator Pixel 7 API 36: onboarding, đăng nhập tài khoản demo, đăng ký phiên KEY-21 qua Supabase (số ghế trong database tăng từ 1119 lên 1120 và mục lịch trình xuất hiện trong bảng `plan_items`), chọn và bỏ chọn gian, nhấn giữ để thêm vào lịch trình, vẽ tuyến, xoay ngang giữ nguyên lựa chọn và lịch trình, màn hình 3D với GPU thật.
+
+- Trong đợt v3, sau mỗi lần ghép: `:core:map-engine:test`, `:app:testDebugUnitTest`, hai tác vụ `verifyRoborazziDebug` và `:app:assembleDebug` đạt. Bộ chụp `MapPreviewTest` dựng 34 ảnh: 33 ảnh bản đồ ở ba mức thu phóng, ngày, đêm, chủ đề tối, hai tầng, mặt bằng phẳng, xoay ngang, cận cảnh gian hàng, cùng bảng chú thích. [Bộ chụp xem trước](../app/src/test/java/com/nexus/expo/feature/map/MapPreviewTest.kt)
+- Trên emulator: vuốt thu gọn bảng kéo ở 12 tốc độ khác nhau, kéo sát đáy, mở rộng rồi kéo xuống, chọn gian khi đang thu gọn, vuốt đóng thẻ gian; hiệu ứng hiện dần ở lần mở tab thứ hai; màn hình 3D ở chủ đề tối, bật và tắt ánh sáng đêm.
+- Trên điện thoại vivo V2338A (Android 16, 120 Hz, bản release), đo xen kẽ bản trước v3 và bản cuối với cùng thao tác: khi kéo ở mức chi tiết, trung vị 23 ms và 20 % khung giật trước v3, 11 ms và 1,9 % ở bản cuối; khi chọn gian, trung vị 21 ms (p90 30 ms) trước v3, 9 ms (p90 18 ms) ở bản cuối.
+- Supabase: dự án demo đã áp dụng đủ ba migration, bật RLS cho cả bảy bảng, bật realtime cho `sessions`, `registrations`, `room_busy_slots`; mã băm danh sách 177 phiên trong database trùng với app; advisor bảo mật chỉ còn cảnh báo chặn mật khẩu bị lộ, tính năng có từ gói Pro.
 
 ## Kiểm tra và chỉnh sửa của sinh viên
 

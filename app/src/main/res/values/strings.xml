@@ -118,7 +118,7 @@
     <string name="legend">Legend</string>
     <string name="legend_states">States</string>
     <string name="legend_open">Open / seats available</string>
-    <string name="legend_open_d">District colour, raised block</string>
+    <string name="legend_open_d">Raised block; walls in the district colour</string>
     <string name="legend_limited">Busy / filling up</string>
     <string name="legend_limited_d">Amber outline and dot</string>
     <string name="legend_full">Full / occupied</string>
@@ -138,6 +138,16 @@
     <string name="legend_dots">Status dots</string>
     <string name="legend_dots_d">Amber busy · red full · pink favourite</string>
     <string name="legend_districts">Districts</string>
+    <string name="legend_districts_d">Each district has its own colour and floor finish</string>
+    <string name="legend_stands">Stands and landmarks</string>
+    <string name="legend_stand">Exhibitor stand</string>
+    <string name="legend_stand_d">Roof and header band in the exhibitor\'s colour, with its logo; walls in the district colour</string>
+    <string name="legend_code">Booth code</string>
+    <string name="legend_code_d">In the exhibitor\'s colour. Zoom in for its name and what it does</string>
+    <string name="legend_picture">Landmark picture</string>
+    <string name="legend_picture_d">Pavilions, stages and halls show a picture of the place; tap it to open the place</string>
+    <string name="legend_shapes">Building shapes</string>
+    <string name="legend_shapes_d">Domes, arena bowls, terraces and the saw-tooth roofs of the Digital Arts Gallery; glass is light blue</string>
     <string name="legend_gestures">Gestures</string>
     <string name="legend_gestures_body">Drag to pan · pinch to zoom around your fingers · double-tap to zoom in · tap to select or deselect · long-press to add or remove from your plan.</string>
 
@@ -333,7 +343,7 @@
     <string name="legend_services">Services</string>
     <string name="legend_route_dir">Your plan in order; the chevrons point the way</string>
     <string name="legend_selected_pin">Raised in full colour with a blue outline and a pin showing its name</string>
-    <string name="legend_night">After 18:30 the map switches to the night plan and your route glows</string>
+    <string name="legend_night">After 18:30, and always with the dark theme, the map switches to the night plan and your route glows</string>
     <string name="svc_food">Food</string>
     <string name="svc_restroom">Restrooms</string>
     <string name="svc_first_aid">First aid</string>

@@ -118,7 +118,7 @@
     <string name="legend">Chú giải</string>
     <string name="legend_states">Trạng thái</string>
     <string name="legend_open">Mở cửa / còn chỗ</string>
-    <string name="legend_open_d">Khối nổi mang màu của khu vực</string>
+    <string name="legend_open_d">Khối nổi; tường theo màu khu</string>
     <string name="legend_limited">Đông / sắp đầy</string>
     <string name="legend_limited_d">Viền và chấm màu hổ phách</string>
     <string name="legend_full">Hết chỗ / đang dùng</string>
@@ -138,6 +138,16 @@
     <string name="legend_dots">Chấm trạng thái</string>
     <string name="legend_dots_d">Hổ phách: đông · Đỏ: đầy · Hồng: yêu thích</string>
     <string name="legend_districts">Các khu vực</string>
+    <string name="legend_districts_d">Mỗi khu có màu và mặt sàn riêng</string>
+    <string name="legend_stands">Gian hàng và địa danh</string>
+    <string name="legend_stand">Gian của nhà triển lãm</string>
+    <string name="legend_stand_d">Mái và dải biển hiệu theo màu thương hiệu, có logo; tường theo màu khu</string>
+    <string name="legend_code">Mã gian</string>
+    <string name="legend_code_d">Theo màu thương hiệu. Phóng to để xem tên và lĩnh vực của đơn vị</string>
+    <string name="legend_picture">Ảnh địa danh</string>
+    <string name="legend_picture_d">Pavilion, sân khấu và hội trường hiện ảnh của nơi đó; chạm vào ảnh để mở</string>
+    <string name="legend_shapes">Hình khối công trình</string>
+    <string name="legend_shapes_d">Mái vòm, đấu trường, khán đài bậc thang và mái răng cưa của Digital Arts Gallery; phần kính màu xanh nhạt</string>
     <string name="legend_gestures">Cử chỉ</string>
     <string name="legend_gestures_body">Kéo để di chuyển · chụm hoặc tách hai ngón để thu phóng tại chỗ · chạm hai lần để phóng to · chạm để chọn hoặc bỏ chọn · nhấn giữ để thêm vào hoặc bỏ khỏi lịch trình.</string>
 
@@ -333,7 +343,7 @@
     <string name="legend_services">Dịch vụ</string>
     <string name="legend_route_dir">Đi theo thứ tự lịch trình, mũi tên chỉ hướng đi</string>
     <string name="legend_selected_pin">Khối nổi đủ màu, viền xanh và ghim kèm tên địa điểm</string>
-    <string name="legend_night">Sau 18:30 bản đồ chuyển sang chế độ đêm và lộ trình phát sáng</string>
+    <string name="legend_night">Sau 18:30, và luôn khi dùng chủ đề tối, bản đồ chuyển sang chế độ đêm và lộ trình phát sáng</string>
     <string name="svc_food">Ăn uống</string>
     <string name="svc_restroom">Nhà vệ sinh</string>
     <string name="svc_first_aid">Sơ cứu</string>

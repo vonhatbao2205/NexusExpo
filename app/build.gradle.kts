@@ -65,6 +65,11 @@ roborazzi {
     outputDir.set(layout.projectDirectory.dir("src/test/screenshots"))
 }
 
+// `-PmapPreview` turns on MapPreviewTest, which renders the venue map to build/map-previews for visual work.
+// Those images are previews, never baselines.
+val mapPreview = providers.gradleProperty("mapPreview").isPresent
+tasks.withType<Test>().configureEach { systemProperty("nexus.mapPreview", mapPreview) }
+
 dependencies {
     baselineProfile(project(":baselineprofile"))
     implementation(libs.profileinstaller)

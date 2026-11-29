@@ -13,7 +13,9 @@ import com.nexus.expo.model.venue.ObjectKind
  * Per-object appearance for one level, precomputed whenever the visual state changes (selection, filter,
  * plan, status, time of day) so that drawing a frame only reads arrays — no lookups, no allocation.
  *
- * Colour language: stands are pastel tops on zone-coloured sides (calm when 160 of them sit side by side),
+ * Colour language: exhibitor stands wear their brand: a pastel roof in the brand colour carrying the logo and a
+ * fascia band (see [BoothDressing]) on zone-coloured walls, so the district still reads from the walls and the floor
+ * while each roof says who is there;
  * pavilions and stages get progressively deeper tints because they are landmarks, services are light neutral
  * blocks that carry a coloured icon badge, and the selected object turns fully saturated.
  */
@@ -66,15 +68,17 @@ class MapRenderModel(
             val service = o.kind == ObjectKind.SERVICE
             accent[i] = if (service) MapPalette.serviceAccent(o.serviceType) else z
             // how much of the zone colour shows on the top face: stands < pavilions < stages
+            val brand = o.exhibitorId?.let { model.venue.exhibitorById[it]?.brandColor }?.let(::hexColor)
             val tint = when (o.kind) {
-                ObjectKind.BOOTH -> 0.42f
-                ObjectKind.PAVILION -> 0.56f
+                ObjectKind.BOOTH -> if (brand != null) 0.30f else 0.42f
+                ObjectKind.PAVILION -> if (brand != null) 0.40f else 0.56f
                 ObjectKind.HALL, ObjectKind.STAGE -> 0.72f
                 ObjectKind.MEETING_ROOM -> 0.38f
                 ObjectKind.SERVICE -> 0f
             }
-            val dayOpen = if (service) palette.serviceTop else lerp(Color.White, z, tint)
-            val nightOpen = if (service) palette.serviceTop else lerp(Color(0xFF11141D), z, 0.30f + tint * 0.6f)
+            val roofHue = brand ?: z
+            val dayOpen = if (service) palette.serviceTop else lerp(Color.White, roofHue, tint)
+            val nightOpen = if (service) palette.serviceTop else lerp(Color(0xFF11141D), roofHue, 0.30f + tint * 0.6f)
             val open = lerp(dayOpen, nightOpen, night)
             var t = when (st) {
                 ObjectStatus.OPEN, ObjectStatus.LIMITED -> open

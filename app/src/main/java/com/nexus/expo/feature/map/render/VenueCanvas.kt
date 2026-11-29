@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
@@ -75,7 +76,7 @@ import kotlin.math.max
 
 /** Everything needed to draw one level, built by the screen whenever the level, view or state changes. */
 @Immutable
-class LevelFrame(
+class LevelFrame internal constructor(
     val scene: ProjectedScene,
     val paths: ScenePaths,
     val render: MapRenderModel,
@@ -83,9 +84,18 @@ class LevelFrame(
     val logos: Map<Int, ImageBitmap>,
     /** Route direction marks in scene space: (x, y, angle in degrees) every few metres along the route. */
     val routeMarks: FloatArray,
+    /** Roof decals and fascia bands of the exhibitor stands. */
+    val dressing: BoothDressing,
+    val landmarks: Map<String, ImageBitmap>,
+    internal val markers: List<Landmark>,
+    internal val lighting: MapLighting,
+    /** Soft contact shadows, null while they are being rasterised or in the flat plan. */
+    internal val shadows: SoftShadows?,
 ) {
     val model: SceneModel get() = scene.model
     val hitTester = HitTester(scene)
+
+    internal fun markerAt(p: Offset): Int? = markers.firstOrNull { it.contains(p.x, p.y) }?.index
 }
 
 /** "Locating" ripple played where a fly-to lands: [progress] runs 0 → 1 once per [trigger]. */
@@ -132,6 +142,7 @@ fun VenueCanvas(
 ) {
     val density = LocalDensity.current.density
     val palette = remember(night) { MapPalette.blend(night) }
+    val floorTiles = rememberFloorTiles(density, night)
     val icons = rememberMapIcons()
     val white = remember { ColorFilter.tint(Color.White) }
     val strokes = remember(density) { MapStrokes(density) }
@@ -160,19 +171,19 @@ fun VenueCanvas(
                 onTap = { p ->
                     val f = current
                     val r = f.render
-                    tap(f.hitTester.hitTest(p.x, p.y, controller.camera, TOUCH_SLOP_DP * density) { i ->
+                    tap(f.markerAt(p) ?: f.hitTester.hitTest(p.x, p.y, controller.camera, TOUCH_SLOP_DP * density) { i ->
                         !r.filterActive || r.matches[i] || i == r.selectedIndex
                     })
                 },
                 onLongPress = { p ->
                     val f = current
                     val r = f.render
-                    f.hitTester.hitTest(p.x, p.y, controller.camera, TOUCH_SLOP_DP * density) { i -> !r.filterActive || r.matches[i] }
+                    (f.markerAt(p) ?: f.hitTester.hitTest(p.x, p.y, controller.camera, TOUCH_SLOP_DP * density) { i -> !r.filterActive || r.matches[i] })
                         ?.let { longPress(it) }
                 },
             ),
     ) {
-        val layers = LayerInputs(controller, palette, night, density, icons, white, strokes, shapes, rects, visible)
+        val layers = LayerInputs(controller, palette, night, density, icons, white, strokes, shapes, rects, visible, floorTiles)
         if (outgoing != null) {
             LevelLayers(outgoing, layers, pinDrop = null) {
                 val t = levelShift.value
@@ -216,15 +227,27 @@ private class LayerInputs(
     val shapes: MapShapes,
     val rects: LabelRects,
     val visible: Boolean,
+    val floorTiles: FloorTiles,
 )
 
 @Composable
 private fun LevelLayers(frame: LevelFrame, l: LayerInputs, pinDrop: State<Float>?, layer: GraphicsLayerScope.() -> Unit) {
+    val floors = rememberZoneFloors(frame.scene, l.floorTiles)
+    val materials = remember(frame.scene, frame.render, l.palette) { ArchitectureMaterials(frame.scene, frame.render, l.palette) }
+    val back = rememberGraphicsLayer()
+    val hot = rememberGraphicsLayer()
+    val front = rememberGraphicsLayer()
+    val whole = rememberGraphicsLayer()
+    val behind = rememberGraphicsLayer()
+    val ahead = rememberGraphicsLayer()
+    val base = remember(back, hot, front, whole, behind, ahead, l.density) { BaseLayer(back, hot, front, whole, behind, ahead, l.density) }
     Spacer(
         Modifier
             .fillMaxSize()
             .graphicsLayer(layer)
-            .drawBehind { if (l.visible) drawBase(frame, l.controller.camera, l.palette, l.night, l.strokes) },
+            .drawBehind {
+                if (l.visible) with(base) { draw(frame, l.controller.camera, l.palette, l.night, materials, floors) }
+            },
     )
     if (pinDrop != null && l.night > 0.05f && frame.paths.route.isNotEmpty()) RouteGlow(frame, l, layer)
     Spacer(

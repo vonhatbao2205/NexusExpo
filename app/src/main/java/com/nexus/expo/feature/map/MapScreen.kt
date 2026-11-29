@@ -152,7 +152,8 @@ fun MapScreen(
     val controller = remember { MapCameraController(density.density, scope) }
 
     val tilt by animateFloatAsState(if (ui.saved.viewMode == ViewMode.MODEL) 1f else 0f, tween(750, easing = NexusMotion.Emphasized), label = "tilt")
-    val night by animateFloatAsState(if (ui.isNight) 1f else 0f, tween(1400), label = "night")
+    // The night plan from 18:30, and always with the dark theme so the map matches the chrome around it.
+    val night by animateFloatAsState(if (ui.isNight || NexusTheme.colors.isDark) 1f else 0f, tween(1400), label = "night")
     val nightStep = (night * 6f).roundToInt() / 6f
     val lift by animateFloatAsState(if (ui.saved.selectedId != null) 1f else 0f, spring(dampingRatio = 0.62f, stiffness = 380f), label = "lift")
     val frame = rememberLevelFrame(ui, levelId, tilt, lift, nightStep)

@@ -2,13 +2,25 @@ package com.nexus.expo.feature.map
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import com.nexus.expo.core.rememberLandmarkStore
+import com.nexus.expo.feature.map.render.BoothDressing
+import com.nexus.expo.feature.map.render.SoftShadows
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.nexus.expo.feature.map.render.Landmark
 import com.nexus.expo.feature.map.render.LevelFrame
 import com.nexus.expo.feature.map.render.MapLabels
+import com.nexus.expo.feature.map.render.MapLighting
+import com.nexus.expo.feature.map.render.MapPalette
 import com.nexus.expo.feature.map.render.MapRenderModel
 import com.nexus.expo.feature.map.render.PathPool
 import com.nexus.expo.feature.map.render.ScenePaths
@@ -55,6 +67,8 @@ internal fun rememberLevelFrame(ui: MapUiState, levelId: Int, tilt: Float, lift:
         }
     }
     val paths = remember(scene, routeScene) { ScenePaths(scene, pool, routeScene) }
+    val dressingPool = remember(model) { PathPool() }
+    val dressing = remember(scene) { BoothDressing(scene, dressingPool) }
     val routeMarks = remember(routeScene) { routeMarks(routeScene) }
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val labels = remember(model, measurer) { MapLabels(model, measurer, density) }
@@ -67,7 +81,26 @@ internal fun rememberLevelFrame(ui: MapUiState, levelId: Int, tilt: Float, lift:
             logoStore.load(ex, maxPx = 96)?.let { logos[i] = it }
         }
     }
-    return remember(scene, paths, render, labels, logos, routeMarks) { LevelFrame(scene, paths, render, labels, logos, routeMarks) }
+    val lighting = remember(scene, render) { MapLighting(scene, render, MapPalette.blend(nightStep)) }
+    // Soft shadows are rasterised in the background once the view stops tilting; they ignore the selection's lift,
+    // so selecting a stand does not rasterise them again on every frame of the lift.
+    var shadows by remember(model) { mutableStateOf<SoftShadows?>(null) }
+    val settledTilt = tilt <= 0f || tilt >= 1f
+    LaunchedEffect(model, render.heightFactor.contentHashCode(), render.alpha.contentHashCode(), tilt, settledTilt) {
+        if (!settledTilt) { shadows = null; return@LaunchedEffect }
+        shadows = withContext(Dispatchers.Default) {
+            val flat = ProjectedScene(model, Projection.blend(tilt, model.pivotX, model.pivotY), heightScaleOf = { render.heightFactor[it] })
+            SoftShadows.build(flat, render.alpha)
+        }
+    }
+    val landmarkStore = rememberLandmarkStore()
+    var landmarks by remember(model) { mutableStateOf(emptyMap<String, ImageBitmap>()) }
+    val landmarkPixels = with(density) { 56.dp.roundToPx() }
+    LaunchedEffect(model, landmarkStore, landmarkPixels) { landmarks = landmarkStore.forLevel(model.objects, landmarkPixels) }
+    val markers = remember(model, ui.facts, measurer, density) { Landmark.forLevel(model, ui.facts, measurer, density) }
+    return remember(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers, lighting, shadows) {
+        LevelFrame(scene, paths, render, labels, logos, routeMarks, dressing, landmarks, markers, lighting, shadows)
+    }
 }
 
 /** Points every [step] scene units along each route segment with the walking direction, for the chevrons. */
