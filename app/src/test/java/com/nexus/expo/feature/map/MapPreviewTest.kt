@@ -10,13 +10,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.RoborazziTaskType
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.nexus.expo.R
 import com.nexus.expo.core.ExpoClock
 import com.nexus.expo.core.LandmarkStoreEntryPoint
 import com.nexus.expo.core.MapFocusBus
@@ -118,6 +121,9 @@ class MapPreviewTest {
     /** The map sits right of the navigation rail and must not draw over it, panned or not. */
     @Test @Config(qualifiers = "en-rUS-w891dp-h411dp-land-xhdpi")
     fun landscapeBesideRail() = shot("land-l1-beside-rail", focus = 190f to 250f, dpPerMetre = 6.5f, besideRail = true)
+    @Test @Config(qualifiers = "en-rUS-w891dp-h411dp-land-xhdpi")
+    fun landscapeSearchOpen() = shot("land-l1-search-open", besideRail = true, openSearch = true)
+    @Test fun searchOpen() = shot("l1-search-open", openSearch = true)
 
     // ── The legend sheet (a separate window, so the whole screen is captured) ──
     @Test fun legend() {
@@ -150,6 +156,7 @@ class MapPreviewTest {
         selected: String? = null,
         filter: MapFilter = MapFilter(),
         besideRail: Boolean = false,
+        openSearch: Boolean = false,
     ) {
         clock.setSimulated(1, minute)
         val saved = MapSavedState(
@@ -191,6 +198,10 @@ class MapPreviewTest {
         repeat(12) {
             compose.mainClock.advanceTimeBy(250)
             Thread.sleep(40)
+        }
+        if (openSearch) {
+            compose.onNodeWithContentDescription(compose.activity.getString(R.string.search_open)).performClick()
+            repeat(6) { compose.mainClock.advanceTimeBy(250); Thread.sleep(20) }
         }
         compose.onRoot().captureRoboImage(
             "build/map-previews/$name.png",
