@@ -99,6 +99,7 @@ import com.nexus.expo.feature.map.sheet.MapSheetContent
 import com.nexus.expo.feature.map.sheet.SheetHeaderHeight
 import com.nexus.expo.feature.map.sheet.SheetHeaderHeightCompact
 import com.nexus.expo.feature.map.sheet.SheetHeaderHeightMini
+import com.nexus.expo.feature.map.sheet.sheetHeaderHeightCompactPlace
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.ui.unit.Dp
 import com.nexus.expo.designsystem.component.SuccessBurst
@@ -206,8 +207,10 @@ fun MapScreen(
 
     // Header of the peek: the place card, the summary, or the summary folded into one line.
     val wide = currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val compactPlace = sheetHeaderHeightCompactPlace()
     fun headerFor(selected: Boolean, collapsed: Boolean) = when {
         !selected && collapsed -> SheetHeaderHeightMini
+        wide && selected -> compactPlace
         wide -> SheetHeaderHeightCompact
         else -> SheetHeaderHeight
     }

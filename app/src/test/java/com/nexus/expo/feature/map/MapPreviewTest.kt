@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -124,6 +125,10 @@ class MapPreviewTest {
     @Test @Config(qualifiers = "en-rUS-w891dp-h411dp-land-xhdpi")
     fun landscapeSearchOpen() = shot("land-l1-search-open", besideRail = true, openSearch = true)
     @Test fun searchOpen() = shot("l1-search-open", openSearch = true)
+    /** A short landscape phone (800 x 360 dp) with a place open in the pulled-up sheet. */
+    @Test @Config(qualifiers = "en-rUS-w800dp-h360dp-land-xhdpi")
+    fun landscapeShortDetails() = shot("land-short-details", focus = 262f to 300f, dpPerMetre = 6.5f, selected = "ROB-36",
+        besideRail = true, openTab = "Details")
 
     // ── The legend sheet (a separate window, so the whole screen is captured) ──
     @Test fun legend() {
@@ -157,6 +162,7 @@ class MapPreviewTest {
         filter: MapFilter = MapFilter(),
         besideRail: Boolean = false,
         openSearch: Boolean = false,
+        openTab: String? = null,
     ) {
         clock.setSimulated(1, minute)
         val saved = MapSavedState(
@@ -198,6 +204,10 @@ class MapPreviewTest {
         repeat(12) {
             compose.mainClock.advanceTimeBy(250)
             Thread.sleep(40)
+        }
+        if (openTab != null) {
+            compose.onNodeWithText(openTab).performClick()
+            repeat(6) { compose.mainClock.advanceTimeBy(250); Thread.sleep(20) }
         }
         if (openSearch) {
             compose.onNodeWithContentDescription(compose.activity.getString(R.string.search_open)).performClick()
