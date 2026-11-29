@@ -27,10 +27,12 @@ import com.nexus.expo.designsystem.theme.auroraBackground
 import com.nexus.expo.designsystem.theme.hologram
 import com.nexus.expo.designsystem.theme.nexusShadow
 import com.nexus.expo.ui.sharedContainer
+import com.nexus.expo.ui.NexusMark
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -39,6 +41,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -47,6 +50,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,6 +65,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,6 +87,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.nexus.expo.BuildConfig
 import com.nexus.expo.R
@@ -143,75 +149,132 @@ fun BadgeScreen(onBack: () -> Unit, vm: ProfileViewModel = hiltViewModel()) {
                 Spacer(Modifier.weight(1f))
                 Spacer(Modifier.size(40.dp))
             }
-            Spacer(Modifier.weight(0.6f))
-            Column(
-                Modifier
-                    .graphicsLayer {
-                        alpha = appear.value
-                        translationY = (1f - appear.value) * 80.dp.toPx()
-                        rotationX = (1f - appear.value) * 18f
-                        cameraDistance = 16f * density
-                    }
-                    .widthIn(max = 380.dp).fillMaxWidth()
-                    .sharedContainer("pass", RoundedCornerShape(30.dp))
-                    .clip(RoundedCornerShape(30.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF151B3A), c.auroraStart, c.auroraMid, c.auroraEnd)))
-                    .hologram(holo, strength = 0.9f, overContent = false)
-                    .drawWithContent {
-                        drawContent()
-                        // one-off light sweep
-                        val x = size.width * sweep.value
-                        drawRect(Brush.linearGradient(
-                            listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent),
-                            start = Offset(x - size.width * 0.25f, 0f), end = Offset(x + size.width * 0.25f, size.height),
-                        ))
-                    }
-                    .drawBehind {
-                        val center = Offset(size.width * 0.9f, size.height * 0.05f)
-                        for (i in 1..6) drawCircle(Color.White.copy(alpha = 0.07f), radius = size.width * 0.14f * i, center = center, style = Stroke(1.dp.toPx()))
-                        // ticket notches + perforation between the header and the QR
-                        val y = 118.dp.toPx()
-                        drawCircle(Color(0xFF06080F), 12.dp.toPx(), Offset(0f, y))
-                        drawCircle(Color(0xFF06080F), 12.dp.toPx(), Offset(size.width, y))
-                        drawLine(Color.White.copy(alpha = 0.35f), Offset(20.dp.toPx(), y), Offset(size.width - 20.dp.toPx(), y), 1.5.dp.toPx(),
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())))
-                    }
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Row(Modifier.fillMaxWidth().height(70.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Canvas(Modifier.size(44.dp)) {
-                        drawCircle(Color.White, size.minDimension * 0.32f, style = Stroke(4f))
-                        drawOval(Color(0xFFB7C0FF), Offset(size.width * 0.04f, size.height * 0.36f), Size(size.width * 0.92f, size.height * 0.28f), style = Stroke(2.5f))
-                        drawCircle(Color.White, size.minDimension * 0.08f)
-                    }
-                    Spacer(Modifier.size(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("NEXUS EXPO 2026", style = NexusTheme.type.overline, color = Color.White.copy(alpha = 0.85f))
-                        Text(stringResource(R.string.badge_days), style = NexusTheme.type.label, color = Color.White)
-                    }
-                    Text(
-                        (profile?.badgeTier ?: "visitor").uppercase(), style = NexusTheme.type.overline, color = Color(0xFF0D1220),
-                        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 10.dp, vertical = 5.dp),
-                    )
-                }
-                Spacer(Modifier.height(40.dp))
-                Box(Modifier.fillMaxWidth(0.8f).aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.White).padding(16.dp)) {
-                    Canvas(Modifier.fillMaxSize()) {
-                        val n = matrix.width
-                        val cell = size.minDimension / n
-                        for (y in 0 until n) for (x in 0 until n) if (matrix.get(x, y)) {
-                            drawRoundRect(Color(0xFF0B0E16), Offset(x * cell, y * cell), Size(cell + 0.5f, cell + 0.5f), CornerRadius(cell * 0.18f))
+            val tier = (profile?.badgeTier ?: "visitor").uppercase()
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                // In landscape the pass lies on its side, so the QR code keeps the full height instead of being cut off.
+                val sideways = maxWidth > maxHeight
+                val surface = Modifier.ticketSurface(appear, sweep, holo, sideways)
+                if (sideways) {
+                    val height = (maxHeight - 12.dp).coerceAtMost(360.dp)
+                    Row(
+                        Modifier.align(Alignment.Center).width((height * 2.2f).coerceAtMost(maxWidth)).height(height).then(surface),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                            TicketHeader(tier)
+                            TicketHolder(name, Alignment.Start)
                         }
+                        // the perforation runs down the middle of this gap
+                        Spacer(Modifier.width(48.dp))
+                        TicketQr(matrix, Modifier.fillMaxHeight().aspectRatio(1f))
+                    }
+                } else {
+                    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Spacer(Modifier.weight(0.6f))
+                        Column(Modifier.widthIn(max = 380.dp).fillMaxWidth().then(surface), horizontalAlignment = Alignment.CenterHorizontally) {
+                            TicketHeader(tier)
+                            Spacer(Modifier.height(40.dp))
+                            TicketQr(matrix, Modifier.fillMaxWidth(0.8f).aspectRatio(1f))
+                            Spacer(Modifier.height(20.dp))
+                            TicketHolder(name, Alignment.CenterHorizontally)
+                        }
+                        Spacer(Modifier.weight(1f))
                     }
                 }
-                Spacer(Modifier.height(20.dp))
-                Text(name, style = NexusTheme.type.headline, color = Color.White, maxLines = 1)
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(R.string.badge_hint), style = NexusTheme.type.caption, color = Color.White.copy(alpha = 0.75f))
             }
-            Spacer(Modifier.weight(1f))
         }
+    }
+}
+
+/**
+ * The pass itself: aurora card with a hologram, a one-off light sweep, rings in the corner and the ticket notches
+ * with a dashed perforation. Upright, the perforation crosses under the header; [sideways], it runs down between the
+ * details and the QR code, whose square takes the card's full inner height.
+ */
+@Composable
+private fun Modifier.ticketSurface(appear: Animatable<Float, *>, sweep: Animatable<Float, *>, holo: State<Float>, sideways: Boolean): Modifier {
+    val c = NexusTheme.colors
+    return this
+        .graphicsLayer {
+            alpha = appear.value
+            translationY = (1f - appear.value) * 80.dp.toPx()
+            rotationX = (1f - appear.value) * 18f
+            cameraDistance = 16f * density
+        }
+        .sharedContainer("pass", RoundedCornerShape(30.dp))
+        .clip(RoundedCornerShape(30.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFF151B3A), c.auroraStart, c.auroraMid, c.auroraEnd)))
+        .hologram(holo, strength = 0.9f, overContent = false)
+        .drawWithContent {
+            drawContent()
+            // one-off light sweep
+            val x = size.width * sweep.value
+            drawRect(Brush.linearGradient(
+                listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent),
+                start = Offset(x - size.width * 0.25f, 0f), end = Offset(x + size.width * 0.25f, size.height),
+            ))
+        }
+        .drawBehind {
+            val center = Offset(size.width * 0.9f, size.height * 0.05f)
+            for (i in 1..6) drawCircle(Color.White.copy(alpha = 0.07f), radius = size.minDimension * 0.14f * i, center = center, style = Stroke(1.dp.toPx()))
+            val notch = 12.dp.toPx()
+            val inset = 20.dp.toPx()
+            val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx()))
+            val line = Color.White.copy(alpha = 0.35f)
+            if (sideways) {
+                // middle of the 48 dp gap before the QR square (24 dp padding on each side)
+                val x = size.width - size.height
+                drawCircle(Color(0xFF06080F), notch, Offset(x, 0f))
+                drawCircle(Color(0xFF06080F), notch, Offset(x, size.height))
+                drawLine(line, Offset(x, inset), Offset(x, size.height - inset), 1.5.dp.toPx(), pathEffect = dash)
+            } else {
+                val y = 118.dp.toPx()
+                drawCircle(Color(0xFF06080F), notch, Offset(0f, y))
+                drawCircle(Color(0xFF06080F), notch, Offset(size.width, y))
+                drawLine(line, Offset(inset, y), Offset(size.width - inset, y), 1.5.dp.toPx(), pathEffect = dash)
+            }
+        }
+        .padding(24.dp)
+}
+
+/** Brand mark, event name and days, and the holder's tier tag. */
+@Composable
+private fun TicketHeader(tier: String) {
+    Row(Modifier.fillMaxWidth().height(70.dp), verticalAlignment = Alignment.CenterVertically) {
+        NexusMark(first = Color.White, second = Color(0xFFB7C0FF), modifier = Modifier.size(36.dp))
+        Spacer(Modifier.size(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text("NEXUS EXPO 2026", style = NexusTheme.type.overline, color = Color.White.copy(alpha = 0.85f))
+            Text(stringResource(R.string.badge_days), style = NexusTheme.type.label, color = Color.White)
+        }
+        Text(
+            tier, style = NexusTheme.type.overline, color = Color(0xFF0D1220),
+            modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 10.dp, vertical = 5.dp),
+        )
+    }
+}
+
+/** The entry QR code on a white tile, sized by [modifier] (always a square). */
+@Composable
+private fun TicketQr(matrix: BitMatrix, modifier: Modifier) {
+    Box(modifier.clip(RoundedCornerShape(24.dp)).background(Color.White).padding(16.dp)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val n = matrix.width
+            val cell = size.minDimension / n
+            for (y in 0 until n) for (x in 0 until n) if (matrix.get(x, y)) {
+                drawRoundRect(Color(0xFF0B0E16), Offset(x * cell, y * cell), Size(cell + 0.5f, cell + 0.5f), CornerRadius(cell * 0.18f))
+            }
+        }
+    }
+}
+
+/** Holder name and the scanning hint. */
+@Composable
+private fun TicketHolder(name: String, alignment: Alignment.Horizontal) {
+    Column(horizontalAlignment = alignment) {
+        Text(name, style = NexusTheme.type.headline, color = Color.White, maxLines = 1)
+        Spacer(Modifier.height(4.dp))
+        Text(stringResource(R.string.badge_hint), style = NexusTheme.type.caption, color = Color.White.copy(alpha = 0.75f))
     }
 }
 
