@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -24,12 +25,14 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -61,10 +64,16 @@ import dev.chrisbanes.haze.HazeState
 
 private val CardShape = RoundedCornerShape(26.dp)
 private val CapsuleShape = RoundedCornerShape(22.dp)
+private val PillShape = RoundedCornerShape(24.dp)
+
+/** Height of the folded [SearchPill]; the map is framed below it. */
+internal val SearchPillHeight = 48.dp
 
 /**
  * One frosted card for everything at the top of the map: the search field and, under it, the quick filters.
- * A single glass surface is cheaper than a stack of floating pills and reads as one search area.
+ * A single glass surface is cheaper than a stack of floating pills and reads as one search area. It is opened from
+ * [SearchPill] and folds back with [onCollapse]; [autoFocus] puts the cursor in the field when the visitor opened
+ * it to type.
  */
 @Composable
 internal fun SearchCard(
@@ -74,20 +83,23 @@ internal fun SearchCard(
     onSubmit: () -> Unit,
     onOpenFilters: () -> Unit,
     onOpenTime: () -> Unit,
+    onCollapse: () -> Unit,
     modifier: Modifier = Modifier,
+    autoFocus: Boolean = false,
 ) {
     Column(modifier.nexusGlass(haze(), CardShape, Elevation.Medium)) {
-        SearchRow(ui.saved.filter.query, vm::setQuery, onSubmit)
+        SearchRow(ui.saved.filter.query, vm::setQuery, onSubmit, onCollapse, autoFocus)
         Hairline(Modifier.padding(horizontal = 16.dp))
         QuickFilters(ui, vm, onOpenFilters, onOpenTime)
     }
 }
 
 @Composable
-private fun SearchRow(query: String, onQuery: (String) -> Unit, onSubmit: () -> Unit) {
+private fun SearchRow(query: String, onQuery: (String) -> Unit, onSubmit: () -> Unit, onCollapse: () -> Unit, autoFocus: Boolean) {
     val c = NexusTheme.colors
     val focus = LocalFocusManager.current
     val requester = remember { FocusRequester() }
+    LaunchedEffect(autoFocus) { if (autoFocus) requester.requestFocus() }
     Row(
         Modifier
             .fillMaxWidth()
@@ -118,6 +130,72 @@ private fun SearchRow(query: String, onQuery: (String) -> Unit, onSubmit: () -> 
             ) {
                 Icon(Icons.Rounded.Close, stringResource(R.string.cd_clear_search), tint = c.inkSoft, modifier = Modifier.size(18.dp))
             }
+        }
+        Box(
+            Modifier.size(36.dp).clip(CircleShape).nexusClickable { focus.clearFocus(); onCollapse() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.cd_collapse_search), tint = c.inkSoft, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+/**
+ * The search card folded into one small glass capsule, so the map keeps the screen until the visitor wants to
+ * search: a search button and the expo clock. While a query or filter narrows the map, the button shows the result
+ * count and the number of conditions and a clear button sits beside it, so what is applied stays visible and can be
+ * removed without opening the card.
+ */
+@Composable
+internal fun SearchPill(
+    ui: MapUiState,
+    haze: () -> HazeState?,
+    onExpand: () -> Unit,
+    onClear: () -> Unit,
+    onOpenTime: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = NexusTheme.colors
+    val f = ui.saved.filter
+    val label = if (f.isActive) stringResource(R.string.results_count, ui.resultIds.size) else stringResource(R.string.search_open)
+    val description = if (f.isActive) stringResource(R.string.cd_search_applied, ui.resultIds.size, f.conditionCount)
+        else stringResource(R.string.search_open)
+    Row(modifier.height(SearchPillHeight).nexusGlass(haze(), PillShape, Elevation.Medium), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .fillMaxHeight()
+                .clip(PillShape)
+                .nexusClickable(haptic = true, onClick = onExpand)
+                .semantics { contentDescription = description }
+                .padding(start = 14.dp, end = if (f.isActive) 6.dp else 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(Icons.Rounded.Search, null, tint = if (f.isActive) c.signal else c.ink, modifier = Modifier.size(20.dp))
+            Text(label, style = NexusTheme.type.label, color = c.ink, maxLines = 1)
+            if (f.isActive) {
+                Box(Modifier.height(18.dp).clip(CircleShape).background(c.signal).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+                    Text("${f.conditionCount}", style = NexusTheme.type.caption.copy(fontSize = NexusTheme.type.overline.fontSize), color = c.onSignal)
+                }
+            }
+        }
+        if (f.isActive) {
+            Box(Modifier.size(36.dp).clip(CircleShape).nexusClickable(onClick = onClear), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Close, stringResource(R.string.clear_filters), tint = c.inkSoft, modifier = Modifier.size(18.dp))
+            }
+        }
+        Box(Modifier.width(1.dp).height(22.dp).background(c.line))
+        Row(
+            Modifier
+                .fillMaxHeight()
+                .clip(PillShape)
+                .nexusClickable(onClick = onOpenTime)
+                .padding(start = 12.dp, end = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(Icons.Rounded.Schedule, null, tint = if (ui.simulatedClock) c.signal else c.inkSoft, modifier = Modifier.size(18.dp))
+            Text("${ui.dayLabel.substringBefore(' ')} · ${ui.clockLabel}", style = NexusTheme.type.label, color = c.ink, maxLines = 1)
         }
     }
 }
@@ -218,7 +296,7 @@ private fun ToolButton(t: MapTool) {
     }
 }
 
-/** A single glass round button (the recenter control that rides on top of the sheet). */
+/** A single glass round button: the recenter control, riding on the sheet when narrow and in the tools column when wide. */
 @Composable
 internal fun GlassRoundButton(haze: () -> HazeState?, icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(

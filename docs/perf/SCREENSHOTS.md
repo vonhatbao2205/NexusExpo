@@ -20,5 +20,5 @@ nix develop --command ./gradlew :app:recordRoborazziDebug --tests 'com.nexus.exp
 ```
 
 - `core/designsystem/src/test/screenshots/` contains light and dark component groups. The search group shows empty, populated and focused fields. The celebration group captures the check and confetti at 864 ms on a glass surface with a null backdrop.
-- `app/src/test/screenshots/` contains the Agenda, Exhibitors, Profile and Session detail screens in both themes at 411 × 891 dp, mdpi. Agenda also has Vietnamese baselines.
+- `app/src/test/screenshots/` contains the Agenda, Exhibitors, Profile and Session detail screens in both themes at 411 × 891 dp, mdpi. Agenda also has Vietnamese baselines. The entry badge is recorded upright, and the four screens and the badge are also recorded in landscape at 891 × 411 dp (`-land`), where Agenda and Exhibitors use their one-row headers and the badge lies on its side.
 - The app tests use the shipped venue fixture, in-memory visitor data and a simulated expo clock set to day one at 09:45. A venue copy change can affect a baseline. The directory warms the bundled logos for the visible rows before rendering.

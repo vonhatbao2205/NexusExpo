@@ -1,12 +1,16 @@
 package com.nexus.expo.feature.map
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
@@ -297,7 +301,12 @@ fun MapScreen(
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var showLegend by rememberSaveable { mutableStateOf(false) }
     var showTime by rememberSaveable { mutableStateOf(false) }
-    var topOverlayPx by remember { mutableStateOf(0f) }
+    // Search starts folded into a small pill and opens on demand; the card only overlays the map while it is open.
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var focusSearch by remember { mutableStateOf(false) }
+    BackHandler(enabled = searchOpen && visible) { searchOpen = false; focusSearch = false }
+    // Measured bottom of the search area (pill or card), for the tools column in the narrow layout.
+    var searchBottomPx by remember { mutableStateOf(0f) }
     val navBarBottom = if (insideShell) 0.dp else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     // the floating glass tab bar overlays the bottom of the tab content (0 in rail mode)
     val chromeInset = LocalBottomChromeInset.current
@@ -404,8 +413,10 @@ fun MapScreen(
                     else (h - runCatching { sheetState.requireOffset() }.getOrDefault(h - peekPx)).coerceIn(peekPx, h * 0.75f)
                 }
             }
-            // wide layout: the map also fills the area behind the floating search card
-            val viewport = Viewport(w, h, insetTop = if (wide) with(density) { 24.dp.toPx() } else topOverlayPx, insetBottom = bottomInset,
+            // The map is framed below the folded search pill and stays put while the card opens over it (wide: the map
+            // also fills the area behind the search).
+            val pillBottomPx = statusBarPx + with(density) { (SearchPillHeight + 20.dp).toPx() }
+            val viewport = Viewport(w, h, insetTop = if (wide) with(density) { 24.dp.toPx() } else pillBottomPx, insetBottom = bottomInset,
                 insetRight = with(density) { 60.dp.toPx() }, insetLeft = with(density) { 8.dp.toPx() })
             SideEffect {
                 controller.configure(levelId, scene.bounds, viewport) {
@@ -423,24 +434,45 @@ fun MapScreen(
                 modifier = Modifier.hazeSource(mapHaze),
             )
 
-            // ── top: one glass card with search and quick filters ──
-            SearchCard(
-                ui = ui, vm = viewModel, haze = chromeHaze,
-                onSubmit = { if (ui.resultIds.isNotEmpty()) scope.launch { sheetState.expand() } },
-                onOpenFilters = { showFilters = true }, onOpenTime = { showTime = true },
+            // ── top: the search pill, opening into one glass card with search and quick filters ──
+            AnimatedContent(
+                targetState = searchOpen,
+                transitionSpec = {
+                    (fadeIn(tween(NexusMotion.MEDIUM)) togetherWith fadeOut(tween(NexusMotion.SHORT)))
+                        .using(SizeTransform(clip = false) { _, _ -> NexusMotion.layoutSpring() })
+                },
+                contentAlignment = Alignment.TopStart,
+                label = "search",
                 modifier = Modifier
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .padding(start = 12.dp, end = if (wide) 72.dp else 12.dp, top = 8.dp)
-                    .then(if (wide) Modifier.widthIn(max = 520.dp) else Modifier.fillMaxWidth())
-                    .onSizeChanged { topOverlayPx = it.height.toFloat() + with(density) { 20.dp.toPx() } + statusBarPx },
-            )
+                    .then(if (wide) Modifier.widthIn(max = 520.dp) else Modifier)
+                    .onSizeChanged { searchBottomPx = it.height.toFloat() + with(density) { 20.dp.toPx() } + statusBarPx },
+            ) { open ->
+                if (open) {
+                    SearchCard(
+                        ui = ui, vm = viewModel, haze = chromeHaze,
+                        onSubmit = { if (ui.resultIds.isNotEmpty()) scope.launch { sheetState.expand() } },
+                        onOpenFilters = { showFilters = true }, onOpenTime = { showTime = true },
+                        onCollapse = { searchOpen = false; focusSearch = false },
+                        autoFocus = focusSearch,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    SearchPill(
+                        ui = ui, haze = chromeHaze,
+                        onExpand = { focusSearch = true; searchOpen = true },
+                        onClear = viewModel::clearFilter, onOpenTime = { showTime = true },
+                    )
+                }
+            }
 
             // ── right: level switcher and the map tools ──
             Column(
                 Modifier
                     .align(Alignment.TopEnd)
                     .then(if (wide) Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = 8.dp, end = 12.dp)
-                        else Modifier.padding(top = with(density) { topOverlayPx.toDp() }, end = 12.dp)),
+                        else Modifier.padding(top = with(density) { searchBottomPx.toDp() }, end = 12.dp)),
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -453,18 +485,23 @@ fun MapScreen(
                     MapTool(Icons.Rounded.ViewInAr, stringResource(R.string.cd_open_3d)) { onOpenImmersive(levelId, ui.saved.selectedId) },
                     MapTool(Icons.Rounded.HelpOutline, stringResource(R.string.cd_legend)) { showLegend = true },
                 ))
+                // Wide: the sheet is a centred card, so recenter joins the column instead of riding on the sheet,
+                // where a short landscape screen put it on top of these tools.
+                if (wide) GlassRoundButton(chromeHaze, Icons.Rounded.CenterFocusStrong, stringResource(R.string.cd_reset_view), viewModel::resetView)
             }
 
-            // ── recenter: rides on top of the sheet and fades out when the sheet covers most of the map ──
-            val gap = with(density) { 60.dp.toPx() }
-            GlassRoundButton(
-                chromeHaze, Icons.Rounded.CenterFocusStrong, stringResource(R.string.cd_reset_view), onClick = viewModel::resetView,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(end = 12.dp)
-                    .offset { IntOffset(0, (sheetTop(sheetState, h - peekPx) - gap).roundToInt()) }
-                    .graphicsLayer { alpha = ((sheetTop(sheetState, h - peekPx) - h * 0.42f) / (h * 0.08f)).coerceIn(0f, 1f) },
-            )
+            // ── recenter (narrow): rides on top of the sheet and fades out when the sheet covers most of the map ──
+            if (!wide) {
+                val gap = with(density) { 60.dp.toPx() }
+                GlassRoundButton(
+                    chromeHaze, Icons.Rounded.CenterFocusStrong, stringResource(R.string.cd_reset_view), onClick = viewModel::resetView,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = 12.dp)
+                        .offset { IntOffset(0, (sheetTop(sheetState, h - peekPx) - gap).roundToInt()) }
+                        .graphicsLayer { alpha = ((sheetTop(sheetState, h - peekPx) - h * 0.42f) / (h * 0.08f)).coerceIn(0f, 1f) },
+                )
+            }
 
             // ── empty result ──
             AnimatedVisibility(

@@ -6,6 +6,9 @@
     <string name="map_cd">Venue map, %1$d objects on %2$s</string>
     <string name="search_hint">Search booths, exhibitors, talks…</string>
     <string name="cd_clear_search">Clear search</string>
+    <string name="search_open">Search</string>
+    <string name="cd_collapse_search">Collapse search</string>
+    <string name="cd_search_applied">%1$d results, %2$d conditions applied. Open search</string>
     <string name="cd_toggle_view">Switch between 2D plan and 2.5D model</string>
     <string name="cd_open_3d">Open immersive 3D view</string>
     <string name="cd_legend">Legend</string>

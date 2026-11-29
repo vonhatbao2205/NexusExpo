@@ -6,6 +6,9 @@
     <string name="map_cd">Bản đồ, %1$d địa điểm ở %2$s</string>
     <string name="search_hint">Tìm gian hàng, nhà triển lãm, sự kiện…</string>
     <string name="cd_clear_search">Xóa tìm kiếm</string>
+    <string name="search_open">Tìm kiếm</string>
+    <string name="cd_collapse_search">Thu gọn tìm kiếm</string>
+    <string name="cd_search_applied">%1$d kết quả, đang áp dụng %2$d điều kiện. Mở tìm kiếm</string>
     <string name="cd_toggle_view">Đổi giữa sơ đồ 2D và mô hình 2.5D</string>
     <string name="cd_open_3d">Mở chế độ tham quan 3D</string>
     <string name="cd_legend">Chú giải</string>
