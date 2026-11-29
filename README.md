@@ -56,7 +56,7 @@
   <tr>
     <td width="25%" valign="top">
       <h3>Một Canvas, 278 đối tượng</h3>
-      Gian, phòng, sân khấu và ảnh địa danh đều là hình vẽ trong <code>VenueCanvas</code>, không có View riêng cho từng đối tượng. Tầng L1 có 213 đối tượng, tầng L2 có 65.
+      Cả bản đồ là một lời gọi <code>Canvas()</code>: gian, phòng, sân khấu và ảnh địa danh đều là hình vẽ bên trong, không có View riêng cho từng đối tượng. Tầng L1 có 213 đối tượng, tầng L2 có 65.
     </td>
     <td width="25%" valign="top">
       <h3>Chạm đúng sau Pan và Zoom</h3>
@@ -67,8 +67,8 @@
       Canvas, bộ lọc và Bottom Sheet cùng đọc <code>MapViewModel</code>. Xoay máy vẫn giữ gian đang chọn, bộ lọc, tầng và vị trí camera.
     </td>
     <td width="25%" valign="top">
-      <h3>Trung vị 11 ms mỗi khung</h3>
-      Lớp nền được ghi thành display list, khi kéo chỉ dịch một texture. Đo khi kéo bản đồ trên vivo V2338A, Android 16, 120 Hz.
+      <h3>Trung vị 9 ms mỗi khung</h3>
+      Lớp nền được ghi thành display list, khi kéo chỉ dịch một texture. Đo khi kéo bản đồ ở mức chi tiết trên vivo V2338A, Android 16, bản 2.1.5.
     </td>
   </tr>
 </table>
@@ -235,31 +235,31 @@ Một chạm đưa camera về khung nhìn toàn tầng bằng chuyển động 
 
 ## Một Canvas cho toàn bộ sơ đồ
 
-Toàn bộ sơ đồ được vẽ trên một bề mặt Canvas duy nhất, `VenueCanvas`. Nó có đúng một bộ nhận cử chỉ, một camera (`MapCameraController`), một `HitTester` và một mô tả trợ năng ("Venue map, 213 objects on Expo Floor"). Gian hàng, phòng, sân khấu và ảnh địa danh là hình vẽ lấy từ cùng một `LevelFrame`: hình học nằm trong `ProjectedScene`, màu và trạng thái trong `MapRenderModel`. Không đối tượng nào có Button, View hay composable riêng, nên cũng không đối tượng nào tự nhận chạm.
-
-`Box` bọc ngoài không vẽ gì; nó chỉ cắt theo biên, gắn mô tả trợ năng và nhận cử chỉ. Bên trong, mỗi tầng được vẽ thành vài lớp chồng lên nhau, cùng hệ tọa độ và cùng camera:
-
-| Lớp | Vẽ gì | Vẽ lại khi nào |
-|---|---|---|
-| Nền | Mặt sàn, tuyến đường, các khối nhà theo thứ tự xa gần | Khi dữ liệu đổi hoặc zoom sang nấc mới. Lúc kéo, chỉ dịch một texture đã render sẵn |
-| Phát sáng | Tuyến đường mờ sáng (shader AGSL) | Chỉ có ban đêm, khi lịch trình có tuyến |
-| Chữ | Tên khu, mã gian, logo, ghim lịch trình và ghim gian đang chọn | Khi camera di chuyển; chữ đã được đo sẵn một lần cho cả tầng |
-| Hiệu ứng | Chấm LIVE, vòng định vị | Mỗi khung hình, nhưng chỉ khi có hoạt ảnh |
-
-Mỗi lớp được viết là `Spacer(Modifier.graphicsLayer { … }.drawBehind { … })`. Jetpack Compose cài đặt chính composable `Canvas()` theo đúng cách đó:
+Toàn bộ sơ đồ là một lời gọi `Canvas()` duy nhất trong `VenueCanvas`. Chính composable đó nhận cử chỉ (kéo, chụm, chạm, nhấn giữ) và mang mô tả trợ năng ("Venue map, 213 objects on Expo Floor"). Mọi gian hàng, phòng, sân khấu, ảnh địa danh, nhãn và ghim đều được vẽ trong khối vẽ của nó; không đối tượng nào có Button, View hay composable riêng. Hình học lấy từ `ProjectedScene`, màu và trạng thái từ `MapRenderModel`, cả hai gói trong `LevelFrame`, và hit-testing thử trên đúng những hình đó.
 
 ```kotlin
-// androidx/compose/foundation/Canvas.kt, nhánh androidx-main
-@Composable
-public fun Canvas(modifier: Modifier, onDraw: DrawScope.() -> Unit): Unit =
-    Spacer(modifier.drawBehind(onDraw))
+Canvas(
+    modifier = modifier.fillMaxSize().clipToBounds().mapGestures(controller, onTap, onLongPress),
+    contentDescription = contentDescription,
+) {
+    // tầng hiện tại: nền, phát sáng, chữ; khi đổi tầng thêm tầng cũ mờ dần; cuối cùng là hiệu ứng
+}
 ```
 
-Vì vậy mỗi lớp tương đương một lời gọi `Canvas()`, và cả bản đồ là một thành phần Canvas ghép từ vài lượt vẽ. Trên Android, các lệnh của `DrawScope` cuối cùng vẽ lên `android.graphics.Canvas` của nền tảng; hai chỗ trong mã còn gọi thẳng `nativeCanvas`, để vẽ bitmap bóng mềm và logo in nghiêng theo mái gian.
+Bên trong khối vẽ, mỗi loại nội dung giữ một bản ghi riêng (`GraphicsLayer`, tức một display list). Mỗi thay đổi chỉ ghi lại phần nó ảnh hưởng, phần còn lại được phát lại:
 
-Lớp được tách để mỗi loại thay đổi chỉ vẽ lại phần của nó: một nhịp của chấm LIVE vẽ lại vài hình tròn ở lớp hiệu ứng, còn 213 khối nhà ở lớp nền giữ nguyên. Nếu gộp cả bốn lớp vào một lời gọi `Canvas()`, mỗi nhịp như vậy sẽ phải vẽ lại toàn bộ bản đồ. Trong lúc đổi tầng, các lớp của tầng cũ được vẽ bên dưới tầng mới cho tới khi hiệu ứng trượt kết thúc.
+| Phần | Vẽ gì | Ghi lại khi nào |
+|---|---|---|
+| Nền | Mặt sàn, tuyến đường, các khối nhà theo thứ tự xa gần | Khi dữ liệu đổi hoặc zoom sang nấc mới. Lúc kéo, chỉ dịch một texture đã render sẵn |
+| Phát sáng | Tuyến đường mờ sáng (shader AGSL) | Mỗi khung, chỉ có ban đêm khi lịch trình có tuyến |
+| Chữ | Tên khu, mã gian, logo, ghim lịch trình và ghim gian đang chọn | Khi camera, dữ liệu tầng hoặc hiệu ứng rơi của ghim thay đổi; khung khác chỉ phát lại |
+| Hiệu ứng | Chấm LIVE, vòng định vị | Mỗi khung, chỉ khi có hoạt ảnh |
 
-[VenueCanvas.kt](app/src/main/java/com/nexus/expo/feature/map/render/VenueCanvas.kt) · [Canvas.kt của AndroidX](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/Canvas.kt#41) · [Chuỗi dựng hình](docs/ARCHITECTURE.md)
+Một nhịp của chấm LIVE vì vậy chỉ vẽ vài hình tròn và phát lại các bản ghi khác, còn một lần kéo ghi lại lớp chữ và dịch texture nền. Khi đổi tầng, tầng mới được vẽ đục và tầng cũ mờ dần phía trên nó, lấy từ texture nền và bản ghi chữ cuối cùng của chính nó, co giãn theo camera đang lướt. Các tầng được khóa theo id, nên tầng cũ không phải ghi lại gì.
+
+Trên Android, các lệnh của `DrawScope` cuối cùng vẽ lên `android.graphics.Canvas` của nền tảng; hai chỗ trong mã còn gọi thẳng `nativeCanvas`, để vẽ bitmap bóng mềm và logo in nghiêng theo mái gian.
+
+[VenueCanvas.kt](app/src/main/java/com/nexus/expo/feature/map/render/VenueCanvas.kt) · [BaseLayer.kt](app/src/main/java/com/nexus/expo/feature/map/render/BaseLayer.kt) · [Chuỗi dựng hình](docs/ARCHITECTURE.md)
 
 <a id="doi-chieu"></a>
 
@@ -278,7 +278,7 @@ Lớp được tách để mỗi loại thay đổi chỉ vẽ lại phần củ
 | 2.2 | Reset View mượt, không xóa bộ lọc hay lựa chọn | Camera bay về khung nhìn toàn tầng | [MapCameraController](app/src/main/java/com/nexus/expo/feature/map/render/MapCameraController.kt) |
 | 2.3 | Bottom Sheet thu gọn, mở rộng, cuộn được | Ba thẻ Khám phá, Chi tiết, Lịch trình | [MapSheetContent](app/src/main/java/com/nexus/expo/feature/map/sheet/MapSheetContent.kt) |
 | 2.3 | Định vị từ sheet, xóa từng mục, đồng bộ hai chiều | Chạm dòng để bay tới gian, xóa dòng thì số thứ tự trên bản đồ cập nhật ngay | [PlanTab](app/src/main/java/com/nexus/expo/feature/map/sheet/PlanTab.kt) |
-| 3.1 | Một bề mặt Canvas, dữ liệu tách khỏi lớp vẽ | `VenueCanvas` vẽ từ `LevelFrame`; dữ liệu nằm ở `Venue` và `MapUiState` | [Một Canvas](#mot-canvas) |
+| 3.1 | Một bề mặt Canvas, dữ liệu tách khỏi lớp vẽ | Một lời gọi `Canvas()` trong `VenueCanvas` vẽ toàn bộ sơ đồ từ `LevelFrame`; dữ liệu nằm ở `Venue` và `MapUiState` | [Một Canvas](#mot-canvas) |
 | 3.2 | Chuyển đổi tọa độ màn hình và bản đồ | Phép chiếu 2.5D và camera `screen = q·s + o` cùng phép đảo | [Tọa độ](#toa-do) |
 | 3.3 | Tách dữ liệu, trạng thái, lớp vẽ; giữ trạng thái khi xoay | `MapSavedState` trong `SavedStateHandle`; giao diện dọc và ngang | [Quản lý trạng thái](#trang-thai) |
 | 3.4 | Không tạo lại đối tượng nặng khi vẽ, chỉ vẽ lại khi cần | `PathPool`, nét vẽ và chữ tính sẵn, lớp nền ghi thành display list | [Hiệu năng](#hieu-nang) |
@@ -557,7 +557,16 @@ Các lớp vẽ của bản đồ được mô tả ở mục [Một Canvas cho 
 - Thanh tìm kiếm và các nút nổi là kính mờ (Haze) khi bản đồ đứng yên, và tạm dùng nền đặc khi bản đồ đang chuyển động để không phải làm mờ lại bản đồ mỗi khung hình.
 - Việc lập tuyến chạy trên `Dispatchers.Default`, logo được giải mã trên `Dispatchers.IO`, còn engine 3D chỉ tồn tại trong màn hình 3D.
 
-Đo bằng `dumpsys gfxinfo` trên điện thoại vivo V2338A (Android 16, 120 Hz, bản release) khi kéo bản đồ ở mức chi tiết: trung vị 11 ms một khung, 1,9 % khung hình giật. Bản trước nâng cấp hình ảnh v3 đo cùng cách là 23 ms và 20 %. [Chuỗi dựng hình và bảng mức chi tiết](docs/ARCHITECTURE.md) · [Các lớp vẽ](app/src/main/java/com/nexus/expo/feature/map/render/MapDrawing.kt) · [MapScreen](app/src/main/java/com/nexus/expo/feature/map/MapScreen.kt)
+Đo bằng `dumpsys gfxinfo` trên điện thoại vivo V2338A (Android 16, bản release) khi kéo bản đồ ở mức chi tiết: sau đợt nâng cấp hình ảnh v3, trung vị 11 ms một khung và 1,9 % khung giật, so với 23 ms và 20 % trước đợt đó. Khi gộp bản đồ về một `Canvas()` ở bản 2.1.5, một script điều khiển qua `adb` chạy cùng chuỗi thao tác trên 2.1.4 và 2.1.5 xen kẽ nhau (7 vòng mỗi bản, đổi tầng 3 vòng) và đọc `framestats` của từng khung:
+
+| Thao tác | 2.1.4 | 2.1.5 |
+|---|---|---|
+| Kéo bản đồ ở mức chi tiết | 10 ms, p99 28 ms, 0,9 % giật | 9 ms, p99 26 ms, 0,8 % giật |
+| Kéo ban đêm, có tuyến phát sáng | 13 ms, p99 44 ms, 1,7 % giật | 13 ms, p99 31 ms, 1,1 % giật |
+| Chọn và bỏ chọn gian | 11 ms, p90 69 ms, 19 % giật | 14 ms, p90 32 ms, 6,7 % giật |
+| Đổi tầng L1 và L2 qua lại | 30 ms, p90 133 ms, 64 % giật | 14 ms, p90 109 ms, 38 % giật |
+
+Số đầu mỗi ô là trung vị thời gian một khung, "giật" là tỷ lệ khung trễ hạn theo `gfxinfo`. Ghi lệnh vẽ trên luồng UI mất khoảng 0,4 ms một khung ở cả hai bản. Khi chọn gian, bản 2.1.5 vẽ được nhiều hơn khoảng 25 % số khung trong cùng thời gian, nên trung vị cao hơn một chút nhưng ít khung giật hơn nhiều. Đổi tầng nhanh hơn vì tầng cũ giữ bản ghi và mờ dần từ texture của nó; vẫn còn khung chậm vì tầng mới phải vẽ đầy đủ trong lúc camera zoom. Lúc đứng yên, phần việc của ứng dụng ở hai bản như nhau; tổng thời gian khung khi đó thay đổi theo cách hệ thống điều nhịp màn hình (60 hoặc 120 Hz) ngay trong cùng một bản, nên không dùng để so. [Chuỗi dựng hình và bảng mức chi tiết](docs/ARCHITECTURE.md) · [Các lớp vẽ](app/src/main/java/com/nexus/expo/feature/map/render/MapDrawing.kt) · [MapScreen](app/src/main/java/com/nexus/expo/feature/map/MapScreen.kt) · [Script đo](tools/perf/map_frames.py)
 
 Trong bản debug, JankStats ghi thời lượng khung hình bị giật vào Logcat với nhãn `NexusJank` khi ứng dụng đang hiển thị. Trên đồ thị dùng trong lần đo JVM, việc tái sử dụng bộ nhớ cho hàng đợi ưu tiên của bộ định tuyến Kotlin giảm trung vị thời gian tính lịch trình 10 điểm từ 385,668 µs xuống 204,808 µs. Báo cáo ghi rõ phiên bản dữ liệu và cách lặp phép đo. [JankReporter](app/src/main/java/com/nexus/expo/core/JankReporter.kt) · [Kết quả định tuyến và kiểm tra R8](docs/perf/FINDINGS.md) · [Báo cáo độ ổn định của Compose](docs/perf/COMPOSE_STABILITY.md)
 
@@ -578,7 +587,7 @@ Claude Code (Anthropic, mô hình Claude Opus 5.5) là agent chính: phân tích
 | Bản dịch tiếng Việt, test ViewModel, 216 logo đơn vị | Codex | [values-vi](app/src/main/res/values-vi/strings.xml) · [MapViewModelTest](app/src/test/java/com/nexus/expo/feature/map/MapViewModelTest.kt) · [logos](app/src/main/assets/logos) |
 | Đợt v2: bảo mật backend, đo hiệu năng bản release, khởi động, ảnh chuẩn Roborazzi | Codex | [migration](supabase/migrations/20261126120000_hardening.sql) · [baselineprofile](baselineprofile) · [ảnh chuẩn](docs/perf/SCREENSHOTS.md) |
 | Đợt v3: sàn và ánh sáng, ảnh địa danh, hình khối công trình; Claude Code ghép và tối ưu | 3 agent Codex, Claude Code | [ZoneFloors](app/src/main/java/com/nexus/expo/feature/map/render/ZoneFloors.kt) · [LandmarkMarkers](app/src/main/java/com/nexus/expo/feature/map/render/LandmarkMarkers.kt) · [BuildingFaces](core/map-engine/src/main/kotlin/com/nexus/expo/mapengine/BuildingFaces.kt) |
-| Video showcase, README này, sửa lỗi ô tìm kiếm | Claude Code | [tools/showcase](tools/showcase/README.md) · [QueryField](core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/component/QueryField.kt) |
+| Video showcase, README này, sửa lỗi ô tìm kiếm, gộp bản đồ về một `Canvas()` | Claude Code | [tools/showcase](tools/showcase/README.md) · [QueryField](core/designsystem/src/main/kotlin/com/nexus/expo/designsystem/component/QueryField.kt) · [VenueCanvas](app/src/main/java/com/nexus/expo/feature/map/render/VenueCanvas.kt) |
 
 Kết quả của AI có lỗi, và phần lớn được bắt bằng test, bằng cách đo hoặc khi sinh viên dùng thử:
 
