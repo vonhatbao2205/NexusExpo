@@ -26,6 +26,17 @@ jobs:
           name: nexus-expo-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      # The console only shows the failing line; the XML results keep the assertion message and stack trace.
+      - name: Keep unit test reports of a failed run
+        uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: unit-test-reports
+          path: |
+            **/build/test-results/
+            **/build/reports/tests/
+          if-no-files-found: ignore
+          retention-days: 14
 
   rust:
     runs-on: ubuntu-latest
