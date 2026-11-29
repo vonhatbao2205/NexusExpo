@@ -275,6 +275,9 @@ internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, n
         // roof decals appear once they are about 12 dp wide on screen
         val minDecal = MIN_DECAL_DP * st.density / cam.scale
         val dayPlate = Color.White.copy(alpha = 0.9f)
+        // visible part of the scene: decals off screen are skipped (paths are cheap, bitmap draws are not)
+        val viewL = cam.toSceneX(0f); val viewR = cam.toSceneX(size.width)
+        val viewT = cam.toSceneY(0f); val viewB = cam.toSceneY(size.height)
         for (idx in scene.items.indices) {
             val item = scene.items[idx]
             val k = item.objectIndex
@@ -328,7 +331,8 @@ internal fun DrawScope.drawBase(frame: LevelFrame, cam: Camera, p: MapPalette, n
                 if (tilted) drawPath(topPath, p.topEdge, alpha = a, style = st.hair)
                 else drawPath(topPath, r.side[k], alpha = 0.55f * a, style = st.hair)
             }
-            if (dressing.showsDecal(k, minDecal)) {
+            val ib = item.bounds
+            if (dressing.showsDecal(k, minDecal) && ib.right > viewL && ib.left < viewR && ib.bottom > viewT && ib.top < viewB) {
                 val logo = frame.logos[k]
                 if (logo != null) {
                     // by day a faint panel, by night a lit sign; on the saturated selected roof a white panel
