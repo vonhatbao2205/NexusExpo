@@ -14,22 +14,25 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import com.nexus.expo.mapengine.FaceRole
 import com.nexus.expo.mapengine.ProjectedScene
+import com.nexus.expo.mapengine.SceneRect
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /** Lighting follows the projected architecture. The camera only scales the already shaded faces. */
-internal class MapLighting(scene: ProjectedScene, paths: ScenePaths, render: MapRenderModel) {
+internal class MapLighting(scene: ProjectedScene, paths: ScenePaths, render: MapRenderModel, palette: MapPalette) {
+    // The Ring is split for depth sorting. Its roof shares one gradient across all sectors.
+    private val ringRoof = scene.items.asSequence().filter { it.objectIndex < 0 }.map { it.bounds }
+        .reduceOrNull(SceneRect::union)?.let { roofLight(it, palette.ring) } ?: unused
+
     val faces: Array<Array<Brush>> = Array(scene.items.size) { i ->
         val item = scene.items[i]
         val k = item.objectIndex
-        if (k < 0) emptyArray() else Array(item.faces.size) { f ->
+        val side = if (k < 0) palette.ringSide else render.side[k]
+        Array(item.faces.size) { f ->
             val face = item.faces[f]
             when (face.role) {
-                FaceRole.TOP -> {
-                    val b = ProjectedScene.boundsOf(face.points)
-                    ramp(b.left, b.top, b.right, b.bottom, render.top[k].shade(1.12f), render.top[k].shade(0.92f))
-                }
-                FaceRole.SIDE -> wallLight(face.points, render.side[k].shade(face.shade))
+                FaceRole.TOP -> if (k < 0) ringRoof else roofLight(ProjectedScene.boundsOf(face.points), render.top[k])
+                FaceRole.SIDE -> wallLight(face.points, side.shade(face.shade))
                 else -> unused
             }
         }
@@ -65,10 +68,16 @@ internal class MapLighting(scene: ProjectedScene, paths: ScenePaths, render: Map
         }
     }
 
-    /** The lower two vertices describe the sill. Project the upper edge onto its normal so the dark
-     * band follows the foot of even a steeply receding wall. */
+    private fun roofLight(b: SceneRect, color: Color): Brush =
+        ramp(b.left, b.top, b.right, b.bottom, color.shade(1.12f), color.shade(0.92f))
+
+    /** On a quad the first edge is the sill. Its normal keeps the dark band parallel to the foot
+     * of the wall even on a steep angle. Other profiles get a vertical falloff. */
     private fun wallLight(p: FloatArray, color: Color): Brush {
-        if (p.size != 8) return SolidColor(color)
+        if (p.size != 8) {
+            val bounds = ProjectedScene.boundsOf(p)
+            return ramp(bounds.left, bounds.bottom, bounds.left, bounds.top, color.shade(0.72f), color.shade(1.04f), color)
+        }
         val dx = p[2] - p[0]
         val dy = p[3] - p[1]
         val length = hypot(dx, dy)

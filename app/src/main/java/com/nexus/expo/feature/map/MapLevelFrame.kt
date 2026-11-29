@@ -10,6 +10,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import com.nexus.expo.feature.map.render.BoothDressing
 import com.nexus.expo.feature.map.render.LevelFrame
 import com.nexus.expo.feature.map.render.MapLabels
+import com.nexus.expo.feature.map.render.MapPalette
 import com.nexus.expo.feature.map.render.MapRenderModel
 import com.nexus.expo.feature.map.render.PathPool
 import com.nexus.expo.feature.map.render.ScenePaths
@@ -71,7 +72,7 @@ internal fun rememberLevelFrame(ui: MapUiState, levelId: Int, tilt: Float, lift:
         }
     }
     return remember(scene, paths, render, labels, logos, routeMarks, dressing) {
-        LevelFrame(scene, paths, render, labels, logos, routeMarks, dressing)
+        LevelFrame(scene, paths, render, labels, logos, routeMarks, dressing, MapPalette.blend(nightStep))
     }
 }
 

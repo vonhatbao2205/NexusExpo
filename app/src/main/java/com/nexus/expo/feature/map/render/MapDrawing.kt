@@ -161,10 +161,11 @@ internal fun MapRenderModel.zoneColorOf(zoneId: String?): Color = zoneId?.let { 
 
 /** Scenery, route and extruded objects in painter's order, all under the camera transform. */
 internal fun DrawScope.drawBase(
-    frame: LevelFrame, cam: Camera, p: MapPalette, night: Float, st: MapStrokes, floors: ZoneFloors, lighting: MapLighting,
+    frame: LevelFrame, cam: Camera, p: MapPalette, night: Float, st: MapStrokes, floors: ZoneFloors,
 ) {
     val scene = frame.scene
     val paths = frame.paths
+    val lighting = frame.lighting
     val r = frame.render
     st.update(cam.scale)
     drawRect(p.backdrop)
@@ -182,7 +183,7 @@ internal fun DrawScope.drawBase(
         }
         for (i in paths.ground.indices) {
             val d = scene.ground[i].first.decor
-            val path = paths.ground[i]
+            val path = floors.outline(i, paths.ground[i])
             val zone = d.zoneId
             when (d.kind) {
                 DecorKind.SITE -> {
@@ -260,8 +261,7 @@ internal fun DrawScope.drawBase(
                 for (f in item.faces.indices) {
                     val face = item.faces[f]
                     when (face.role) {
-                        FaceRole.SIDE -> drawPath(fp[f], p.ringSide.shade(face.shade))
-                        FaceRole.TOP -> drawPath(fp[f], p.ring)
+                        FaceRole.SIDE, FaceRole.TOP -> drawPath(fp[f], lighting.faces[idx][f])
                         else -> Unit
                     }
                 }

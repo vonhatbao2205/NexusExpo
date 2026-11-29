@@ -19,13 +19,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.DrawStyle
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
 import androidx.core.graphics.ColorUtils
-import com.nexus.expo.designsystem.theme.NexusTheme
 import com.nexus.expo.mapengine.HitTester
 import com.nexus.expo.mapengine.ProjectedScene
-import com.nexus.expo.mapengine.Projection
-import com.nexus.expo.mapengine.SceneModel
 import com.nexus.expo.model.venue.DecorKind
 import com.nexus.expo.model.venue.ZoneTheme
 import kotlin.math.PI
@@ -37,7 +35,21 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 @Composable
-internal fun rememberZoneFloors(scene: ProjectedScene, density: Float, night: Float): ZoneFloors {
+internal fun rememberFloorTiles(density: Float, night: Float): FloorTiles {
+    val step = (night * 6f).roundToInt() / 6f
+    return remember(density, step) { FloorTiles(density, step) }
+}
+
+/** Both levels use this cache during a cross-fade. Unvisited floors need no bitmaps. */
+internal class FloorTiles(private val density: Float, val night: Float) {
+    private val tiles = arrayOfNulls<FloorTile>(ZoneTheme.entries.size)
+
+    operator fun get(theme: ZoneTheme): FloorTile =
+        tiles[theme.ordinal] ?: floorTile(theme, density, night).also { tiles[theme.ordinal] = it }
+}
+
+@Composable
+internal fun rememberZoneFloors(scene: ProjectedScene, tiles: FloorTiles): ZoneFloors {
     val model = scene.model
     val themes = remember(model) {
         val carpet = model.ground.firstOrNull { it.kind == DecorKind.FLOOR &&
@@ -56,14 +68,9 @@ internal fun rememberZoneFloors(scene: ProjectedScene, density: Float, night: Fl
             }
         }
     }
-    val nightStep = (night * 6f).roundToInt() / 6f
-    val ink = if (NexusTheme.colors.isDark) 1f else nightStep
-    val tiles = remember(model, density, ink, nightStep) {
-        themes.filterNotNull().distinct().associateWith { floorTile(it, density, ink, nightStep) }
-    }
     val projection = scene.projection
-    return remember(tiles, projection.tiltDeg, projection.rotationDeg) {
-        ZoneFloors(model, projection, themes, tiles, ink)
+    return remember(model, tiles, projection.tiltDeg, projection.rotationDeg) {
+        ZoneFloors(scene, themes, tiles)
     }
 }
 
@@ -72,12 +79,17 @@ internal class FloorTile(val bitmap: Bitmap, val metres: Float)
 /** Each tile is in floor metres. Compose applies the camera after the shader's tile-to-world and
  * world-to-scene transforms, so tilt, pinches and pans move the finish with its floor. */
 internal class ZoneFloors(
-    model: SceneModel, projection: Projection, themes: List<ZoneTheme?>, tiles: Map<ZoneTheme, FloorTile>, ink: Float,
+    scene: ProjectedScene, themes: List<ZoneTheme?>, tiles: FloorTiles,
 ) {
-    private class Finish(val surface: Brush, val inlay: Path?, val color: Color, val style: DrawStyle, val wash: Color)
+    private class Finish(
+        val surface: Brush, val contours: Path?, val inlay: Path?, val color: Color, val style: DrawStyle, val wash: Color,
+    )
     private val ground: Array<Finish?>
 
     init {
+        val model = scene.model
+        val projection = scene.projection
+        val ink = tiles.night
         val toScene = Matrix().apply {
             setValues(floatArrayOf(projection.cosPhi, -projection.sinPhi, projection.sceneX(0f, 0f),
                 projection.sinPhi * projection.cosTilt, projection.cosPhi * projection.cosTilt, projection.sceneY(0f, 0f),
@@ -92,7 +104,7 @@ internal class ZoneFloors(
             val zone = d.decor.zoneId?.let { model.venue.zoneById[it] }
             val anchor = zone?.labelAnchor
             val angle = if (anchor == null) 0f else Math.toDegrees(atan2(anchor.y - cy, anchor.x - cx).toDouble()).toFloat()
-            val tile = tiles.getValue(theme)
+            val tile = tiles[theme]
             val metresPerPixel = tile.metres / tile.bitmap.width
             val matrix = Matrix().apply {
                 setScale(metresPerPixel, metresPerPixel)
@@ -117,16 +129,37 @@ internal class ZoneFloors(
                     lerp(Color.White, Color(0xFF818CA2), ink).copy(alpha = 0.36f)
                 else -> Color.Transparent
             }
-            Finish(surface, inlay?.asComposePath(), color, if (theme == ZoneTheme.CORE) Stroke(0.12f) else Fill, wash)
+            Finish(surface, ringContours(scene.ground[i].second), inlay?.asComposePath(), color,
+                if (theme == ZoneTheme.CORE) Stroke(0.12f) else Fill, wash)
         }
     }
+
+    fun outline(i: Int, polygon: Path): Path = ground[i]?.contours ?: polygon
 
     fun fill(scope: DrawScope, i: Int, path: Path, fallback: Color) = with(scope) {
         val finish = ground[i]
         if (finish == null) drawPath(path, fallback) else {
             drawPath(path, finish.surface)
             if (finish.wash.alpha > 0) drawPath(path, finish.wash)
-            if (finish.inlay != null) drawPath(finish.inlay, finish.color, style = finish.style)
+            if (finish.inlay != null) clipPath(path) { drawPath(finish.inlay, finish.color, style = finish.style) }
+        }
+    }
+}
+
+/** The venue joins the outer and inner loops of an annulus with a return edge. Split the loops
+ * before stroking the floor so the border doesn't draw a line across the decking or carpet. */
+private fun ringContours(p: FloatArray): Path? {
+    val last = p.size - 2
+    val join = (6 until last - 6 step 2).firstOrNull { k ->
+        p[k] == p[0] && p[k + 1] == p[1] && p[k + 2] == p[last] && p[k + 3] == p[last + 1]
+    } ?: return null
+    return Path().apply {
+        for (k in p.indices step 2) {
+            when (k) {
+                0, join + 2 -> moveTo(p[k], p[k + 1])
+                join, last -> close()
+                else -> lineTo(p[k], p[k + 1])
+            }
         }
     }
 }
@@ -191,7 +224,7 @@ private fun plankSeams(points: FloatArray, cx: Float, cy: Float): AndroidPath {
 /** Artwork uses a 120-unit square. Each finish has its own repeat length in metres. */
 private const val TILE = 120f
 
-private fun floorTile(theme: ZoneTheme, density: Float, ink: Float, night: Float): FloorTile {
+private fun floorTile(theme: ZoneTheme, density: Float, night: Float): FloorTile {
     val metres = when (theme) {
         ZoneTheme.SPACE -> 28f
         ZoneTheme.DIGITAL_ARTS -> 32f
@@ -202,7 +235,7 @@ private fun floorTile(theme: ZoneTheme, density: Float, ink: Float, night: Float
     }
     val px = (metres * (10f * density).coerceIn(12f, 24f)).roundToInt()
     val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
-    val tile = TilePainter(Canvas(bitmap).apply { scale(px / TILE, px / TILE) }, ink, night)
+    val tile = TilePainter(Canvas(bitmap).apply { scale(px / TILE, px / TILE) }, night)
     with(tile) {
         when (theme) {
             ZoneTheme.SPACE -> space()
@@ -220,13 +253,13 @@ private fun floorTile(theme: ZoneTheme, density: Float, ink: Float, night: Float
     return FloorTile(bitmap, metres)
 }
 
-private class TilePainter(val canvas: Canvas, val ink: Float, val night: Float) {
+private class TilePainter(val canvas: Canvas, val night: Float) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val random = Random(913)
 
     // Native ARGB colours here are the inks of the material, independent of exhibitor brand colours.
     private fun color(day: Int, dark: Int): Int =
-        ColorUtils.blendARGB(ColorUtils.setAlphaComponent(day, 255), ColorUtils.setAlphaComponent(dark, 255), ink)
+        ColorUtils.blendARGB(ColorUtils.setAlphaComponent(day, 255), ColorUtils.setAlphaComponent(dark, 255), night)
 
     private fun line(x: Float, y: Float, x2: Float, y2: Float, rgb: Int, width: Float) {
         paint.color = rgb

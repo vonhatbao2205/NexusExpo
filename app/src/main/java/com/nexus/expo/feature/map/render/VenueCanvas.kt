@@ -85,9 +85,11 @@ class LevelFrame(
     val routeMarks: FloatArray,
     /** Roof decals and fascia bands of the exhibitor stands. */
     val dressing: BoothDressing,
+    palette: MapPalette,
 ) {
     val model: SceneModel get() = scene.model
     val hitTester = HitTester(scene)
+    internal val lighting = MapLighting(scene, paths, render, palette)
 }
 
 /** "Locating" ripple played where a fly-to lands: [progress] runs 0 → 1 once per [trigger]. */
@@ -134,6 +136,7 @@ fun VenueCanvas(
 ) {
     val density = LocalDensity.current.density
     val palette = remember(night) { MapPalette.blend(night) }
+    val floorTiles = rememberFloorTiles(density, night)
     val icons = rememberMapIcons()
     val white = remember { ColorFilter.tint(Color.White) }
     val strokes = remember(density) { MapStrokes(density) }
@@ -174,7 +177,7 @@ fun VenueCanvas(
                 },
             ),
     ) {
-        val layers = LayerInputs(controller, palette, night, density, icons, white, strokes, shapes, rects, visible)
+        val layers = LayerInputs(controller, palette, night, density, icons, white, strokes, shapes, rects, visible, floorTiles)
         if (outgoing != null) {
             LevelLayers(outgoing, layers, pinDrop = null) {
                 val t = levelShift.value
@@ -218,17 +221,17 @@ private class LayerInputs(
     val shapes: MapShapes,
     val rects: LabelRects,
     val visible: Boolean,
+    val floorTiles: FloorTiles,
 )
 
 @Composable
 private fun LevelLayers(frame: LevelFrame, l: LayerInputs, pinDrop: State<Float>?, layer: GraphicsLayerScope.() -> Unit) {
-    val floors = rememberZoneFloors(frame.scene, l.density, l.night)
-    val lighting = remember(frame.scene, frame.paths, frame.render) { MapLighting(frame.scene, frame.paths, frame.render) }
+    val floors = rememberZoneFloors(frame.scene, l.floorTiles)
     Spacer(
         Modifier
             .fillMaxSize()
             .graphicsLayer(layer)
-            .drawBehind { if (l.visible) drawBase(frame, l.controller.camera, l.palette, l.night, l.strokes, floors, lighting) },
+            .drawBehind { if (l.visible) drawBase(frame, l.controller.camera, l.palette, l.night, l.strokes, floors) },
     )
     if (pinDrop != null && l.night > 0.05f && frame.paths.route.isNotEmpty()) RouteGlow(frame, l, layer)
     Spacer(
