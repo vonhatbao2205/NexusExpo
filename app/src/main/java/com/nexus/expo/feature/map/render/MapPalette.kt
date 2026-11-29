@@ -43,6 +43,8 @@ data class MapPalette(
     val closedSide: Color,
     val primary: Color,
     val routeCasing: Color,
+    val glass: Color,
+    val glassGlint: Color,
 ) {
     companion object {
         val Day = MapPalette(
@@ -55,6 +57,7 @@ data class MapPalette(
             topEdge = Color(0xB3FFFFFF), outline = Color(0xFFC9CFDB), label = Color(0xFF0D1220), labelSoft = Color(0xFF4A5367),
             chip = Color(0xFFFFFFFF), serviceTop = Color(0xFFE6E9F1), serviceSide = Color(0xFFC3CAD8),
             closedTop = Color(0xFFE6E8EE), closedSide = Color(0xFFC9CDD6), primary = Color(0xFF4353FF), routeCasing = Color(0xFFFFFFFF),
+            glass = Color(0xFF528BA5), glassGlint = Color(0xFFEAFBFF),
         )
         val Night = MapPalette(
             backdrop = Color(0xFF07090F), site = Color(0xFF0D1018), siteEdge = Color(0xFF1C2130),
@@ -66,6 +69,7 @@ data class MapPalette(
             topEdge = Color(0x33FFFFFF), outline = Color(0xFF2C3346), label = Color(0xFFF3F5FA), labelSoft = Color(0xFFA9B1C4),
             chip = Color(0xFF171B26), serviceTop = Color(0xFF262C3C), serviceSide = Color(0xFF181C28),
             closedTop = Color(0xFF1C2130), closedSide = Color(0xFF131722), primary = Color(0xFF7C88FF), routeCasing = Color(0xFF0D1018),
+            glass = Color(0xFF396984), glassGlint = Color(0xFF8DD8EA),
         )
 
         fun blend(t: Float): MapPalette {
@@ -83,6 +87,7 @@ data class MapPalette(
                 c(d.topEdge, n.topEdge), c(d.outline, n.outline), c(d.label, n.label), c(d.labelSoft, n.labelSoft),
                 c(d.chip, n.chip), c(d.serviceTop, n.serviceTop), c(d.serviceSide, n.serviceSide),
                 c(d.closedTop, n.closedTop), c(d.closedSide, n.closedSide), c(d.primary, n.primary), c(d.routeCasing, n.routeCasing),
+                c(d.glass, n.glass), c(d.glassGlint, n.glassGlint),
             )
         }
 
