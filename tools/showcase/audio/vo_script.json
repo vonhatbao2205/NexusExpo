@@ -1,0 +1,98 @@
+[
+  {
+    "id": "v01",
+    "text": "Nexus Expo là bản đồ tương tác của một triển lãm công nghệ ba ngày ở Thủ Thiêm, gồm hai tầng và hai trăm bảy mươi tám đối tượng."
+  },
+  {
+    "id": "v02",
+    "text": "Cả hai tầng được vẽ trên một Canvas duy nhất, không gian nào là một Button hay View riêng. Mỗi khu có màu, lối đi và nhãn riêng, nên ở mức zoom mặc định đã nhận ra được bố cục."
+  },
+  {
+    "id": "v03",
+    "text": "Kéo một ngón tay để di chuyển sơ đồ."
+  },
+  {
+    "id": "v04",
+    "text": "Phạm vi kéo có giới hạn: dù kéo mạnh, tâm khung nhìn vẫn nằm trên bản đồ, nên sơ đồ không trôi hẳn khỏi màn hình."
+  },
+  {
+    "id": "v05",
+    "text": "Chụm hai ngón để phóng to và thu nhỏ. Điểm nằm giữa hai ngón tay đứng yên trong suốt cử chỉ."
+  },
+  {
+    "id": "v06",
+    "text": "Tỷ lệ được giới hạn ở cả hai đầu. Khi phóng gần, mỗi gian hiện logo, tên đơn vị và lĩnh vực trưng bày."
+  },
+  {
+    "id": "v07",
+    "text": "Chạm vào một gian để chọn: gian nâng lên, viền xanh và hiện ghim tên. Chạm lại để bỏ chọn, gian trở về đúng trạng thái cũ, các gian khác không đổi."
+  },
+  {
+    "id": "v08",
+    "text": "Sau khi kéo và phóng to, chạm sát mép vẫn trúng đúng đối tượng. Mỗi điểm chạm được đổi từ tọa độ màn hình sang tọa độ bản đồ, có tính đến tỷ lệ và độ dời của camera."
+  },
+  {
+    "id": "v09",
+    "text": "Mỗi đối tượng có nhiều trạng thái: còn chỗ, sắp đầy với viền vàng, hết chỗ gạch chéo, và tạm đóng nét đứt."
+  },
+  {
+    "id": "v10",
+    "text": "Kéo đồng hồ mô phỏng, trạng thái thay đổi theo giờ. Bảng chú giải giải thích mọi màu và ký hiệu, mở ra mà không che khuất bản đồ."
+  },
+  {
+    "id": "v11",
+    "text": "Tìm theo mã gian, tên đơn vị hay sản phẩm. Đối tượng không khớp được làm mờ, số kết quả hiện ngay trên ô tìm kiếm. Chạm một kết quả, camera bay tới đúng gian."
+  },
+  {
+    "id": "v12",
+    "text": "Bộ lọc theo khu, loại và trạng thái có thể kết hợp với nhau. Điều kiện đang áp dụng luôn hiển thị, xóa một chạm là trở về đầy đủ. Khi không có kết quả, ứng dụng báo rõ ràng."
+  },
+  {
+    "id": "v13",
+    "text": "Bottom Sheet thu gọn hiển thị tóm tắt: mã, tên và trạng thái của đối tượng đang chọn. Kéo lên để xem chi tiết, nội dung cuộn được và vẫn chừa lại bản đồ."
+  },
+  {
+    "id": "v14",
+    "text": "Nhấn giữ một gian để thêm vào lịch trình, số thứ tự hiện ngay trên Canvas. Chọn một dòng trong danh sách, camera định vị đúng gian. Xóa một dòng, bản đồ cập nhật tức thì. Đồng bộ hai chiều."
+  },
+  {
+    "id": "v15",
+    "text": "Reset View đưa camera về vị trí và tỷ lệ mặc định bằng một chuyển động mượt, giữ nguyên bộ lọc và đối tượng đang chọn."
+  },
+  {
+    "id": "v16",
+    "text": "Xoay ngang thiết bị: đối tượng đang chọn, bộ lọc, lịch trình và cả góc nhìn camera đều được giữ nguyên. Giao diện chuyển sang bố cục ngang."
+  },
+  {
+    "id": "v18",
+    "text": "Chuyển giữa mặt bằng hai chiều và mô hình hai phẩy năm chiều. Đổi tầng với hiệu ứng trượt. Tầng trên là Summit Level, với hội trường và mười hai phòng họp."
+  },
+  {
+    "id": "v19",
+    "text": "Lịch trình tính đường đi bộ qua từng tầng. Nút Tối ưu thứ tự gọi lõi Rust, giữ đúng giờ các phiên và rút ngắn quãng đường."
+  },
+  {
+    "id": "v20",
+    "text": "Sau mười tám giờ ba mươi, hoặc khi bật chủ đề tối, bản đồ chuyển sang bảng màu đêm và tuyến đường phát sáng. Mô hình ba chiều dựng bằng Filament, xoay được và tách được hai tầng."
+  },
+  {
+    "id": "v21",
+    "text": "Lịch chương trình theo từng giờ, đăng ký phiên hoặc vào danh sách chờ. Danh bạ hai trăm mười sáu đơn vị, lọc theo khu và tìm nhanh bằng dải chữ cái."
+  },
+  {
+    "id": "v22",
+    "text": "Thẻ vào cổng có dải màu hologram đổi theo độ nghiêng điện thoại. Mã QR nằm trên lớp hiệu ứng nên vẫn dễ quét."
+  },
+  {
+    "id": "v23",
+    "text": "Lịch trình và đăng ký đồng bộ qua Supabase. Giao diện có tiếng Anh và tiếng Việt, chủ đề sáng và tối."
+  },
+  {
+    "id": "v24",
+    "text": "Bên dưới, dữ liệu, trạng thái và lớp vẽ được tách riêng. Hơn bốn nghìn lần chạm được kiểm thử tự động. Trên điện thoại thật, mỗi khung hình khi kéo bản đồ mất trung vị mười một mili giây."
+  },
+  {
+    "id": "v25",
+    "text": "Nexus Expo. Cảm ơn thầy cô và các bạn đã theo dõi."
+  }
+]
