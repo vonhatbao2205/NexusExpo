@@ -2,7 +2,7 @@
 
 Claude Code (Anthropic, mô hình Claude Opus 5.5) là agent chính: phân tích đề, chọn kiến trúc, viết bản đồ, giao diện, phần tích hợp, chạy thử trên emulator và điện thoại, và điều phối các agent khác. Các agent OpenAI Codex CLI (mô hình `gpt-6.2-astra`, mức suy luận cao, riêng đợt v3 dùng mức rất cao `xhigh`) nhận những phần việc tách riêng, mỗi phần có một brief trong `docs/agents`. Ở đợt đầu, Claude Code chạy Codex bằng `codex exec` trong checkout chính; từ đợt v2, mỗi agent Codex làm trong một worktree riêng do Orca tạo và gửi báo cáo về qua hộp thư của Orca. Claude Code còn dùng các công cụ qua MCP: Mobbin để tham khảo mẫu giao diện, Supabase để tạo schema, nạp dữ liệu, kiểm tra advisor và log, cùng các lệnh `adb` để chụp màn hình và đo khung hình, Blender (chạy không giao diện) để dựng mô hình 3D và ảnh địa danh. [Quy tắc chung cho agent](agents/AGENT_RULES.md)
 
-Tổng cộng có 4 phiên Claude Code và 23 phiên Codex làm việc trên dự án, liệt kê ở mục [Các phiên làm việc](#các-phiên-làm-việc). Giờ ghi theo giờ Việt Nam (UTC+7).
+Tổng cộng có 5 phiên Claude Code và 25 phiên Codex làm việc trên dự án, liệt kê ở mục [Các phiên làm việc](#các-phiên-làm-việc). Giờ ghi theo giờ Việt Nam (UTC+7).
 
 ## Các phiên làm việc
 
@@ -11,7 +11,8 @@ Tổng cộng có 4 phiên Claude Code và 23 phiên Codex làm việc trên d�
 | `ed4b7878-3b95-448a-92de-de6f060e07fa` | 25/11, 18:22 → 22:27 | Đọc đề, chọn đề tài 4 (hội nghị/triển lãm) với ý tưởng NEXUS EXPO, dựng ứng dụng; tạo repo GitHub và đẩy mã lên. | Dựng toàn bộ bản đầu (môi trường Nix, schema Supabase, bộ sinh mặt bằng, engine hình học, bản đồ Compose, các màn hình, màn hình 3D). Giao 7 lượt Codex (định tuyến, nội dung và dữ liệu hai lượt, kiểm thử, bản địa hóa, tài liệu, logo). Khoảng 20 commit từ `chore: Nix dev shell…` tới `chore(seed): regenerate Supabase seed…`. |
 | `1603ade5-fd5d-403c-a9da-a18f1a2719d9` | 26/11, 17:01 → 27/11, 00:52 | Nâng cấp giao diện toàn app (màu sắc, animation, Agenda…); áp dụng migration Supabase và cách bật chặn mật khẩu bị lộ; làm nổi chữ cái đang xem trên thanh A–Z; ba tính năng đề xuất thêm; phát hành 2.0.0 → 2.0.2. | Giao diện v2, một subagent Claude thiết kế lại bản đồ ([brief](agents/TASK_MAP_REDESIGN.md)), sáu việc giao cho Codex (bảng dưới), áp dụng migration hardening lên dự án demo, phát hành 2.0.0 và 2.0.1. Phiên chạm hạn mức trước khi xong 2.0.2; bản này do một phiên Codex hoàn tất. |
 | `6721dc5c-66a3-4aed-85cd-4b6bcd67f537` | 27/11, 13:38 → 13:50 | Sửa lỗi ở chế độ tối một số khối giao diện mất màu, trở nên trong suốt; merge, phát hành 2.0.3. | Kính mờ giữ màu tối khi chủ đề của app khác chủ đề hệ thống (`074a543`), phát hành 2.0.3 (`1a76afc`). |
-| `cc202767-5d23-4ede-b804-95a0dbbad417` | 28/11, 16:30 → 29/11 | Thu gọn được thẻ "Your plan"; hiệu ứng hiện dần mỗi lần đổi tab; màn hình 3D theo chế độ tối; nâng cấp hình ảnh bản đồ cùng ba agent Codex; thử trên điện thoại; rà cấu hình Supabase; đối chiếu đề thi và cập nhật nhật ký này. | Đợt v3 (bảng phân công v3 bên dưới), đo và tối ưu hiệu năng trên điện thoại thật, kiểm tra dự án Supabase và hướng dẫn cấu hình SMTP, bổ sung bảng chú thích. |
+| `cc202767-5d23-4ede-b804-95a0dbbad417` | 28/11, 16:30 → 29/11, 11:47 | Thu gọn được thẻ "Your plan"; hiệu ứng hiện dần mỗi lần đổi tab; màn hình 3D theo chế độ tối; nâng cấp hình ảnh bản đồ cùng ba agent Codex; thử trên điện thoại; rà cấu hình Supabase; đối chiếu đề thi và cập nhật nhật ký này; tìm logo thương hiệu cùng hai agent Codex. | Đợt v3 (bảng phân công v3 bên dưới), đo và tối ưu hiệu năng trên điện thoại thật, kiểm tra dự án Supabase và hướng dẫn cấu hình SMTP, bổ sung bảng chú thích. Brief logo thương hiệu; hai agent Codex nộp sáu concept. Phiên chạm hạn mức sau khi đề xuất concept Rendezvous. |
+| `dd247815-2e2c-4edc-8920-7d4324067180` | 29/11, 12:00 → 12:25 | So sánh Rendezvous với mẫu chữ N do sinh viên đưa (`nexus-icon.svg`); làm các bản phối màu; đưa bản Night Duo vào app, merge và phát hành 2.1.0. | Chữ N thắng ở cỡ 24 px và gắn với tên app; năm bản phối màu chỉ dùng token của `Color.kt`. Icon launcher, icon đơn sắc, splash và logo màn đăng nhập theo bản Night Duo; phát hành 2.1.0. [Bảng phối màu](branding/n-colour/board.png) |
 
 | Phiên Codex | Thời gian | Cách khởi chạy | Việc được giao | Kết quả |
 |---|---|---|---|---|
@@ -38,6 +39,8 @@ Tổng cộng có 4 phiên Claude Code và 23 phiên Codex làm việc trên d�
 | Sàn và ánh sáng (A), khởi động lại | 29/11, 09:42 | Cùng worktree, brief tiếp nối | [TASK_MAP_V3](agents/TASK_MAP_V3.md) | Sẵn sàng merge ở `07b23be`. [Báo cáo](agents/REPORT_map_v3.md) |
 | Ảnh địa danh (B), khởi động lại | 29/11, 09:43 | Cùng worktree, brief tiếp nối | [TASK_MAP_V3](agents/TASK_MAP_V3.md) | Commit ảnh và script Blender, sẵn sàng merge ở `a45a0d2`. [Báo cáo](agents/REPORT_map_v3.md) |
 | Kiến trúc (C), khởi động lại | 29/11, 09:43 | Cùng worktree, brief tiếp nối | [TASK_MAP_V3](agents/TASK_MAP_V3.md) | Sẵn sàng merge ở `c0e4554`. [Báo cáo](agents/REPORT_map_v3.md) |
+| Logo thương hiệu (A · The Ring) | 29/11, 11:35 | Worktree Orca `brand-logo-a`, mức `xhigh` | [TASK_BRAND_LOGO](agents/TASK_BRAND_LOGO.md) | Ba concept sinh bằng công cụ tạo ảnh trên nhánh `design/logo-a` (`76fd9f8`). Không được chọn, nhánh không merge. |
+| Logo thương hiệu (B · The Nexus) | 29/11, 11:35 | Worktree Orca `brand-logo-b`, mức `xhigh` | [TASK_BRAND_LOGO](agents/TASK_BRAND_LOGO.md) | Ba concept trên nhánh `design/logo-b` (`0c6ecb6`), trong đó có Rendezvous. Không được chọn, nhánh không merge. |
 
 ## Phân công và sản phẩm
 
@@ -71,6 +74,11 @@ Tổng cộng có 4 phiên Claude Code và 23 phiên Codex làm việc trên d�
 | Claude Code · hiệu năng | Đo trên emulator và điện thoại vivo V2338A. Lớp nền ghi một lần thành display list, bóng mềm raster sẵn ở luồng nền, khi kéo chỉ dịch texture (`dbb53a2`, `d9863a4`). [BaseLayer](../app/src/main/java/com/nexus/expo/feature/map/render/BaseLayer.kt) · [SoftShadows](../app/src/main/java/com/nexus/expo/feature/map/render/SoftShadows.kt) |
 | Claude Code · đối chiếu đề thi | Bảng chú thích giải thích thêm gian mang thương hiệu, mã gian, ảnh địa danh và hình khối công trình (`30fb7f9`); cập nhật nhật ký này. [Bảng chú thích](../app/src/main/java/com/nexus/expo/feature/map/sheet/Modals.kt) |
 | Claude Code · Supabase | Rà dự án demo qua MCP: migration đã áp dụng, advisor, bảng realtime, mã băm danh sách phiên trong seed so với app, hàm xóa tài khoản. Hướng dẫn sinh viên cấu hình SMTP riêng và Redirect URL trong Dashboard. Không sửa gì trên dự án. |
+
+| Phụ trách logo thương hiệu | Sản phẩm có thể đối chiếu |
+|---|---|
+| Codex A và B · sáu concept | Hai hướng "The Ring" và "The Nexus", mỗi hướng ba concept kèm lockup, icon và bảng trình bày; các nhánh `design/logo-a`, `design/logo-b` không merge vào `main`. [Brief](agents/TASK_BRAND_LOGO.md) |
+| Claude Code · chọn và đưa vào app | So sánh Rendezvous với mẫu chữ N ở 96, 48, 32, 24 px và ở dạng icon đơn sắc. Năm bản phối màu cho chữ N, sinh viên chọn Night Duo: nền Night, nửa trái `#F3F5FA`, nửa phải `#7C88FF`. Icon launcher gồm ba lớp vector (nền, chữ N, đơn sắc), splash dùng cùng chữ N, logo màn đăng nhập vẽ bằng `NexusMark` theo màu ink và signal của chủ đề đang dùng. [Bảng phối màu](branding/n-colour/board.png) · [Icon launcher](../app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml) · [NexusMark](../app/src/main/java/com/nexus/expo/ui/NexusMark.kt) |
 
 ## Các lựa chọn từ bản đánh giá công nghệ
 
@@ -125,6 +133,7 @@ Dự án giữ kiểu biểu tượng Material Symbols Rounded cho tab đang ch�
 - Trên emulator: vuốt thu gọn bảng kéo ở 12 tốc độ khác nhau, kéo sát đáy, mở rộng rồi kéo xuống, chọn gian khi đang thu gọn, vuốt đóng thẻ gian; hiệu ứng hiện dần ở lần mở tab thứ hai; màn hình 3D ở chủ đề tối, bật và tắt ánh sáng đêm.
 - Trên điện thoại vivo V2338A (Android 16, 120 Hz, bản release), đo xen kẽ bản trước v3 và bản cuối với cùng thao tác: khi kéo ở mức chi tiết, trung vị 23 ms và 20 % khung giật trước v3, 11 ms và 1,9 % ở bản cuối; khi chọn gian, trung vị 21 ms (p90 30 ms) trước v3, 9 ms (p90 18 ms) ở bản cuối.
 - Supabase: dự án demo đã áp dụng đủ ba migration, bật RLS cho cả bảy bảng, bật realtime cho `sessions`, `registrations`, `room_busy_slots`; mã băm danh sách 177 phiên trong database trùng với app; advisor bảo mật chỉ còn cảnh báo chặn mật khẩu bị lộ, tính năng có từ gói Pro.
+- Bản 2.1.0: `:app:testDebugUnitTest` đạt 62 test (34 test xem trước bản đồ bỏ qua khi không có `-PmapPreview`), `:app:verifyRoborazziDebug` và `:app:assembleRelease` đạt. APK có versionCode 6, đủ ba lớp icon (nền, chữ N, đơn sắc) và cùng chứng chỉ ký với bản 2.0.3. Icon và splash chưa được xem trên thiết bị; hình dáng được kiểm tra bằng cách dựng lại chính các vector drawable với mặt nạ tròn, mặt nạ bo góc và vùng an toàn của splash.
 
 ## Kiểm tra và chỉnh sửa của sinh viên
 
