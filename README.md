@@ -25,6 +25,8 @@ Vòng Ring lấy ý từ Grand Ring của Expo 2025 Osaka, cách xếp các khu 
 
 Khi chưa chọn địa điểm, phần tóm tắt trên bảng kéo có thể thu thành một dòng bằng nút mũi tên hoặc vuốt bảng kéo xuống, và giữ nguyên như vậy cho tới khi mở lại. Vuốt xuống trên thẻ một địa điểm sẽ đóng thẻ đó. Ở cửa sổ từ mức chiều rộng trung bình trở lên, bảng kéo chỉ hiện phần đầu khi thu gọn, nhường chiều cao cho bản đồ. [Màn hình bản đồ](app/src/main/java/com/nexus/expo/feature/map/MapScreen.kt)
 
+Ô tìm kiếm trên bản đồ mặc định thu thành một viên nhỏ gồm nút Tìm kiếm và giờ triển lãm. Chạm vào để mở ô nhập và các bộ lọc nhanh; nút mũi tên hoặc nút Back thu lại. Khi đang có từ khóa hay bộ lọc, viên thu gọn vẫn hiện số kết quả, số điều kiện và nút xóa. Ở màn hình ngang, bản đồ dừng ở mép thanh điều hướng, nút đặt lại góc nhìn nằm cuối cột công cụ bên phải, Lịch và Nhà triển lãm dùng hàng ngày và thẻ khu một dòng, dải A–Z co theo chiều cao, còn thẻ vào cổng nằm ngang để mã QR giữ nguyên kích thước. [Ô tìm kiếm](app/src/main/java/com/nexus/expo/feature/map/MapChrome.kt) · [Thẻ vào cổng](app/src/main/java/com/nexus/expo/feature/profile/BadgeAndSettings.kt)
+
 ## Giao diện v2
 
 Khi vuốt qua các trang giới thiệu, hình minh họa và chữ trượt với tốc độ khác nhau. Nền cực quang tiếp tục ở màn hình đăng nhập. Trong ứng dụng, thanh tab bằng kính nổi ở đáy cửa sổ hẹp. Từ mức chiều rộng trung bình của Material 3 Adaptive, các tab chuyển sang cột bên trái. [Giới thiệu](app/src/main/java/com/nexus/expo/feature/onboarding/OnboardingScreen.kt) · [Đăng nhập](app/src/main/java/com/nexus/expo/feature/auth/AuthScreens.kt) · [Thanh điều hướng](app/src/main/java/com/nexus/expo/feature/main/MainShell.kt)
@@ -45,7 +47,7 @@ Màn hình 3D cần GPU thật. Trên emulator, chọn Graphics là Hardware (ho
 
 ### NixOS hoặc Linux x86_64
 
-Từ thư mục gốc, vào dev shell của flake (JDK 21, Android SDK, NDK, emulator, rustup). Lệnh thứ hai tạo `app/build/outputs/apk/debug/app-debug.apk`, lệnh thứ ba cài lên thiết bị hoặc AVD đang chạy. Test JVM và so sánh ảnh Roborazzi chạy được ngay trên máy phát triển. Hai bộ ảnh chuẩn bao gồm các thành phần giao diện và bốn màn hình ứng dụng ở cả hai chủ đề. [Flake](flake.nix) · [Quy trình build](.github/workflows/android.yml) · [Kiểm thử ảnh](docs/perf/SCREENSHOTS.md)
+Từ thư mục gốc, vào dev shell của flake (JDK 21, Android SDK, NDK, emulator, rustup). Lệnh thứ hai tạo `app/build/outputs/apk/debug/app-debug.apk`, lệnh thứ ba cài lên thiết bị hoặc AVD đang chạy. Test JVM và so sánh ảnh Roborazzi chạy được ngay trên máy phát triển. Hai bộ ảnh chuẩn bao gồm các thành phần giao diện, bốn màn hình ứng dụng ở cả hai chủ đề, thẻ vào cổng và năm màn hình ở chiều ngang. [Flake](flake.nix) · [Quy trình build](.github/workflows/android.yml) · [Kiểm thử ảnh](docs/perf/SCREENSHOTS.md)
 
 ```sh
 nix develop

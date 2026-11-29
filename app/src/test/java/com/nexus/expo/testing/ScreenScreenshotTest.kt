@@ -13,6 +13,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.nexus.expo.R
 import com.nexus.expo.core.ExpoClock
 import com.nexus.expo.core.MapFocusBus
 import com.nexus.expo.designsystem.theme.NexusTheme
@@ -20,6 +21,7 @@ import com.nexus.expo.feature.agenda.AgendaScreen
 import com.nexus.expo.feature.agenda.AgendaViewModel
 import com.nexus.expo.feature.exhibitors.ExhibitorsScreen
 import com.nexus.expo.feature.exhibitors.ExhibitorsViewModel
+import com.nexus.expo.feature.profile.BadgeScreen
 import com.nexus.expo.feature.profile.ProfileScreen
 import com.nexus.expo.feature.profile.ProfileViewModel
 import com.nexus.expo.feature.session.SessionDetailScreen
@@ -45,6 +47,7 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val DEVICE = "w411dp-h891dp-mdpi"
 private const val VI = "vi-rVN-$DEVICE"
+private const val LANDSCAPE = "en-rUS-w891dp-h411dp-land-mdpi"
 
 /** Records the public screen entry points with fixture repositories and a paused Compose clock. */
 @RunWith(RobolectricTestRunner::class)
@@ -75,16 +78,22 @@ class ScreenScreenshotTest {
     @Test fun profileDark() = profile(true)
     @Test fun sessionDetailLight() = sessionDetail(false)
     @Test fun sessionDetailDark() = sessionDetail(true)
+    @Test @Config(qualifiers = LANDSCAPE) fun agendaLandscapeLight() = agenda(false, landscape = true)
+    @Test @Config(qualifiers = LANDSCAPE) fun exhibitorsLandscapeLight() = exhibitors(false, landscape = true)
+    @Test @Config(qualifiers = LANDSCAPE) fun profileLandscapeLight() = profile(false, landscape = true)
+    @Test @Config(qualifiers = LANDSCAPE) fun sessionDetailLandscapeLight() = sessionDetail(false, landscape = true)
+    @Test fun badge() = badge(landscape = false)
+    @Test @Config(qualifiers = LANDSCAPE) fun badgeLandscape() = badge(landscape = true)
 
-    private fun agenda(dark: Boolean, language: String = "en") {
+    private fun agenda(dark: Boolean, language: String = "en", landscape: Boolean = false) {
         runBlocking { plan.add(keynote.id, PlanItemKind.SESSION) }
         val vm = AgendaViewModel(SavedStateHandle(), VenueFixture, plan, registrations, clock)
-        record("agenda", dark, vm, clock.time.value.label, language) {
+        record("agenda", dark, vm, clock.time.value.label, language, landscape) {
             AgendaScreen(onOpenSession = {}, vm = vm)
         }
     }
 
-    private fun exhibitors(dark: Boolean) {
+    private fun exhibitors(dark: Boolean, landscape: Boolean = false) {
         val sorted = venue.exhibitors.sortedBy { it.name.lowercase() }
         val store = EntryPointAccessors.fromApplication(compose.activity, LogoStoreEntryPoint::class.java).logoStore()
         runBlocking {
@@ -94,28 +103,38 @@ class ScreenScreenshotTest {
             sorted.take(1 + 891 / 48).forEach { store.load(it.id, maxPx = 96) }
         }
         val vm = ExhibitorsViewModel(VenueFixture, favorites)
-        record("exhibitors", dark, vm, sorted.first().name) {
+        record("exhibitors", dark, vm, sorted.first().name, landscape = landscape) {
             ExhibitorsScreen(onShowOnMap = {}, vm = vm)
         }
     }
 
-    private fun profile(dark: Boolean) {
+    private fun profile(dark: Boolean, landscape: Boolean = false) {
         runBlocking {
             registrations.register(keynote.id)
             plan.add(keynote.id, PlanItemKind.SESSION)
             favorites.toggle(venue.exhibitors.first().boothId)
         }
         val vm = ProfileViewModel(VenueFixture, GuestAccount, DefaultSettings(), plan, registrations, BaselineRooms(), favorites)
-        record("profile", dark, vm, keynote.title) {
+        // in landscape the itinerary is below the fold; the guest line under the name is on screen
+        val visible = if (landscape) compose.activity.getString(R.string.guest_sub) else keynote.title
+        record("profile", dark, vm, visible, landscape = landscape) {
             ProfileScreen(onOpenBadge = {}, onOpenSettings = {}, onEditProfile = {}, onOpenSession = {},
                 onSignIn = {}, onShowOnMap = {}, vm = vm)
         }
     }
 
-    private fun sessionDetail(dark: Boolean) {
+    /** The entry pass: upright in portrait, on its side in landscape so the QR code keeps its full size. */
+    private fun badge(landscape: Boolean) {
+        val vm = ProfileViewModel(VenueFixture, GuestAccount, DefaultSettings(), plan, registrations, BaselineRooms(), favorites)
+        record("badge", dark = false, vm, compose.activity.getString(R.string.badge_title), landscape = landscape) {
+            BadgeScreen(onBack = {}, vm = vm)
+        }
+    }
+
+    private fun sessionDetail(dark: Boolean, landscape: Boolean = false) {
         val handle = SavedStateHandle(mapOf("sessionId" to keynote.id))
         val vm = SessionDetailViewModel(handle, VenueFixture, plan, registrations, MapFocusBus(), clock)
-        record("session-detail", dark, vm, keynote.title) {
+        record("session-detail", dark, vm, keynote.title, landscape = landscape) {
             SessionDetailScreen(keynote.id, onBack = {}, onShowOnMap = {}, onOpenSession = {}, vm = vm)
         }
     }
@@ -126,6 +145,7 @@ class ScreenScreenshotTest {
         vm: ViewModel,
         visibleText: String,
         language: String = "en",
+        landscape: Boolean = false,
         content: @Composable () -> Unit,
     ) {
         model = vm
@@ -136,9 +156,9 @@ class ScreenScreenshotTest {
         assertEquals(language, compose.activity.resources.configuration.locales[0].language)
         val theme = if (dark) "dark" else "light"
         compose.onRoot()
-            .assertWidthIsEqualTo(411.dp)
-            .assertHeightIsEqualTo(891.dp)
-            .captureRoboImage("src/test/screenshots/$name-$language-$theme.png")
+            .assertWidthIsEqualTo(if (landscape) 891.dp else 411.dp)
+            .assertHeightIsEqualTo(if (landscape) 411.dp else 891.dp)
+            .captureRoboImage("src/test/screenshots/$name-$language-$theme${if (landscape) "-land" else ""}.png")
     }
 }
 
