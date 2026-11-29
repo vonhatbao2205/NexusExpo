@@ -39,9 +39,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nexus.expo.R
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import com.nexus.expo.model.venue.ObjectKind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
@@ -152,6 +161,20 @@ fun LegendSheet(venue: Venue, levelId: Int, onDismiss: () -> Unit) {
             }
             Text(stringResource(R.string.legend_night), style = NexusTheme.type.caption, color = c.inkSoft, modifier = Modifier.padding(vertical = 6.dp))
             Spacer(Modifier.height(10.dp))
+            SectionHeader(stringResource(R.string.legend_stands))
+            // a real stand of this level, so the sample shows the same brand colour, code and look as the map
+            val stand = venue.objects.firstOrNull { it.levelId == levelId && it.kind == ObjectKind.BOOTH && it.exhibitorId != null }
+            val brand = stand?.exhibitorId?.let { venue.exhibitorById[it]?.brandColor }?.let(::hexColor) ?: c.signal
+            val standZone = stand?.let { venue.zoneById[it.zoneId]?.color }?.let(::hexColor) ?: base
+            LegendRow(stringResource(R.string.legend_stand), stringResource(R.string.legend_stand_d)) { StandSwatch(brand, standZone) }
+            LegendRow(stringResource(R.string.legend_code), stringResource(R.string.legend_code_d)) {
+                Box(Modifier.clip(CircleShape).background(brand).padding(horizontal = 6.dp, vertical = 1.dp)) {
+                    Text(stand?.code ?: "A01", style = NexusTheme.type.code, color = Color.White)
+                }
+            }
+            LegendRow(stringResource(R.string.legend_picture), stringResource(R.string.legend_picture_d)) { LandmarkSample(levelId) }
+            LegendRow(stringResource(R.string.legend_shapes), stringResource(R.string.legend_shapes_d)) { DomeSwatch(base) }
+            Spacer(Modifier.height(10.dp))
             SectionHeader(stringResource(R.string.legend_services))
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -171,7 +194,8 @@ fun LegendSheet(venue: Venue, levelId: Int, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
             SectionHeader(stringResource(R.string.legend_districts))
-            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.legend_districts_d), style = NexusTheme.type.caption, color = c.inkSoft, modifier = Modifier.padding(vertical = 4.dp))
+            Spacer(Modifier.height(4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 venue.zones.forEach { z ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -218,7 +242,7 @@ private fun Swatch(base: Color, kind: Swatch) {
         drawRoundRect(top, size = Size(size.width, faceH), cornerRadius = r, alpha = alpha)
         when (kind) {
             Swatch.Limited -> drawRoundRect(Color(0xFFF5A524), size = Size(size.width, faceH), cornerRadius = r, style = Stroke(4f))
-            Swatch.Full -> {
+            Swatch.Full -> clipRect(0f, 0f, size.width, faceH) {
                 var x = -faceH
                 while (x < size.width) { drawLine(Color(0xFF1B2240).copy(alpha = 0.22f), Offset(x, faceH), Offset(x + faceH, 0f), 2f); x += 7f }
             }
@@ -230,6 +254,52 @@ private fun Swatch(base: Color, kind: Swatch) {
             }
             else -> Unit
         }
+    }
+}
+
+/** An exhibitor stand as drawn on the map: pastel roof in the brand colour with the logo panel, fascia band, zone walls. */
+@Composable
+private fun StandSwatch(brand: Color, zone: Color) {
+    Canvas(Modifier.size(36.dp, 28.dp)) {
+        val r = CornerRadius(5f)
+        val faceH = size.height - 8f
+        drawRoundRect(lerp(zone, Color.White, 0.10f), topLeft = Offset(0f, 8f), size = Size(size.width, faceH), cornerRadius = r)
+        drawRect(brand, topLeft = Offset(0f, faceH - 1f), size = Size(size.width, 4f))
+        drawRoundRect(lerp(Color.White, brand, 0.30f), size = Size(size.width, faceH), cornerRadius = r)
+        val plate = faceH * 0.62f
+        val pl = (size.width - plate * 1.3f) / 2f
+        val pt = (faceH - plate) / 2f
+        drawRoundRect(Color.White, topLeft = Offset(pl, pt), size = Size(plate * 1.3f, plate), cornerRadius = CornerRadius(4f))
+        drawCircle(brand, plate * 0.28f, Offset(size.width / 2f, pt + plate / 2f))
+    }
+}
+
+/** One of the rendered landmark pictures, framed like the markers on the map. */
+@Composable
+private fun LandmarkSample(levelId: Int) {
+    val context = LocalContext.current
+    val picture = remember(levelId) {
+        val id = if (levelId == 1) "CORE-HALL" else "SUM-HALL"
+        runCatching { context.assets.open("landmarks/$id.webp").use(BitmapFactory::decodeStream)?.asImageBitmap() }.getOrNull()
+    }
+    Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(Color.White).padding(2.dp)) {
+        if (picture != null) Image(picture, null, Modifier.fillMaxSize().clip(RoundedCornerShape(7.dp)), contentScale = ContentScale.Crop)
+    }
+}
+
+/** A glazed dome with its ribs, the most recognisable of the landmark shapes. */
+@Composable
+private fun DomeSwatch(base: Color) {
+    Canvas(Modifier.size(36.dp, 26.dp)) {
+        val drum = size.height * 0.30f
+        drawRect(lerp(base, Color.White, 0.15f), topLeft = Offset(2f, size.height - drum), size = Size(size.width - 4f, drum))
+        val glass = Color(0xFFBFDDF5)
+        drawArc(glass, 180f, 180f, useCenter = true, topLeft = Offset(2f, 2f), size = Size(size.width - 4f, (size.height - drum) * 2f - 4f))
+        val cx = size.width / 2f
+        val rib = Color.White.copy(alpha = 0.85f)
+        drawLine(rib, Offset(cx, 3f), Offset(cx, size.height - drum), 1.5f)
+        drawLine(rib, Offset(cx, 3f), Offset(cx - size.width * 0.28f, size.height - drum), 1.5f)
+        drawLine(rib, Offset(cx, 3f), Offset(cx + size.width * 0.28f, size.height - drum), 1.5f)
     }
 }
 

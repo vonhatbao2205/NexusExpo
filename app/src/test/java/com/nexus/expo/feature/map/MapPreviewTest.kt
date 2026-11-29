@@ -102,6 +102,20 @@ class MapPreviewTest {
     @Test fun closeGalleryNight() = shot("l1-close-gallery-a16-night", focus = 116.5f to 231.4f, dpPerMetre = 14f, minute = NIGHT)
     @Test fun closeBox() = shot("l1-close-box-r14", focus = 262f to 300f, dpPerMetre = 14f)
 
+    // ── Landscape (navigation rail, short sheet header) ──
+    @Test @Config(qualifiers = "en-rUS-w891dp-h411dp-land-xhdpi") fun landscapeOverview() = shot("land-l1-overview")
+    @Test @Config(qualifiers = "en-rUS-w891dp-h411dp-land-xhdpi")
+    fun landscapeSelected() = shot("land-l1-detail-selected", focus = 262f to 300f, dpPerMetre = 6.5f, selected = "ROB-05")
+
+    // ── The legend sheet (a separate window, so the whole screen is captured) ──
+    @Test fun legend() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { NexusTheme(darkTheme = false) { com.nexus.expo.feature.map.sheet.LegendSheet(venue, 1, onDismiss = {}) } }
+        repeat(8) { compose.mainClock.advanceTimeBy(250); Thread.sleep(30) }
+        com.github.takahirom.roborazzi.captureScreenRoboImage("build/map-previews/legend.png",
+            roborazziOptions = RoborazziOptions(taskType = RoborazziTaskType.Record))
+    }
+
     // ── Level 1, flat plan ──
     @Test fun planDistrict() = shot("l1-plan-district", focus = 210f to 260f, dpPerMetre = 3.0f, view = ViewMode.PLAN)
 
