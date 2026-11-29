@@ -9,6 +9,7 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.RoborazziTaskType
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.nexus.expo.core.ExpoClock
+import com.nexus.expo.core.LandmarkStoreEntryPoint
 import com.nexus.expo.core.MapFocusBus
 import com.nexus.expo.designsystem.theme.NexusTheme
 import com.nexus.expo.model.user.AppSettings
@@ -80,6 +81,11 @@ class MapPreviewTest {
     @Test fun detailRobotics() = shot("l1-detail-robotics", focus = 262f to 300f, dpPerMetre = 6.5f)
     @Test fun detailArts() = shot("l1-detail-arts", focus = venue.zoneById.getValue("DIGITAL_ARTS").labelAnchor.let { it.x to it.y }, dpPerMetre = 6.5f)
     @Test fun detailMobility() = shot("l1-detail-mobility", focus = venue.zoneById.getValue("MOBILITY").labelAnchor.let { it.x to it.y }, dpPerMetre = 6.5f)
+    @Test fun detailSpacePavilion() = shot("l1-detail-space-pavilion", focus = venue.objectById.getValue("SPC-31").center.let { it.x to it.y }, dpPerMetre = 11f)
+    @Test fun detailMobilityPavilions() = shot("l1-detail-mobility-pavilions", focus = venue.objectById.getValue("MOB-21").center.let { it.x to it.y }, dpPerMetre = 11f)
+    @Test fun detailGreen() = shot("l1-detail-green", focus = venue.objectById.getValue("GRN-10").center.let { it.x to it.y }, dpPerMetre = 9f)
+    @Test fun detailArena() = shot("l1-detail-arena", focus = venue.objectById.getValue("GAM-STAGE").center.let { it.x to it.y }, dpPerMetre = 7f)
+    @Test fun detailCoreNight() = shot("l1-detail-core-night", focus = venue.objectById.getValue("CORE-HALL").center.let { it.x to it.y }, dpPerMetre = 6f, minute = NIGHT)
     @Test fun detailRoboticsNight() = shot("l1-detail-robotics-night", focus = 262f to 300f, dpPerMetre = 6.5f, minute = NIGHT)
     @Test fun detailRoboticsDark() = shot("l1-detail-robotics-dark", focus = 262f to 300f, dpPerMetre = 6.5f, dark = true)
     @Test fun detailSelected() = shot("l1-detail-selected", focus = 262f to 300f, dpPerMetre = 6.5f, selected = "ROB-05")
@@ -87,6 +93,8 @@ class MapPreviewTest {
         "l1-detail-filtered", focus = 262f to 300f, dpPerMetre = 6.5f,
         filter = MapFilter(statuses = setOf(StatusFilter.LIMITED, StatusFilter.FULL, StatusFilter.CLOSED)),
     )
+
+    @Test fun robotArenaLive() = shot("l1-detail-robot-arena-live", focus = 269f to 327f, dpPerMetre = 6.5f, minute = 685)
 
     // ── Level 1, flat plan ──
     @Test fun planDistrict() = shot("l1-plan-district", focus = 210f to 260f, dpPerMetre = 3.0f, view = ViewMode.PLAN)
@@ -96,6 +104,8 @@ class MapPreviewTest {
     @Test fun level2Conference() = shot("l2-conference", level = 2, focus = 212f to 180f, dpPerMetre = 4.8f)
     @Test fun level2ConferenceNight() = shot("l2-conference-night", level = 2, focus = 212f to 180f, dpPerMetre = 4.8f, minute = NIGHT)
     @Test fun level2Detail() = shot("l2-detail", level = 2, focus = venue.zoneById.getValue("LAUNCHPAD").labelAnchor.let { it.x to it.y }, dpPerMetre = 5f)
+
+    @Test fun studioLive() = shot("l2-detail-studio-live", level = 2, focus = 248f to 214f, dpPerMetre = 7f)
 
     private fun shot(
         name: String,
@@ -116,11 +126,13 @@ class MapPreviewTest {
         )
         val handle = SavedStateHandle(mapOf("map_state" to Json.encodeToString(MapSavedState.serializer(), saved)))
         val logos = EntryPointAccessors.fromApplication(compose.activity, LogoStoreEntryPoint::class.java).logoStore()
+        val pictures = EntryPointAccessors.fromApplication(compose.activity, LandmarkStoreEntryPoint::class.java).landmarkStore()
         val vm = runBlocking {
             listOf("ROB-05", "ROB-14", "ROB-STAGE").forEach { plan.add(it, if (it.endsWith("STAGE")) PlanItemKind.HALL else PlanItemKind.BOOTH) }
             favorites.toggle("ROB-07")
             // the canvas decodes logos in the background; warm the store so every shot has them
             venue.exhibitors.forEach { logos.load(it.id, maxPx = 96) }
+            pictures.forLevel(venue.objectsOnLevel(level), maxPx = 112)
             MapViewModel(handle, VenueFixture, plan, favorites, MemoryRegistrations(), BaselineRooms(), KotlinRouteEngine(), clock,
                 MapFocusBus(), PreviewSettings()).also { m ->
                 withContext(Dispatchers.Default) { withTimeout(10_000) { m.state.filterNotNull().first { it.minute == minute } } }

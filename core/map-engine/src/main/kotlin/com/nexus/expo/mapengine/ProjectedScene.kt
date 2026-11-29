@@ -3,12 +3,11 @@ package com.nexus.expo.mapengine
 import com.nexus.expo.model.venue.Shape
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sqrt
 
 /** One flat polygon in scene space with a brightness factor (1 = lit top face). */
 class Face(val points: FloatArray, val shade: Float, val role: FaceRole)
 
-enum class FaceRole { TOP, SIDE, CAP, SHADOW }
+enum class FaceRole { TOP, SIDE, CAP, SHADOW, SHELL, RIB, GLASS, SEAT, AISLE }
 
 /** An object (or a piece of extruded scenery) after projection. */
 class ProjectedItem(
@@ -16,11 +15,11 @@ class ProjectedItem(
     val objectIndex: Int,
     val decor: PreparedDecor?,
     val faces: List<Face>,
-    /** Silhouette polygons used for hit-testing (top face + visible sides). */
+    /** Visible building surfaces used for hit-testing. Cast shadows are excluded. */
     val hitPolygons: List<FloatArray>,
     val bounds: SceneRect,
     val depth: Float,
-    /** Scene position of the label anchor (centre of the top face). */
+    /** Scene position of the label anchor at roof or rim height. */
     val anchorX: Float,
     val anchorY: Float,
     /** Scene position of the centre of the footprint on the floor (where halos and ripples sit). */
@@ -52,9 +51,9 @@ class ProjectedScene(
     val hitGrid: SpatialGrid
 
     init {
-        ground = model.ground.map { it to projectFlat(it.world, 0f) }
-        ghost = model.ghostFloors.map { it to projectFlat(it.world, -model.level.elevation) }
-        overlays = model.overlays.map { it to projectFlat(it.world, 0.05f) }
+        ground = model.ground.map { it to projection.projectPolygon(it.world, 0f) }
+        ghost = model.ghostFloors.map { it to projection.projectPolygon(it.world, -model.level.elevation) }
+        overlays = model.overlays.map { it to projection.projectPolygon(it.world, 0.05f) }
 
         val list = ArrayList<ProjectedItem>(model.objects.size + model.volumes.size)
         val byObject = arrayOfNulls<ProjectedItem>(model.objects.size)
@@ -82,91 +81,40 @@ class ProjectedScene(
         }
     }
 
-    private fun projectFlat(world: FloatArray, z: Float): FloatArray {
-        val out = FloatArray(world.size)
-        var k = 0
-        while (k < world.size) {
-            out[k] = projection.sceneX(world[k], world[k + 1])
-            out[k + 1] = projection.sceneY(world[k], world[k + 1], z)
-            k += 2
-        }
-        return out
-    }
-
     private fun extrude(index: Int, decor: PreparedDecor?, world: FloatArray, z0: Float, z1: Float, shape: Shape): ProjectedItem {
         val n = world.size / 2
-        val bodyTop = when (shape) {
-            Shape.DOME -> z0 + (z1 - z0) * 0.42f
-            else -> z1
+        var cx = 0f
+        var cy = 0f
+        for (k in world.indices step 2) {
+            cx += world[k]
+            cy += world[k + 1]
         }
-        val top = projectFlat(world, bodyTop)
-        val faces = ArrayList<Face>(n + 4)
-        val hit = ArrayList<FloatArray>(4)
-        var cx = 0f; var cy = 0f
-        for (k in 0 until n) { cx += world[k * 2]; cy += world[k * 2 + 1] }
-        cx /= n; cy /= n
+        cx /= n
+        cy /= n
 
-        if (projection.isTilted && z1 - z0 > 0.01f) {
-            // soft contact shadow on the floor, cast toward the lower-right of the scene (also under the floating Ring)
-            if (z0 == 0f || decor != null) {
-                val shift = (bodyTop * 0.5f).coerceAtMost(7f)
-                val shadow = FloatArray(world.size)
-                for (k in 0 until n) {
-                    shadow[k * 2] = projection.sceneX(world[k * 2], world[k * 2 + 1]) + shift * 0.6f
-                    shadow[k * 2 + 1] = projection.sceneY(world[k * 2], world[k * 2 + 1], 0f) + shift * 0.25f
-                }
-                faces += Face(shadow, 0f, FaceRole.SHADOW)
+        val faces = ArrayList<Face>(n + 4)
+        if (!projection.isTilted || z1 - z0 <= 0.01f) {
+            faces += Face(projection.projectPolygon(world, z1), 1f, FaceRole.TOP)
+        } else {
+            val shadow = projection.projectPolygon(world, 0f)
+            val shift = (z1 * 0.5f).coerceAtMost(7f)
+            for (k in shadow.indices step 2) {
+                shadow[k] += shift * 0.6f
+                shadow[k + 1] += shift * 0.25f
             }
-            // side faces whose outward normal points toward the viewer
-            for (k in 0 until n) {
-                val ax = world[k * 2]; val ay = world[k * 2 + 1]
-                val bx = world[((k + 1) % n) * 2]; val by = world[((k + 1) % n) * 2 + 1]
-                val ex = bx - ax; val ey = by - ay
-                val len = sqrt(ex * ex + ey * ey)
-                if (len < 1e-3f) continue
-                val nx = ey / len; val ny = -ex / len          // outward for positive-area polygons
-                val facing = projection.rotateNormalY(nx, ny)
-                if (facing <= 0.02f) continue
-                val side = floatArrayOf(
-                    projection.sceneX(ax, ay), projection.sceneY(ax, ay, z0),
-                    projection.sceneX(bx, by), projection.sceneY(bx, by, z0),
-                    projection.sceneX(bx, by), projection.sceneY(bx, by, bodyTop),
-                    projection.sceneX(ax, ay), projection.sceneY(ax, ay, bodyTop),
-                )
-                // light comes from the upper-left of the screen
-                val lx = projection.rotateNormalX(nx, ny)
-                val shade = 0.60f + 0.22f * (-lx).coerceAtLeast(0f) + 0.08f * facing
-                faces += Face(side, shade, FaceRole.SIDE)
-                hit += side
-            }
+            faces += Face(shadow, 0f, FaceRole.SHADOW)
+            BuildingFaces(projection, world, cx, cy, z0, z1, faces).build(shape)
         }
-        faces += Face(top, 1f, FaceRole.TOP)
-        hit += top
-        if (shape == Shape.DOME) {
-            // stepped cap: three shrinking rings that read as a dome
-            val caps = floatArrayOf(0.86f, 0.64f, 0.36f)
-            val heights = floatArrayOf(0.66f, 0.86f, 1f)
-            for (c in caps.indices) {
-                val ring = FloatArray(world.size)
-                val z = z0 + (z1 - z0) * heights[c]
-                for (k in 0 until n) {
-                    val x = cx + (world[k * 2] - cx) * caps[c]
-                    val y = cy + (world[k * 2 + 1] - cy) * caps[c]
-                    ring[k * 2] = projection.sceneX(x, y)
-                    ring[k * 2 + 1] = projection.sceneY(x, y, z)
-                }
-                faces += Face(ring, 1.04f + c * 0.04f, FaceRole.CAP)
-                hit += ring
-            }
+        val hit = ArrayList<FloatArray>(faces.size)
+        var bounds = boundsOf(faces.first().points)
+        for (f in faces) {
+            bounds = bounds.union(boundsOf(f.points))
+            if (f.role != FaceRole.SHADOW) hit += f.points
         }
-        var bounds = boundsOf(top)
-        for (f in faces) if (f.role != FaceRole.SHADOW) bounds = bounds.union(boundsOf(f.points))
-        // anchor = top-centre (above domes)
-        val anchorZ = z1
         return ProjectedItem(
             objectIndex = index, decor = decor, faces = faces, hitPolygons = hit, bounds = bounds,
             depth = projection.depth(cx, cy),
-            anchorX = projection.sceneX(cx, cy), anchorY = projection.sceneY(cx, cy, anchorZ),
+            anchorX = projection.sceneX(cx, cy), anchorY = projection.sceneY(cx, cy, z1),
             floorX = projection.sceneX(cx, cy), floorY = projection.sceneY(cx, cy, z0),
         )
     }
@@ -181,4 +129,15 @@ class ProjectedScene(
             return SceneRect(l, t, r, b)
         }
     }
+}
+
+internal fun Projection.projectPolygon(world: FloatArray, z: Float): FloatArray {
+    val out = FloatArray(world.size)
+    var k = 0
+    while (k < world.size) {
+        out[k] = sceneX(world[k], world[k + 1])
+        out[k + 1] = sceneY(world[k], world[k + 1], z)
+        k += 2
+    }
+    return out
 }

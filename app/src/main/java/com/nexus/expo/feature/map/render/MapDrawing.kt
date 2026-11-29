@@ -108,9 +108,18 @@ internal class MapStrokes(val density: Float) {
 /** Screen rectangles already taken by labels this frame (collision avoidance without allocation). */
 internal class LabelRects {
     private val rects = FloatArray(4 * 640)
-    private var count = 0
+    var count = 0
+        private set
 
     fun reset() { count = 0 }
+
+    fun coveringTop(x: Float, y: Float, start: Int, end: Int): Float {
+        for (i in start until end) {
+            val o = i * 4
+            if (x >= rects[o] && x <= rects[o + 2] && y >= rects[o + 1] && y <= rects[o + 3]) return rects[o + 1]
+        }
+        return Float.NaN
+    }
 
     fun free(l: Float, t: Float, r: Float, b: Float): Boolean {
         for (i in 0 until count) {
@@ -130,6 +139,7 @@ internal class LabelRects {
 
 /** Shapes drawn in screen space, built once per density. */
 internal class MapShapes(density: Float) {
+    val pictures = arrayOf(PictureSize(28f * density, density), PictureSize(44f * density, density), PictureSize(56f * density, density))
     /** Teardrop pin with its tip at (0, 0) and a head of radius 15 dp. */
     val pin = Path().apply {
         val r = 15f * density
@@ -161,7 +171,8 @@ internal fun MapRenderModel.zoneColorOf(zoneId: String?): Color = zoneId?.let { 
 
 /** Scenery, route and extruded objects in painter's order, all under the camera transform. */
 internal fun DrawScope.drawBase(
-    frame: LevelFrame, cam: Camera, p: MapPalette, night: Float, st: MapStrokes, floors: ZoneFloors,
+    frame: LevelFrame, cam: Camera, p: MapPalette, night: Float, st: MapStrokes,
+    materials: ArchitectureMaterials, floors: ZoneFloors,
 ) {
     val scene = frame.scene
     val paths = frame.paths
@@ -283,7 +294,11 @@ internal fun DrawScope.drawBase(
                         if (band != null && r.status[k] != ObjectStatus.CLOSED) drawPath(band, dressing.fasciaColor(k, face.shade, night), alpha = a)
                     }
                     FaceRole.TOP -> { drawPath(fp[f], lighting.faces[idx][f], alpha = a); top = f }
-                    FaceRole.CAP -> drawPath(fp[f], r.top[k].shade(face.shade), alpha = a)
+                    FaceRole.CAP -> drawPath(fp[f], r.top[k], alpha = a)
+                    FaceRole.SHELL, FaceRole.GLASS -> drawPath(fp[f], requireNotNull(materials.glazing[k]), alpha = a)
+                    FaceRole.RIB -> drawPath(fp[f], p.glassGlint, alpha = 0.66f * a)
+                    FaceRole.SEAT -> drawPath(fp[f], if (face.shade < 1f) materials.seat[k] else r.top[k], alpha = a)
+                    FaceRole.AISLE -> drawPath(fp[f], materials.aisle[k], alpha = a)
                 }
             }
             if (top < 0) continue
@@ -409,6 +424,7 @@ internal fun DrawScope.drawLabels(
     }
 
     // district names at overview
+    val districtStart = rects.count
     if (lod == Lod.OVERVIEW) {
         for ((zone, t) in labels.zones) {
             val ax = scene.projection.sceneX(zone.labelAnchor.x, zone.labelAnchor.y)
@@ -433,6 +449,8 @@ internal fun DrawScope.drawLabels(
         }
     }
 
+    drawLandmarks(frame, cam, lod, p, icons, white, shapes.pictures[lod.ordinal], rects, districtStart, density)
+
     // object labels, front-most first so nearer labels win collisions
     for (idx in scene.items.indices.reversed()) {
         val item = scene.items[idx]
@@ -444,24 +462,7 @@ internal fun DrawScope.drawLabels(
         val ay = cam.toScreenY(item.anchorY)
         if (ax < -60 || ay < -60 || ax > w + 60 || ay > h + 60) continue
         val screenW = (item.bounds.right - item.bounds.left) * cam.scale
-        val isStage = o.kind == ObjectKind.HALL || o.kind == ObjectKind.STAGE
-
-        if (r.live[k] && isStage) {
-            if (lod == Lod.OVERVIEW) {
-                drawCircle(Color.White, 6f * density, Offset(ax, ay))
-                drawCircle(LIVE_RED, 4.5f * density, Offset(ax, ay))
-            } else {
-                val t = labels.live
-                val pw = t.size.width + 14f * density
-                val ph = t.size.height + 5f * density
-                val lx = ax - pw / 2f
-                val ly = ay - ph - 14f * density
-                drawRoundRect(LIVE_RED, Offset(lx, ly), Size(pw, ph), CornerRadius(ph / 2f))
-                drawCircle(Color.White, 2.2f * density, Offset(lx + 6f * density, ly + ph / 2f))
-                drawText(t, Color.White, Offset(lx + 9.5f * density, ly + 2.5f * density))
-                rects.claim(lx, ly, lx + pw, ly + ph)
-            }
-        }
+        if (o.kind.hasPicture) continue
 
         when {
             o.kind == ObjectKind.SERVICE -> {
@@ -484,15 +485,6 @@ internal fun DrawScope.drawLabels(
                         rects.claim(lx, ly, lx + t.size.width, ly + t.size.height)
                     }
                 }
-            }
-            isStage -> {
-                if (lod == Lod.OVERVIEW && o.id != "CORE-HALL") continue
-                val t = labels.name[k]
-                val lx = ax - t.size.width / 2f
-                val ly = ay - t.size.height / 2f
-                if (!rects.free(lx, ly, lx + t.size.width, ly + t.size.height)) continue
-                drawText(t, p.label, Offset(lx, ly))
-                rects.claim(lx, ly, lx + t.size.width, ly + t.size.height)
             }
             else -> {
                 if (lod == Lod.OVERVIEW) continue
