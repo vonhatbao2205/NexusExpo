@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.toArgb
 import com.nexus.expo.mapengine.FaceRole
 import com.nexus.expo.mapengine.ProjectedScene
 import com.nexus.expo.mapengine.SceneRect
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -84,7 +85,10 @@ internal class MapLighting(scene: ProjectedScene, paths: ScenePaths, render: Map
         if (length < 0.001f) return SolidColor(color)
         val nx = -dy / length
         val ny = dx / length
-        val distance = (p[6] - p[0]) * nx + (p[7] - p[1]) * ny
+        // A pitched roof can meet the sill at either end. Use the deeper end of the wall.
+        val atStart = (p[6] - p[0]) * nx + (p[7] - p[1]) * ny
+        val atEnd = (p[4] - p[2]) * nx + (p[5] - p[3]) * ny
+        val distance = if (abs(atStart) >= abs(atEnd)) atStart else atEnd
         return ramp(p[0], p[1], p[0] + nx * distance, p[1] + ny * distance,
             color.shade(0.72f), color.shade(1.04f), color)
     }
