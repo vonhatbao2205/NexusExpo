@@ -17,19 +17,14 @@ import com.nexus.expo.mapengine.FaceRole
 import com.nexus.expo.mapengine.ProjectedScene
 import com.nexus.expo.model.venue.ObjectKind
 import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.sin
 
 /**
  * The branded look of exhibitor stands, so that each one reads as its exhibitor before anyone taps it:
  *
  * * **Roof decal**: the exhibitor's logo printed on the roof. It always stands upright on screen and is foreshortened
- *   by the tilt, as if painted flat on the roof, whatever the stand's own rotation; the square is the largest that fits
- *   inside the footprint with a margin. By night it sits on a light panel, like a lit sign.
+ *   by the tilt, as if painted flat on the roof, whatever the stand's own rotation; it is the largest such rectangle
+ *   inside the roof (TOP) polygon, with a margin. By night it sits on a light panel, like a lit sign.
  * * **Fascia**: a band in the brand colour along the top of every visible wall, the header sign of a real stand.
  *
  * Everything is computed from the projected scene when it is rebuilt (level, tilt, selection lift, heights), never
@@ -67,58 +62,28 @@ class BoothDressing(scene: ProjectedScene, pool: PathPool) {
 
     init {
         pool.reset()
-        val p = scene.projection
-        // World direction that projects to screen-right on the floor, and the one that projects straight down.
-        val rx = p.cosPhi; val ry = -p.sinPhi
-        val dx = p.sinPhi; val dy = p.cosPhi
+        // A square printed flat on the roof and kept upright on screen projects to a screen-aligned rectangle whose
+        // height is its width times cos(tilt); this holds for every roof shape, so the decal is fitted to the actual
+        // TOP polygon (a gallery's pitched bay, a podium's deck, a dome's lantern) rather than to the footprint.
+        val aspect = scene.projection.cosTilt
         for (idx in scene.items.indices) {
             val item = scene.items[idx]
             val k = item.objectIndex
             if (k < 0 || !dressed[k]) continue
             val top = item.faces.firstOrNull { it.role == FaceRole.TOP } ?: continue
-            val fp = model.footprints[k]
-            val count = fp.size / 2
-            // The roof's lift above the floor, in scene units: projected top minus the same corner on the floor.
-            val zOff = top.points[1] - p.sceneY(fp[0], fp[1], 0f)
-
-            // Footprint centre and oriented box (longest edge = u).
+            val pts = top.points
+            val count = pts.size / 2
             var cx = 0f; var cy = 0f
-            for (j in 0 until count) { cx += fp[j * 2]; cy += fp[j * 2 + 1] }
+            for (j in 0 until count) { cx += pts[j * 2]; cy += pts[j * 2 + 1] }
             cx /= count; cy /= count
-            var best = 0f; var angle = 0f
-            for (j in 0 until count) {
-                val ax = fp[j * 2]; val ay = fp[j * 2 + 1]
-                val bx = fp[((j + 1) % count) * 2]; val by = fp[((j + 1) % count) * 2 + 1]
-                val len = hypot(bx - ax, by - ay)
-                if (len > best) { best = len; angle = atan2(by - ay, bx - ax) }
-            }
-            val ux = cos(angle); val uy = sin(angle)
-            var hu = 0f; var hv = 0f
-            for (j in 0 until count) {
-                val ox = fp[j * 2] - cx; val oy = fp[j * 2 + 1] - cy
-                hu = max(hu, abs(ox * ux + oy * uy))
-                hv = max(hv, abs(-ox * uy + oy * ux))
-            }
-            // Largest screen-aligned square inside the rotated box, with a margin for the fascia and the label.
-            val alpha = abs(atan2(rx * uy - ry * ux, rx * ux + ry * uy))
-            val fit = abs(cos(alpha)) + abs(sin(alpha))
-            val half = min(hu, hv) / fit * DECAL_FILL
-            if (half > 0.4f) {
-                // corners in world space, then in scene space on the roof
-                val sx = { wx: Float, wy: Float -> p.sceneX(wx, wy) }
-                val sy = { wx: Float, wy: Float -> p.sceneY(wx, wy, 0f) + zOff }
-                val tlx = cx - rx * half - dx * half; val tly = cy - ry * half - dy * half
-                val trx = cx + rx * half - dx * half; val try_ = cy + ry * half - dy * half
-                val blx = cx - rx * half + dx * half; val bly = cy - ry * half + dy * half
+            val half = largestInscribed(pts, cx, cy, aspect) * DECAL_FILL
+            if (half > MIN_HALF) {
                 val m = Matrix()
-                m.setPolyToPoly(
-                    floatArrayOf(0f, 0f, 1f, 0f, 0f, 1f), 0,
-                    floatArrayOf(sx(tlx, tly), sy(tlx, tly), sx(trx, try_), sy(trx, try_), sx(blx, bly), sy(blx, bly)), 0, 3,
-                )
+                m.setRectToRect(UNIT, RectF(cx - half, cy - half * aspect, cx + half, cy + half * aspect), Matrix.ScaleToFit.FILL)
                 decal[k] = m
                 decalSize[k] = half * 2f
-                labelX[k] = sx(cx + dx * half, cy + dy * half)
-                labelY[k] = sy(cx + dx * half, cy + dy * half)
+                labelX[k] = cx
+                labelY[k] = cy + half * aspect
             } else {
                 labelX[k] = item.anchorX
                 labelY[k] = item.anchorY
@@ -178,16 +143,49 @@ class BoothDressing(scene: ProjectedScene, pool: PathPool) {
         }
     }
 
+    /** Half-width of the largest rectangle (height = width × [aspect]) centred on (cx, cy) inside [poly]. */
+    private fun largestInscribed(poly: FloatArray, cx: Float, cy: Float, aspect: Float): Float {
+        if (!inside(poly, cx, cy)) return 0f
+        var lo = 0f
+        var hi = 0f
+        var j = 0
+        while (j < poly.size - 1) { hi = max(hi, max(abs(poly[j] - cx), abs(poly[j + 1] - cy) / aspect.coerceAtLeast(0.05f))); j += 2 }
+        repeat(18) {
+            val h = (lo + hi) / 2f
+            val v = h * aspect
+            if (inside(poly, cx - h, cy - v) && inside(poly, cx + h, cy - v) && inside(poly, cx + h, cy + v) &&
+                inside(poly, cx - h, cy + v) && inside(poly, cx, cy - v) && inside(poly, cx, cy + v)) lo = h else hi = h
+        }
+        return lo
+    }
+
+    /** Even-odd point-in-polygon test on a flat (x0, y0, x1, y1, ...) polygon. */
+    private fun inside(poly: FloatArray, x: Float, y: Float): Boolean {
+        val count = poly.size / 2
+        var c = false
+        var j = count - 1
+        for (i in 0 until count) {
+            val xi = poly[i * 2]; val yi = poly[i * 2 + 1]
+            val xj = poly[j * 2]; val yj = poly[j * 2 + 1]
+            if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c
+            j = i
+        }
+        return c
+    }
+
     private val platePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
     private companion object {
-        /** Share of the largest inscribed square the decal takes. */
-        const val DECAL_FILL = 0.9f
+        /** Share of the largest inscribed rectangle the decal takes (the rest is margin for fascia and label). */
+        const val DECAL_FILL = 0.82f
         /** Height of the fascia band in metres. */
         const val FASCIA_M = 0.9f
         const val LOGO_INSET = 0.09f
         const val PLATE_CORNER = 0.22f
+        /** Smallest decal half-width worth keeping, in scene units (metres on screen-x). */
+        const val MIN_HALF = 0.4f
         val PLATE = RectF(0f, 0f, 1f, 1f)
+        val UNIT = RectF(0f, 0f, 1f, 1f)
     }
 }
