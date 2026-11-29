@@ -171,6 +171,7 @@ class MapViewModel @Inject constructor(
 
     fun setViewMode(mode: ViewMode) = saved.update { it.copy(viewMode = mode) }
     fun setSheetTab(tab: SheetTab) = saved.update { it.copy(sheetTab = tab) }
+    fun setSummaryCollapsed(collapsed: Boolean) = saved.update { it.copy(summaryCollapsed = collapsed) }
     fun setShowRoute(show: Boolean) = saved.update { it.copy(showRoute = show) }
     fun resetView() { events.trySend(MapEvent.ResetView) }
 

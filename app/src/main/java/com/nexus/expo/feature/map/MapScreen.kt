@@ -60,6 +60,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -92,6 +94,9 @@ import com.nexus.expo.feature.map.sheet.LegendSheet
 import com.nexus.expo.feature.map.sheet.MapSheetContent
 import com.nexus.expo.feature.map.sheet.SheetHeaderHeight
 import com.nexus.expo.feature.map.sheet.SheetHeaderHeightCompact
+import com.nexus.expo.feature.map.sheet.SheetHeaderHeightMini
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.ui.unit.Dp
 import com.nexus.expo.designsystem.component.SuccessBurst
 import androidx.compose.runtime.mutableIntStateOf
 import com.nexus.expo.feature.map.sheet.TimeSheet
@@ -100,7 +105,15 @@ import com.nexus.expo.mapengine.Projection
 import com.nexus.expo.mapengine.Viewport
 import kotlin.math.roundToInt
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.launch
 
 /**
@@ -186,7 +199,99 @@ fun MapScreen(
         onDispose { insets?.isAppearanceLightStatusBars = lightTheme }
     }
 
-    val sheetState = rememberStandardBottomSheetState(initialValue = SheetValue.PartiallyExpanded, skipHiddenState = true)
+    // Header of the peek: the place card, the summary, or the summary folded into one line.
+    val wide = currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    fun headerFor(selected: Boolean, collapsed: Boolean) = when {
+        !selected && collapsed -> SheetHeaderHeightMini
+        wide -> SheetHeaderHeightCompact
+        else -> SheetHeaderHeight
+    }
+    val headerTarget = headerFor(ui.selected != null, ui.saved.summaryCollapsed)
+    val headerHeight = remember { Animatable(headerTarget, Dp.VectorConverter) }
+    // A tap animates the header and the peek together. After a swipe the sheet is out of sight, so the new height
+    // is applied in one step and the sheet then rises once to its new stop.
+    val snapHeader = remember { booleanArrayOf(false) }
+    // The header height sets the sheet's stops, so it waits while a finger is down or the swipe below holds it.
+    var fingerDown by remember { mutableStateOf(false) }
+    var holdHeader by remember { mutableStateOf(false) }
+    LaunchedEffect(headerTarget) {
+        snapshotFlow { !fingerDown && !holdHeader }.first { it }
+        if (snapHeader[0]) {
+            snapHeader[0] = false
+            headerHeight.snapTo(headerTarget)
+        } else headerHeight.animateTo(headerTarget, tween(NexusMotion.MEDIUM, easing = NexusMotion.Emphasized))
+    }
+    // Swiping the peek down (or TalkBack's "dismiss") makes it smaller: a place card closes, the summary folds into
+    // its one-line bar. The sheet slides out, the smaller peek is set while it is out of sight, and it comes back up.
+    // Its stops never change while a finger or a fling moves it (that would leave it stranded between stops).
+    val canShrink = rememberUpdatedState(ui.selected != null || !ui.saved.summaryCollapsed)
+    // the header content swaps without a transition while the sheet is out of sight
+    val instantHeaderSwap = remember { booleanArrayOf(false) }
+    val latestSaved = rememberUpdatedState(ui.saved)
+    /** Closes the place card or folds the summary; returns the header height to expect and when the state has it. */
+    val shrinkPeek = rememberUpdatedState {
+        val selected = ui.selected != null
+        val next = headerFor(false, if (selected) ui.saved.summaryCollapsed else true)
+        snapHeader[0] = next != headerTarget
+        instantHeaderSwap[0] = true
+        if (selected) viewModel.clearSelection() else viewModel.setSummaryCollapsed(true)
+        next to { s: MapSavedState -> s.selectedId == null && (selected || s.summaryCollapsed) }
+    }
+    // true from the moment the sheet is out of sight until it is back at its new stop
+    val swapping = remember { booleanArrayOf(false) }
+    val confirmSheetValue = remember { { v: SheetValue -> v != SheetValue.Hidden || canShrink.value || swapping[0] } }
+    val sheetState = rememberStandardBottomSheetState(
+        initialValue = SheetValue.PartiallyExpanded, confirmValueChange = confirmSheetValue, skipHiddenState = false,
+    )
+    // Height of the scaffold, where the hidden sheet's edge rests (written by the layout below).
+    val layoutHeight = remember { floatArrayOf(Float.MAX_VALUE) }
+    val hiddenSlopPx = with(density) { 8.dp.toPx() }
+    LaunchedEffect(sheetState) {
+        snapshotFlow {
+            // out of sight: settled hidden, or a released sheet whose last few pixels of travel are not visible
+            sheetState.currentValue == SheetValue.Hidden || sheetState.targetValue == SheetValue.Hidden && !fingerDown &&
+                sheetTop(sheetState, 0f) >= layoutHeight[0] - hiddenSlopPx
+        }.collectLatest { outOfSight ->
+            if (!outOfSight) return@collectLatest
+            holdHeader = true
+            swapping[0] = true
+            try {
+                coroutineScope {
+                    // the new state is computed while the sheet finishes sliding out
+                    val (next, applied) = if (canShrink.value) shrinkPeek.value() else null to null
+                    // Take the sheet from the fling: an animation towards a stop copes with the stops changing, a
+                    // fling does not. This also skips the fling's last, invisible pixels.
+                    val hiding = if (sheetState.currentValue != SheetValue.Hidden) launch {
+                        try { sheetState.hide() } catch (e: CancellationException) { /* the rise below took over */ }
+                    } else null
+                    withFrameNanos { }
+                    holdHeader = false
+                    if (next != null && applied != null) {
+                        // let the new header and its height reach the sheet first, so it rises in one movement
+                        withTimeoutOrNull(600) {
+                            snapshotFlow { latestSaved.value }.first(applied)
+                            snapshotFlow { headerHeight.value }.first { it == next }
+                        }
+                        withFrameNanos { }
+                    } else hiding?.join()
+                    // a finger on the sheet outranks this animation; try again once it lets go
+                    while (true) {
+                        try {
+                            sheetState.partialExpand()
+                            break
+                        } catch (e: CancellationException) {
+                            currentCoroutineContext().ensureActive()
+                            withFrameNanos { }
+                        }
+                    }
+                }
+            } finally {
+                holdHeader = false
+                swapping[0] = false
+                instantHeaderSwap[0] = false
+            }
+        }
+    }
     val scaffold = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var showLegend by rememberSaveable { mutableStateOf(false) }
@@ -195,9 +300,8 @@ fun MapScreen(
     val navBarBottom = if (insideShell) 0.dp else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     // the floating glass tab bar overlays the bottom of the tab content (0 in rail mode)
     val chromeInset = LocalBottomChromeInset.current
-    val wide = currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
-    // In the wide layout the peek shows only the header; the tabs appear once the sheet is pulled up.
-    val peek = (if (wide) SHEET_PEEK_WIDE else SHEET_PEEK) + chromeInset + navBarBottom
+    // Drag handle + header. In the wide layout the header is short; the tabs appear once the sheet is pulled up.
+    val peek = SHEET_HANDLE + headerHeight.value + chromeInset + navBarBottom
     val mapHaze = rememberHazeState()
     // Frosted while the map rests, solid while it moves: re-blurring a moving map every frame costs frames. The
     // state is read inside each chrome composable, so a pan only recomposes the chrome, never the sheet.
@@ -242,7 +346,12 @@ fun MapScreen(
         controller.flyTo(item.anchorX, item.anchorY) { scope.launch { locate.play(id) } }
     }
 
-    Box(modifier) {
+    Box(modifier.pointerInput(Unit) {
+        // watches every touch on the screen without consuming it
+        awaitPointerEventScope {
+            while (true) fingerDown = awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }
+        }
+    }) {
     BottomSheetScaffold(
         scaffoldState = scaffold,
         sheetPeekHeight = peek,
@@ -261,15 +370,19 @@ fun MapScreen(
                         ui = ui,
                         viewModel = viewModel,
                         compact = wide,
+                        headerHeight = headerHeight.value,
+                        instantHeaderSwap = { instantHeaderSwap[0] },
                         expanded = sheetState.targetValue == SheetValue.Expanded,
                         onExpand = { scope.launch { sheetState.expand() } },
                         onOpenSession = onOpenSession,
                         onOpenFilters = { showFilters = true },
                         onOpenLegend = { showLegend = true },
-                        // the tabs fade in over the first 12 % of screen height the sheet is pulled up
+                        // the tabs fade in over the first 12 % of screen height the sheet is pulled up, and stay
+                        // hidden while the header changes height so they never flash under a shrinking header
                         contentAlpha = {
                             val collapsed = collapsedTop[0]
-                            ((collapsed - sheetTop(sheetState, collapsed)) / (collapsed * 0.12f + 1f)).coerceIn(0f, 1f)
+                            if (headerHeight.isRunning) 0f
+                            else ((collapsed - sheetTop(sheetState, collapsed)) / (collapsed * 0.12f + 1f)).coerceIn(0f, 1f)
                         },
                     )
                 }
@@ -281,7 +394,7 @@ fun MapScreen(
             val h = constraints.maxHeight.toFloat()
             val peekPx = with(density) { peek.toPx() }
             val statusBarPx = if (wide) 0f else WindowInsets.statusBars.getTop(density).toFloat()
-            SideEffect { collapsedTop[0] = h - peekPx }
+            SideEffect { collapsedTop[0] = h - peekPx; layoutHeight[0] = h }
             // While collapsed the map is framed above the peek; when expanded, above the sheet. Derived so a
             // drag of the sheet does not recompose the map on every frame.
             val bottomInset by remember(h, peekPx) {
@@ -396,9 +509,8 @@ private fun NoResultsCard(onClear: () -> Unit) {
 }
 
 private const val LEVEL_SWITCH_MS = 460
-/** Drag handle + place card / summary header. */
-private val SHEET_PEEK = 20.dp + SheetHeaderHeight + 4.dp
-private val SHEET_PEEK_WIDE = 20.dp + SheetHeaderHeightCompact + 4.dp
+/** Drag handle above the header, and the gap below it. */
+private val SHEET_HANDLE = 20.dp + 4.dp
 
 /** Top edge of the bottom sheet in the scaffold's coordinates (read during layout or draw only). */
 @OptIn(ExperimentalMaterial3Api::class)

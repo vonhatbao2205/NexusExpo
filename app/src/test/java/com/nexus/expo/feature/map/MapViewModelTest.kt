@@ -176,9 +176,10 @@ class MapViewModelTest : ViewModelFixture() {
         vm.setSheetTab(SheetTab.PLAN)
         vm.setShowRoute(false)
         vm.saveCamera(42f, 81f, 3.5f)
+        vm.setSummaryCollapsed(true)
         val expected = MapSavedState(2, "SUM-HALL",
             MapFilter("sum", setOf("CONFERENCE"), setOf(KindFilter.STAGES), setOf(StatusFilter.AVAILABLE)),
-            ViewMode.PLAN, SheetTab.PLAN, false, 42f, 81f, 3.5f)
+            ViewMode.PLAN, SheetTab.PLAN, false, 42f, 81f, 3.5f, summaryCollapsed = true)
         val before = vm.state.awaitState { it.saved == expected }
         vm.viewModelScope.cancel()
         val restored = openMap(handle).state.awaitState()

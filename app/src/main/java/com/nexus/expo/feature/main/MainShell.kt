@@ -11,6 +11,7 @@ import com.nexus.expo.designsystem.theme.Elevation
 import com.nexus.expo.designsystem.theme.FloatingTabBarHeight
 import com.nexus.expo.designsystem.theme.LocalBottomChromeInset
 import com.nexus.expo.designsystem.theme.LocalHazeState
+import com.nexus.expo.designsystem.theme.LocalScreenEntrance
 import com.nexus.expo.designsystem.theme.nexusGlass
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -103,12 +104,16 @@ fun MainShell(
     vm: MainShellViewModel = hiltViewModel(),
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // Counts tab openings so the opened tab replays its entrance; saved, so rotation or a return from a detail screen
+    // does not replay it.
+    var entrance by rememberSaveable { mutableIntStateOf(0) }
+    val openTab: (Int) -> Unit = { i -> if (i != tab) { tab = i; entrance++ } }
     // Tapping the tab that is already open scrolls that screen back to its top (Explore: re-frames the map).
     val reselects = remember { MutableSharedFlow<MainTab>(extraBufferCapacity = 1) }
     val selectTab: (Int) -> Unit = { i ->
         if (i == tab) {
             reselects.tryEmit(MainTab.entries[i])
-        } else tab = i
+        } else openTab(i)
     }
     // Session reminders need the notification permission (Android 13+); ask once when the shell opens.
     val permission = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -120,7 +125,7 @@ fun MainShell(
     // "Show on map" from any screen switches back to the Explore tab.
     val revision by vm.revision.collectAsStateWithLifecycle()
     var handled by rememberSaveable { androidx.compose.runtime.mutableLongStateOf(revision) }
-    LaunchedEffect(revision) { if (revision != handled) { tab = 0; handled = revision } }
+    LaunchedEffect(revision) { if (revision != handled) { openTab(0); handled = revision } }
     // Material 3 Adaptive: a navigation rail from the medium width class up (tablets, foldables, landscape phones),
     // otherwise the floating glass tab bar.
     val useRail = currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
@@ -146,7 +151,10 @@ fun MainShell(
             }
         }
     }
-    CompositionLocalProvider(LocalHazeState provides haze, LocalBottomChromeInset provides chromeInset, LocalTabReselects provides reselects) {
+    CompositionLocalProvider(
+        LocalHazeState provides haze, LocalBottomChromeInset provides chromeInset, LocalTabReselects provides reselects,
+        LocalScreenEntrance provides entrance,
+    ) {
         if (useRail) {
             Row(Modifier.fillMaxSize().background(NexusTheme.colors.background)) {
                 NavRail(tab, selectTab)
