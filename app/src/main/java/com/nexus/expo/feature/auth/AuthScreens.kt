@@ -15,7 +15,6 @@ import com.nexus.expo.designsystem.theme.NexusMotion
 import com.nexus.expo.designsystem.theme.NexusShapes
 import com.nexus.expo.designsystem.theme.auroraBackground
 import com.nexus.expo.designsystem.theme.nexusShadow
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -57,10 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -74,6 +70,7 @@ import com.nexus.expo.designsystem.component.IconCircle
 import com.nexus.expo.designsystem.component.NexusButton
 import com.nexus.expo.designsystem.theme.NexusTheme
 import com.nexus.expo.model.user.AuthError
+import com.nexus.expo.ui.NexusMark
 import kotlinx.coroutines.delay
 
 private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
@@ -139,12 +136,7 @@ private fun BrandMark(size: androidx.compose.ui.unit.Dp = 60.dp) {
         Modifier.size(size).nexusShadow(Elevation.Medium, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(c.surface),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(size * 0.7f)) {
-            drawCircle(c.ink, this.size.minDimension * 0.3f, style = Stroke(this.size.minDimension * 0.07f))
-            drawOval(c.signal, Offset(this.size.width * 0.04f, this.size.height * 0.37f), Size(this.size.width * 0.92f, this.size.height * 0.26f),
-                style = Stroke(this.size.minDimension * 0.045f))
-            drawCircle(c.gold, this.size.minDimension * 0.09f)
-        }
+        NexusMark(first = c.ink, second = c.signal, modifier = Modifier.size(size * 0.6f))
     }
 }
 
