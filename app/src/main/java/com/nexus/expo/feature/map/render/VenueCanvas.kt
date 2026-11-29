@@ -11,14 +11,13 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryChargingFull
@@ -40,22 +39,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.layer.CompositingStrategy
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -64,10 +67,9 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.nexus.expo.designsystem.theme.ShadersSupported
 import com.nexus.expo.designsystem.theme.rememberShaderClock
+import com.nexus.expo.mapengine.Camera
 import com.nexus.expo.mapengine.HitTester
 import com.nexus.expo.mapengine.ProjectedScene
 import com.nexus.expo.mapengine.SceneModel
@@ -113,20 +115,28 @@ class LocateRipple {
 }
 
 /**
- * The venue map: one gesture surface over separate drawing layers, so each kind of change redraws only what it
- * must.
+ * The venue map: one [Canvas]. It is the gesture surface and the accessibility node, and everything on the map is
+ * drawn inside its draw block; no object, label or pin is a composable of its own.
  *
- * 1. *base*: scenery, route and the extruded objects in painter's order (scene space, camera transform),
+ * Within that block each kind of content keeps its own recording (a [GraphicsLayer], that is a display list), so a
+ * change records again only what it affects and replays the rest:
+ *
+ * 1. *base*: scenery, route and the extruded objects in painter's order ([BaseLayer]: recorded in scene space and,
+ *    while the zoom holds still, panned as a texture),
  * 2. *glow*: at night the route again, wide and blurred, so it reads as light (only when there is a route),
  * 3. *labels*: district names, codes, names, logos, service badges, route chevrons, plan pins and the selection pin,
- * 4. *fx*: the few animated marks (live pulse, locate ripple) on their own layer, so an animation frame re-records a
- *    handful of circles instead of the whole venue.
+ *    recorded again when the camera, the frame or the pin drop changes and replayed on any other frame,
+ * 4. *fx*: the few animated marks (live pulse, locate ripple), drawn on every frame of their animation.
  *
- * During a level switch the [outgoing] level is drawn under the new one; [levelShift] runs 0 → 1 and is only read
- * in the layer phase, so the cross-fade and the elevator-style slide never recompose. When [visible] is false
- * (another tab covers the map) nothing is drawn and nothing animates.
+ * A frame of the live pulse therefore draws a handful of circles and replays the other recordings, and a pan records
+ * the labels again and slides the base texture.
  *
- * The layers draw past the canvas on purpose (the panning texture keeps a margin around the viewport, the venue
+ * During a level switch the new level is drawn opaque and the [outgoing] level fades out on top of it, both sliding
+ * with [levelShift]. Levels are keyed by id, so the outgoing level keeps its recordings, and it is drawn from what it
+ * showed last (base textures and label recording, scaled to the gliding camera) instead of replaying the venue. When
+ * [visible] is false (another tab covers the map) nothing is drawn and nothing animates.
+ *
+ * The content draws past the canvas on purpose (the panning texture keeps a margin around the viewport, the venue
  * extends beyond the screen), so the canvas clips to its own bounds: beside the navigation rail in landscape the map
  * must stop at the rail instead of painting over it.
  */
@@ -167,11 +177,29 @@ fun VenueCanvas(
         pinDrop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 520f))
     }
 
-    Box(
-        modifier
+    val inputs = LayerInputs(palette, night, density, icons, white, strokes, shapes, rects, floorTiles)
+    val shifting = outgoing != null && outgoing.model.level.id != frame.model.level.id
+    // the incoming level is always last; keyed by level, a level keeps its recordings when it becomes the outgoing one
+    val drawings = (if (shifting) listOf(outgoing!!, frame) else listOf(frame))
+        .map { f -> key(f.model.level.id) { rememberLevelDrawing(f, inputs) } }
+
+    val glowOn = night > 0.05f && frame.paths.route.isNotEmpty()
+    val glowClock = rememberShaderClock(running = visible && glowOn && ShadersSupported)
+    val glowShader = remember { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) GlowShader() else null }
+    val glowSolid = remember(palette.primary) { SolidColor(palette.primary) }
+
+    val locating by remember(locate) { derivedStateOf { locate.progress.value < 1f } }
+    val pulse = if (visible && (frame.render.anyLive || locating)) {
+        rememberInfiniteTransition(label = "fx")
+            .animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart), label = "pulse")
+    } else null
+    // a few circles: alpha applied per mark, no offscreen buffer
+    val fxLayer = rememberGraphicsLayer().apply { compositingStrategy = CompositingStrategy.ModulateAlpha }
+
+    Canvas(
+        modifier = modifier
             .fillMaxSize()
             .clipToBounds()
-            .semantics { this.contentDescription = contentDescription }
             .mapGestures(
                 controller,
                 onTap = { p ->
@@ -188,42 +216,40 @@ fun VenueCanvas(
                         ?.let { longPress(it) }
                 },
             ),
+        contentDescription = contentDescription,
     ) {
-        val layers = LayerInputs(controller, palette, night, density, icons, white, strokes, shapes, rects, visible, floorTiles)
-        if (outgoing != null) {
-            LevelLayers(outgoing, layers, pinDrop = null) {
-                val t = levelShift.value
-                alpha = 1f - t
-                translationY = slidePx * t * levelDirection
+        if (!visible) return@Canvas
+        val cam = controller.camera
+        val incoming = drawings.last()
+        val glow = if (glowOn) glowShader?.brush(glowClock.value, palette.primary) ?: glowSolid else null
+        if (!shifting) {
+            with(incoming.painter) { drawLevel(incoming, cam, inputs, pinDrop.value, glow) }
+        } else {
+            // levelShift is read only while a switch runs, so a settled map never redraws for it. The new level is drawn
+            // opaque and the old one fades out on top of it: the blend is the same as fading the new one in, without
+            // rendering the new level offscreen.
+            val t = levelShift.value
+            drawRect(palette.backdrop)
+            withTransform({ translate(0f, -slidePx * (1f - t) * levelDirection) }) {
+                with(incoming.painter) { drawLevel(incoming, cam, inputs, pinDrop.value, glow) }
             }
+            val out = drawings.first()
+            with(out.painter) { drawOutgoing(out, cam, inputs, alpha = 1f - t, dy = slidePx * t * levelDirection) }
         }
-        LevelLayers(frame, layers, pinDrop = pinDrop.asState()) {
-            if (outgoing != null) {
-                val t = levelShift.value
-                alpha = t
-                translationY = -slidePx * (1f - t) * levelDirection
-            }
-        }
-        val locating by remember(locate) { derivedStateOf { locate.progress.value < 1f } }
-        if (visible && (frame.render.anyLive || locating)) {
-            val pulse = rememberInfiniteTransition(label = "fx")
-                .animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart), label = "pulse")
-            Spacer(
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { if (outgoing != null) alpha = levelShift.value }
-                    .drawBehind {
-                        val idx = locate.objectId?.let { frame.model.indexById[it] } ?: -1
-                        drawFx(frame, controller.camera, palette, density, pulse.value, locate.progress.value, idx, strokes)
-                    },
-            )
+        if (pulse != null) {
+            val idx = locate.objectId?.let { frame.model.indexById[it] } ?: -1
+            val fx: DrawScope.() -> Unit = { drawFx(frame, cam, palette, density, pulse.value, locate.progress.value, idx, strokes) }
+            if (shifting) {
+                fxLayer.record { fx() }
+                fxLayer.alpha = levelShift.value
+                drawLayer(fxLayer)
+            } else fx()
         }
     }
 }
 
-/** What every layer of a level needs, grouped to keep the layer signature readable. */
+/** What every level needs, grouped to keep the signatures readable. */
 private class LayerInputs(
-    val controller: MapCameraController,
     val palette: MapPalette,
     val night: Float,
     val density: Float,
@@ -232,12 +258,14 @@ private class LayerInputs(
     val strokes: MapStrokes,
     val shapes: MapShapes,
     val rects: LabelRects,
-    val visible: Boolean,
     val floorTiles: FloorTiles,
 )
 
+/** One level as the canvas draws it: the frame, what is derived from it, and the recordings that persist. */
+private class LevelDrawing(val frame: LevelFrame, val floors: ZoneFloors, val materials: ArchitectureMaterials, val painter: LevelPainter)
+
 @Composable
-private fun LevelLayers(frame: LevelFrame, l: LayerInputs, pinDrop: State<Float>?, layer: GraphicsLayerScope.() -> Unit) {
+private fun rememberLevelDrawing(frame: LevelFrame, l: LayerInputs): LevelDrawing {
     val floors = rememberZoneFloors(frame.scene, l.floorTiles)
     val materials = remember(frame.scene, frame.render, l.palette) { ArchitectureMaterials(frame.scene, frame.render, l.palette) }
     val back = rememberGraphicsLayer()
@@ -246,53 +274,74 @@ private fun LevelLayers(frame: LevelFrame, l: LayerInputs, pinDrop: State<Float>
     val whole = rememberGraphicsLayer()
     val behind = rememberGraphicsLayer()
     val ahead = rememberGraphicsLayer()
-    val base = remember(back, hot, front, whole, behind, ahead, l.density) { BaseLayer(back, hot, front, whole, behind, ahead, l.density) }
-    Spacer(
-        Modifier
-            .fillMaxSize()
-            .graphicsLayer(layer)
-            .drawBehind {
-                if (l.visible) with(base) { draw(frame, l.controller.camera, l.palette, l.night, materials, floors) }
-            },
-    )
-    if (pinDrop != null && l.night > 0.05f && frame.paths.route.isNotEmpty()) RouteGlow(frame, l, layer)
-    Spacer(
-        Modifier
-            .fillMaxSize()
-            .graphicsLayer(layer)
-            .drawBehind {
-                if (l.visible) {
-                    drawLabels(frame, l.controller.camera, l.palette, l.density, l.icons, l.white, l.shapes, l.strokes, l.rects,
-                        pinDrop?.value ?: 1f)
-                }
-            },
-    )
+    val labels = rememberGraphicsLayer()
+    val glow = rememberGraphicsLayer()
+    val level = rememberGraphicsLayer()
+    val painter = remember(back, hot, front, whole, behind, ahead, labels, glow, level, l.density) {
+        LevelPainter(BaseLayer(back, hot, front, whole, behind, ahead, l.density), labels, glow, level, l.density)
+    }
+    return LevelDrawing(frame, floors, materials, painter)
 }
 
-/**
- * Night glow under the route. On Android 13+ an AGSL shader paints it with a slowly drifting aurora of the brand
- * colours; the layer is blurred on Android 12+; older devices get the same wide strokes without blur, a bit fainter.
- */
-@Composable
-private fun RouteGlow(frame: LevelFrame, l: LayerInputs, layer: GraphicsLayerScope.() -> Unit) {
-    val blur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val clock = rememberShaderClock(running = l.visible && ShadersSupported)
-    val shader = remember { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) GlowShader() else null }
-    val solid = remember(l.palette.primary) { SolidColor(l.palette.primary) }
-    val blurPx = 9f * l.density
-    Spacer(
-        Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                layer()
-                if (blur) renderEffect = BlurEffect(blurPx, blurPx, TileMode.Decal)
+/** Draws one level: base, night glow and labels; the outgoing level of a switch from what it last drew. */
+private class LevelPainter(
+    private val base: BaseLayer,
+    private val labels: GraphicsLayer,
+    private val glow: GraphicsLayer,
+    private val level: GraphicsLayer,
+    density: Float,
+) {
+    /** Android 12+ blurs the glow; older devices get the same wide strokes without blur, a bit fainter. */
+    private val blurred = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    private var labelKey: LabelKey? = null
+
+    init {
+        if (blurred) glow.renderEffect = BlurEffect(9f * density, 9f * density, TileMode.Decal)
+    }
+
+    /**
+     * The level fading out during a switch. While the camera glides to the new level, replaying this level's
+     * recordings on every frame would draw the whole venue twice per frame, so it is drawn from what it showed last:
+     * the base textures and the label recording, moved and scaled to the new camera, at [alpha] applied per draw (no
+     * offscreen buffer). Without ready textures (a switch in the middle of a pinch) it is drawn in full, offscreen.
+     */
+    fun DrawScope.drawOutgoing(d: LevelDrawing, cam: Camera, l: LayerInputs, alpha: Float, dy: Float) {
+        val labelCam = labelKey?.cam
+        val frozen = base.canFreeze && labelCam != null
+        level.compositingStrategy = if (frozen) CompositingStrategy.ModulateAlpha else CompositingStrategy.Auto
+        level.record {
+            if (frozen) {
+                with(base) { drawFrozen(cam, l.palette) }
+                val k = cam.scale / labelCam!!.scale
+                withTransform({
+                    translate(cam.offsetX - k * labelCam.offsetX, cam.offsetY - k * labelCam.offsetY)
+                    scale(k, k, Offset.Zero)
+                }) { drawLayer(labels) }
+            } else {
+                drawLevel(d, cam, l, pin = 1f, glowBrush = null)
             }
-            .drawBehind {
-                if (!l.visible) return@drawBehind
-                val brush: Brush = shader?.brush(clock.value, l.palette.primary) ?: solid
-                drawRouteGlow(frame, l.controller.camera, l.strokes, brush, l.night * if (blur) 1f else 0.55f)
-            },
-    )
+        }
+        level.alpha = alpha
+        level.translationY = dy
+        drawLayer(level)
+    }
+
+    fun DrawScope.drawLevel(d: LevelDrawing, cam: Camera, l: LayerInputs, pin: Float, glowBrush: Brush?) {
+        with(base) { draw(d.frame, cam, l.palette, l.night, d.materials, d.floors) }
+        if (glowBrush != null) {
+            glow.record { drawRouteGlow(d.frame, cam, l.strokes, glowBrush, l.night * if (blurred) 1f else 0.55f) }
+            drawLayer(glow)
+        }
+        val key = LabelKey(d.frame, cam, l.palette, pin, size)
+        if (key != labelKey) {
+            labelKey = key
+            labels.record { drawLabels(d.frame, cam, l.palette, l.density, l.icons, l.white, l.shapes, l.strokes, l.rects, pin) }
+        }
+        drawLayer(labels)
+    }
+
+    /** Everything the labels depend on; the frame compares by identity, so any new frame records them again. */
+    private data class LabelKey(val frame: LevelFrame, val cam: Camera, val palette: MapPalette, val pin: Float, val size: Size)
 }
 
 /** AGSL aurora used as the glow brush (Android 13+). */
