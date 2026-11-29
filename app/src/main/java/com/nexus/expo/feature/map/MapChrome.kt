@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.nexus.expo.R
 import com.nexus.expo.designsystem.component.FilterChip
 import com.nexus.expo.designsystem.component.Hairline
+import com.nexus.expo.designsystem.component.rememberQueryFieldState
 import com.nexus.expo.designsystem.theme.Elevation
 import com.nexus.expo.designsystem.theme.NexusMotion
 import com.nexus.expo.designsystem.theme.NexusTheme
@@ -99,6 +100,7 @@ private fun SearchRow(query: String, onQuery: (String) -> Unit, onSubmit: () -> 
     val c = NexusTheme.colors
     val focus = LocalFocusManager.current
     val requester = remember { FocusRequester() }
+    val field = rememberQueryFieldState(query)
     LaunchedEffect(autoFocus) { if (autoFocus) requester.requestFocus() }
     Row(
         Modifier
@@ -111,10 +113,10 @@ private fun SearchRow(query: String, onQuery: (String) -> Unit, onSubmit: () -> 
         Icon(Icons.Rounded.Search, null, tint = c.ink, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Box(Modifier.weight(1f)) {
-            if (query.isEmpty()) Text(stringResource(R.string.search_hint), style = NexusTheme.type.body, color = c.inkSoft, maxLines = 1)
+            if (field.value.text.isEmpty()) Text(stringResource(R.string.search_hint), style = NexusTheme.type.body, color = c.inkSoft, maxLines = 1)
             BasicTextField(
-                value = query,
-                onValueChange = onQuery,
+                value = field.value,
+                onValueChange = { field.onEdit(it, onQuery) },
                 singleLine = true,
                 textStyle = NexusTheme.type.body.copy(color = c.ink),
                 cursorBrush = SolidColor(c.signal),
@@ -123,7 +125,7 @@ private fun SearchRow(query: String, onQuery: (String) -> Unit, onSubmit: () -> 
                 modifier = Modifier.fillMaxWidth().focusRequester(requester),
             )
         }
-        if (query.isNotEmpty()) {
+        if (field.value.text.isNotEmpty()) {
             Box(
                 Modifier.size(36.dp).clip(CircleShape).nexusClickable { onQuery(""); focus.clearFocus() },
                 contentAlignment = Alignment.Center,

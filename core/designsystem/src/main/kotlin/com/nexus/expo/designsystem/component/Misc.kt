@@ -248,6 +248,7 @@ fun SearchField(
 ) {
     val c = NexusTheme.colors
     val focus = LocalFocusManager.current
+    val field = rememberQueryFieldState(query)
     var focused by remember { mutableStateOf(false) }
     val stroke by animateColorAsState(if (focused) c.signal.copy(alpha = 0.6f) else Color.Transparent, tween(NexusMotion.MEDIUM), label = "searchStroke")
     Row(
@@ -264,16 +265,16 @@ fun SearchField(
         Icon(Icons.Rounded.Search, null, tint = if (focused) c.signal else c.inkSoft, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (query.isEmpty()) Text(hint, style = NexusTheme.type.body, color = c.inkFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (field.value.text.isEmpty()) Text(hint, style = NexusTheme.type.body, color = c.inkFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicTextField(
-                value = query, onValueChange = onQuery, singleLine = true,
+                value = field.value, onValueChange = { field.onEdit(it, onQuery) }, singleLine = true,
                 textStyle = NexusTheme.type.body.copy(color = c.ink), cursorBrush = SolidColor(c.signal),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); onSubmit?.invoke() }),
                 modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
             )
         }
-        AnimatedVisibility(query.isNotEmpty(), enter = fadeIn() + scaleIn(initialScale = 0.6f), exit = fadeOut() + scaleOut(targetScale = 0.6f)) {
+        AnimatedVisibility(field.value.text.isNotEmpty(), enter = fadeIn() + scaleIn(initialScale = 0.6f), exit = fadeOut() + scaleOut(targetScale = 0.6f)) {
             Box(
                 Modifier.size(36.dp).clip(CircleShape).nexusClickable(pressedScale = 0.85f) { onQuery(""); focus.clearFocus() },
                 contentAlignment = Alignment.Center,
