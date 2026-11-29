@@ -237,7 +237,10 @@ private fun LevelLayers(frame: LevelFrame, l: LayerInputs, pinDrop: State<Float>
     val back = rememberGraphicsLayer()
     val hot = rememberGraphicsLayer()
     val front = rememberGraphicsLayer()
-    val base = remember(back, hot, front, l.density) { BaseLayer(back, hot, front, l.density) }
+    val whole = rememberGraphicsLayer()
+    val behind = rememberGraphicsLayer()
+    val ahead = rememberGraphicsLayer()
+    val base = remember(back, hot, front, whole, behind, ahead, l.density) { BaseLayer(back, hot, front, whole, behind, ahead, l.density) }
     Spacer(
         Modifier
             .fillMaxSize()
