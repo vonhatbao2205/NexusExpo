@@ -529,7 +529,8 @@ private fun DrawScope.drawStandLabel(
     val padH = 4f * density
     val pillW = code.size.width + padH * 2
     val pillH = code.size.height + 2f * density
-    var top = if (decal) cam.toScreenY(dressing.labelY[k]) - pillH * 0.35f else ay - (if (showName) pillH else pillH / 2f)
+    // just below the logo, never over it (logos on sloped gallery bays and dome lanterns are small)
+    var top = if (decal) cam.toScreenY(dressing.labelY[k]) + 1.5f * density else ay - (if (showName) pillH else pillH / 2f)
     val name = if (showName) labels.name[k] else null
     val category = if (showName) labels.category[k] else null
     val blockW = max(pillW, max(name?.size?.width?.toFloat() ?: 0f, category?.size?.width?.toFloat() ?: 0f))

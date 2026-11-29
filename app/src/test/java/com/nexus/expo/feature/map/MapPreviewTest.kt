@@ -96,6 +96,12 @@ class MapPreviewTest {
 
     @Test fun robotArenaLive() = shot("l1-detail-robot-arena-live", focus = 269f to 327f, dpPerMetre = 6.5f, minute = 685)
 
+    // ── Close-ups of one gallery stand (saw-tooth roof) and one box stand ──
+    @Test fun closeGallery() = shot("l1-close-gallery-a16", focus = 116.5f to 231.4f, dpPerMetre = 14f)
+    @Test fun closeGallerySelected() = shot("l1-close-gallery-a16-selected", focus = 116.5f to 231.4f, dpPerMetre = 14f, selected = "ART-16")
+    @Test fun closeGalleryNight() = shot("l1-close-gallery-a16-night", focus = 116.5f to 231.4f, dpPerMetre = 14f, minute = NIGHT)
+    @Test fun closeBox() = shot("l1-close-box-r14", focus = 262f to 300f, dpPerMetre = 14f)
+
     // ── Level 1, flat plan ──
     @Test fun planDistrict() = shot("l1-plan-district", focus = 210f to 260f, dpPerMetre = 3.0f, view = ViewMode.PLAN)
 
