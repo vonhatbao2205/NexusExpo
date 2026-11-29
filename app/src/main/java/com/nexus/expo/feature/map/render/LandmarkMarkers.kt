@@ -1,5 +1,9 @@
 package com.nexus.expo.feature.map.render
 
+import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
+import android.graphics.Canvas
+import android.graphics.Paint
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.MutableRect
 import androidx.compose.ui.geometry.Offset
@@ -9,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -31,8 +36,11 @@ import com.nexus.expo.mapengine.Camera
 import com.nexus.expo.mapengine.Lod
 import com.nexus.expo.mapengine.SceneModel
 import com.nexus.expo.model.venue.ObjectKind
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
+
+internal enum class MarkerPosition(val angle: Float) { ABOVE(0f), RIGHT(90f), LEFT(-90f), BELOW(180f) }
 
 /** The glyph, picture and chip share one tap target even where they sit above the physical roof. */
 internal class Landmark private constructor(
@@ -51,26 +59,43 @@ internal class Landmark private constructor(
     fun contains(x: Float, y: Float): Boolean = visible &&
         (photo.contains(Offset(x, y)) || chip.contains(Offset(x, y)))
 
-    /** Usually stacked above the roof. Crowded stages can hang to either side of their anchor. */
+    /** Use the same bounds for drawing, collision checks and taps, even at the edge of the screen. */
     fun place(
         x: Float, y: Float, side: Float, chipW: Float, chipH: Float,
-        direction: Int, rects: LabelRects, d: Float,
+        position: MarkerPosition, rects: LabelRects, d: Float, viewWidth: Float,
     ): Boolean {
-        val cx = x + direction * (side / 2f + 5f * d)
+        val gap = 5f * d
+        val cx = when (position) {
+            MarkerPosition.RIGHT -> x + side / 2f + gap
+            MarkerPosition.LEFT -> x - side / 2f - gap
+            else -> x
+        }
         val overlap = if (chipH > 0f) 3f * d else 0f
-        val bottom = if (direction == 0) y - 5f * d - chipH + overlap else y + side / 2f
+        val bottom = when (position) {
+            MarkerPosition.ABOVE -> y - gap - chipH + overlap
+            MarkerPosition.BELOW -> y + gap + side
+            else -> y + side / 2f
+        }
         photo.set(cx - side / 2f, bottom - side, cx + side / 2f, bottom)
-        chip.set(cx - chipW / 2f, bottom - overlap, cx + chipW / 2f, bottom - overlap + chipH)
+        var chipLeft = cx - chipW / 2f
+        if (chipW > 0f && viewWidth >= chipW + 2f * gap) {
+            // Keep the name in frame, then slide it out with the last visible half of the photo.
+            val edgeX = cx.coerceIn(0f, viewWidth)
+            val exit = (cx - edgeX) * (chipW + gap) / (side / 2f)
+            chipLeft = (edgeX - chipW / 2f).coerceIn(gap, viewWidth - chipW - gap) + exit
+        }
+        chip.set(chipLeft, bottom - overlap, chipLeft + chipW, bottom - overlap + chipH)
         if (!rects.free(photo.left - d, photo.top - d, photo.right + d, photo.bottom + d) ||
             (chipH > 0f && !rects.free(chip.left - d, chip.top, chip.right + d, chip.bottom + d))) return false
         rects.claim(photo.left - d, photo.top - d, photo.right + d, photo.bottom + d)
         if (chipH > 0f) rects.claim(chip.left - d, chip.top, chip.right + d, chip.bottom + d)
-        stem = when (direction) {
-            0 -> Offset(x, chip.bottom - d)
-            1 -> Offset(photo.left + d, y)
-            else -> Offset(photo.right - d, y)
+        stem = when (position) {
+            MarkerPosition.ABOVE -> Offset(x, chip.bottom - d)
+            MarkerPosition.RIGHT -> Offset(photo.left + d, y)
+            MarkerPosition.LEFT -> Offset(photo.right - d, y)
+            MarkerPosition.BELOW -> Offset(x, photo.top + d)
         }
-        stemAngle = direction * 90f
+        stemAngle = position.angle
         visible = true
         return true
     }
@@ -108,6 +133,18 @@ internal class PictureSize(val side: Float, density: Float) {
     }
     val pixels = IntSize(side.roundToInt(), side.roundToInt())
     val size = Size(side, side)
+    // Rasterize the penumbra once per size. Only the bitmap translates during pan and zoom.
+    private val shadowPad = ceil(6f * density).toInt()
+    val shadowOffset = Offset(-shadowPad.toFloat(), 1.8f * density - shadowPad)
+    val shadow = Bitmap.createBitmap(pixels.width + 2 * shadowPad, pixels.height + 2 * shadowPad, Bitmap.Config.ARGB_8888).also { bitmap ->
+        bitmap.density = Bitmap.DENSITY_NONE
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x49202A40
+            maskFilter = BlurMaskFilter(2.8f * density, BlurMaskFilter.Blur.NORMAL)
+        }
+        val pad = shadowPad.toFloat()
+        Canvas(bitmap).drawRoundRect(pad, pad, pad + side, pad + side, radius.x, radius.y, paint)
+    }.asImageBitmap()
     val pointer = Path().apply {
         moveTo(-4f * density, 0f)
         lineTo(4f * density, 0f)
@@ -120,10 +157,11 @@ private val LiveRed = Color(0xFFC4213A)
 
 internal fun DrawScope.drawLandmarks(
     frame: LevelFrame, cam: Camera, lod: Lod, p: MapPalette, icons: MapIcons, white: ColorFilter,
-    picture: PictureSize, rects: LabelRects, d: Float,
+    picture: PictureSize, rects: LabelRects, districtStart: Int, d: Float,
 ) {
     val overview = lod == Lod.OVERVIEW
     val side = picture.side
+    val districtEnd = rects.count
     for (i in frame.markers.indices) {
         val m = frame.markers[i]
         m.visible = false
@@ -140,12 +178,18 @@ internal fun DrawScope.drawLandmarks(
         val chipH = if (overview) 0f else m.name.size.height + (session?.size?.height ?: 0) + 5f * d
         val margin = max(side, chipW) + 16f * d
         if (x < -margin || x > size.width + margin || tip < -side || tip > size.height + side + chipH) continue
-        if (!m.place(x, tip, side, chipW, chipH, 0, rects, d)) {
+        if (!m.place(x, tip, side, chipW, chipH, MarkerPosition.ABOVE, rects, d, size.width)) {
             if (!m.overview && m.kind != ObjectKind.HALL) continue
             val shift = if (planned) 15f * d else 0f
             val sideY = if (planned) anchor - 13f * d else anchor
-            if (!m.place(x + shift, sideY, side, chipW, chipH, 1, rects, d) &&
-                !m.place(x - shift, sideY, side, chipW, chipH, -1, rects, d)) continue
+            if (!m.place(x + shift, sideY, side, chipW, chipH, MarkerPosition.RIGHT, rects, d, size.width) &&
+                !m.place(x - shift, sideY, side, chipW, chipH, MarkerPosition.LEFT, rects, d, size.width) &&
+                !m.place(x, anchor, side, chipW, chipH, MarkerPosition.BELOW, rects, d, size.width)) {
+                if (!overview || planned) continue
+                // When a district label covers the roof, let the pointer meet its near edge.
+                val edge = rects.coveringTop(x, anchor, districtStart, districtEnd)
+                if (edge.isNaN() || !m.place(x, edge, side, 0f, 0f, MarkerPosition.ABOVE, rects, d, size.width)) continue
+            }
         }
         translate(m.stem.x, m.stem.y) {
             rotate(m.stemAngle, Offset.Zero) {
@@ -153,7 +197,7 @@ internal fun DrawScope.drawLandmarks(
             }
         }
         translate(m.photo.left, m.photo.top) {
-            drawRoundRect(p.shadow, Offset(-d, 2.2f * d), Size(side + 2 * d, side + d), picture.radius, alpha = .16f)
+            drawImage(picture.shadow, picture.shadowOffset)
             drawRoundRect(Color.White, size = picture.size, cornerRadius = picture.radius)
             val bitmap: ImageBitmap? = frame.landmarks[frame.model.objects[k].id]
             if (bitmap != null) {

@@ -100,7 +100,7 @@ blender -b --factory-startup --python tools/venue3d/build_glb.py -- \
   --out app/src/main/assets/venue3d/nexus_venue.glb
 ```
 
-Ảnh thu nhỏ trên bản đồ dùng cùng mô hình địa điểm; chạy lệnh sau để cập nhật ảnh của các pavilion, sân khấu, hội trường và phòng họp.
+Chạy lệnh sau để dựng lại ảnh thu nhỏ trên bản đồ cho các pavilion, sân khấu, hội trường và phòng họp từ cùng mô hình 3D.
 
 ```sh
 blender -b -t 2 --factory-startup --python-exit-code 1 --python tools/venue3d/render_landmarks.py

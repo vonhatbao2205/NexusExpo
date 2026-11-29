@@ -108,9 +108,18 @@ internal class MapStrokes(val density: Float) {
 /** Screen rectangles already taken by labels this frame (collision avoidance without allocation). */
 internal class LabelRects {
     private val rects = FloatArray(4 * 640)
-    private var count = 0
+    var count = 0
+        private set
 
     fun reset() { count = 0 }
+
+    fun coveringTop(x: Float, y: Float, start: Int, end: Int): Float {
+        for (i in start until end) {
+            val o = i * 4
+            if (x >= rects[o] && x <= rects[o + 2] && y >= rects[o + 1] && y <= rects[o + 3]) return rects[o + 1]
+        }
+        return Float.NaN
+    }
 
     fun free(l: Float, t: Float, r: Float, b: Float): Boolean {
         for (i in 0 until count) {
@@ -419,6 +428,7 @@ internal fun DrawScope.drawLabels(
     }
 
     // district names at overview
+    val districtStart = rects.count
     if (lod == Lod.OVERVIEW) {
         for ((zone, t) in labels.zones) {
             val ax = scene.projection.sceneX(zone.labelAnchor.x, zone.labelAnchor.y)
@@ -443,7 +453,7 @@ internal fun DrawScope.drawLabels(
         }
     }
 
-    drawLandmarks(frame, cam, lod, p, icons, white, shapes.pictures[lod.ordinal], rects, density)
+    drawLandmarks(frame, cam, lod, p, icons, white, shapes.pictures[lod.ordinal], rects, districtStart, density)
 
     // object labels, front-most first so nearer labels win collisions
     for (idx in scene.items.indices.reversed()) {
